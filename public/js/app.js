@@ -1,0 +1,372 @@
+/* PIXEL TABLE — client : salon, lobby, synchro SSE, aiguillage vers le jeu en cours */
+import {
+  $, $$, me, store, upper, esc, avatar, sfx, toast, api, burstOn, confettiRain, shake,
+  CROWN_URL, TROPHY_URL,
+} from './core.js';
+import { tarotCard, playingCard, die } from './cards.js';
+import tarot from './tarot.js';
+import huit from './huit.js';
+import yams from './yams.js';
+
+const UIS = { tarot, huit, yams };
+const TILE_ART = {
+  tarot: () => tarotCard(21, { small: true }) + tarotCard(0, { small: true }),
+  huit: () => playingCard('8H0', { small: true }) + playingCard('2S0', { small: true }),
+  yams: () => die(5) + die(5),
+};
+
+let catalog = [];
+let roomId = null;
+let es = null;
+let state = null;
+let renderedMatch = null; // n° de partie dont le DOM de jeu est en place
+let celebrated = null;
+
+const els = {
+  code: $('#code'), copy: $('#copy'), mute: $('#mute'), conn: $('#conn'),
+  table: $('#table'), players: $('#players'), count: $('#count'),
+  rulesTitle: $('#rules-title'), rules: $('#rules'), stop: $('#stop'),
+};
+
+// ---------------------------------------------------------------------------
+// Contexte donné aux jeux
+// ---------------------------------------------------------------------------
+const player = (pid) => state?.players.find((p) => p.id === pid);
+const nameOf = (pid) => upper(player(pid)?.name || '???');
+
+function ctx() {
+  const m = state.match;
+  return {
+    state,
+    match: m,
+    view: m?.view,
+    me: me.pid,
+    seated: !!m && m.seats.includes(me.pid),
+    name: nameOf,
+    online: (pid) => !!player(pid)?.online,
+    avatar,
+    // vignette joueur : avatar + nom
+    chip(pid, { you = true } = {}) {
+      const p = player(pid);
+      return `<img class="avatar" src="${avatar(pid)}" alt=""><span class="chip-name">${esc(nameOf(pid))}${you && pid === me.pid ? ' <em>(TOI)</em>' : ''}</span>${p && !p.online ? '<span class="off-tag" title="Hors ligne">ZZZ</span>' : ''}`;
+    },
+    async act(action) {
+      sfx.unlock();
+      try {
+        await api(`/api/rooms/${roomId}/act`, { key: me.key, match: m.n, action });
+        return true;
+      } catch (e) {
+        sfx.error();
+        toast(upper(e.message));
+        return false;
+      }
+    },
+    sfx, toast, burstOn, confettiRain, shake,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Accueil
+// ---------------------------------------------------------------------------
+function show(view) {
+  for (const v of $$('.view')) v.hidden = v.id !== view;
+}
+
+async function createRoom(game) {
+  sfx.unlock();
+  sfx.coin();
+  try {
+    const { id } = await api('/api/rooms', { game });
+    history.pushState(null, '', '/s/' + id);
+    route();
+  } catch (e) {
+    sfx.error();
+    toast('IMPOSSIBLE DE CRÉER : ' + upper(e.message));
+  }
+}
+
+function renderHome() {
+  $('#home-games').innerHTML = catalog.map((g) => `
+    <button class="game-tile" data-game="${g.id}" type="button">
+      <span class="tile-art">${TILE_ART[g.id]()}</span>
+      <b>${g.name}</b>
+      <span class="muted tiny">${g.min === g.max ? g.min : `${g.min}-${g.max}`} JOUEURS</span>
+      <span class="tile-pitch tiny">${g.pitch}</span>
+    </button>`).join('');
+  for (const b of $$('#home-games .game-tile')) b.addEventListener('click', () => createRoom(b.dataset.game));
+}
+
+$('#lost-create').addEventListener('click', () => createRoom());
+$('#join-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const code = $('#join-code').value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(code)) { sfx.error(); toast('LE CODE FAIT 6 CARACTÈRES'); return; }
+  history.pushState(null, '', '/s/' + code);
+  route();
+});
+$('#join-code').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+
+// ---------------------------------------------------------------------------
+// Barre du haut
+// ---------------------------------------------------------------------------
+function renderMute() { els.mute.textContent = sfx.muted ? 'SON:OFF' : 'SON:ON'; }
+renderMute();
+els.mute.addEventListener('click', () => { sfx.toggle(); renderMute(); sfx.click(); });
+
+els.copy.addEventListener('click', async () => {
+  const url = location.origin + '/s/' + roomId;
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch {
+    const t = document.createElement('textarea');
+    t.value = url; document.body.append(t); t.select();
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    t.remove();
+  }
+  sfx.coin();
+  toast(ok ? 'LIEN COPIÉ ! ENVOIE-LE À TES POTES' : url, ok ? 2200 : 6000);
+  burstOn(els.copy, { count: 16, speed: 1.6, colors: ['#ffcd75', '#ef7d57', '#f4f4f4'] });
+});
+
+els.stop.addEventListener('click', async () => {
+  if (!state?.match) return;
+  if (!confirm('Abandonner la partie en cours pour tout le monde ?')) return;
+  try { await api(`/api/rooms/${roomId}/stop`, { key: me.key, match: state.match.n }); } catch (e) { toast(upper(e.message)); }
+});
+
+// ---------------------------------------------------------------------------
+// Pseudo
+// ---------------------------------------------------------------------------
+const dialog = $('#name-dialog');
+const nameInput = $('#name-input');
+function askName() {
+  return new Promise((resolve) => {
+    nameInput.value = me.name;
+    dialog.showModal();
+    nameInput.focus();
+    const onSubmit = (e) => {
+      e.preventDefault();
+      const v = nameInput.value.trim().slice(0, 16);
+      if (!v) { sfx.error(); return; }
+      dialog.close();
+      $('#name-form').removeEventListener('submit', onSubmit);
+      sfx.click();
+      resolve(v);
+    };
+    $('#name-form').addEventListener('submit', onSubmit);
+  });
+}
+dialog.addEventListener('cancel', (e) => { if (!me.name) e.preventDefault(); });
+
+async function rename() {
+  const v = await askName();
+  me.name = v;
+  store.set('name', v);
+  try { await api(`/api/rooms/${roomId}/rename`, { key: me.key, name: v }); } catch { /* ignore */ }
+}
+
+// ---------------------------------------------------------------------------
+// Connexion
+// ---------------------------------------------------------------------------
+async function openRoom(id) {
+  roomId = id;
+  els.code.textContent = id;
+  document.title = `PIXEL TABLE #${id}`;
+  const check = await fetch('/api/rooms/' + id).catch(() => null);
+  if (!check || check.status === 404) { show('lost'); return; }
+  show('room');
+  if (!me.name) {
+    me.name = await askName();
+    store.set('name', me.name);
+  }
+  connect();
+}
+
+function connect() {
+  if (es) es.close();
+  const q = new URLSearchParams({ key: me.key, name: me.name });
+  es = new EventSource(`/api/rooms/${roomId}/stream?${q}`);
+  es.addEventListener('open', () => els.conn.classList.remove('off'));
+  es.addEventListener('error', async () => {
+    els.conn.classList.add('off');
+    const r = await fetch('/api/rooms/' + roomId).catch(() => null);
+    if (r && r.status === 404) { es.close(); show('lost'); }
+  });
+  es.addEventListener('hello', (e) => { me.pid = JSON.parse(e.data).pid; });
+  es.addEventListener('state', (e) => onState(JSON.parse(e.data)));
+  es.addEventListener('events', (e) => onEvents(JSON.parse(e.data)));
+  es.addEventListener('join', (e) => {
+    const d = JSON.parse(e.data);
+    if (d.pid !== me.pid && state) { toast(`${upper(d.name)} ARRIVE`); sfx.join(); }
+  });
+  es.addEventListener('leave', (e) => {
+    const d = JSON.parse(e.data);
+    if (d.pid !== me.pid) { toast(`${upper(d.name)} EST PARTI`); sfx.leave(); }
+  });
+}
+
+function onEvents({ by, list }) {
+  if (!state) return;
+  for (const ev of list) {
+    if (ev.type === 'start') {
+      toast(`${nameOf(by)} LANCE ${catalog.find((g) => g.id === ev.game)?.name || 'LA PARTIE'} !`);
+      sfx.coin();
+    }
+    if (ev.type === 'stop') { toast(`${nameOf(by)} ARRÊTE LA PARTIE`); sfx.leave(); }
+  }
+  const ui = state.match && UIS[state.match.game];
+  if (ui?.onEvents) ui.onEvents(list.filter((e) => e.type !== 'start' && e.type !== 'stop'), by, ctx());
+}
+
+function onState(s) {
+  const first = !state;
+  state = s;
+  if (first && s.match?.over) celebrated = s.match.n;
+  render();
+}
+
+// ---------------------------------------------------------------------------
+// Rendu
+// ---------------------------------------------------------------------------
+function render() {
+  if (!state) return;
+  renderSide();
+  if (!state.match) { renderedMatch = null; renderLobby(); return; }
+
+  const m = state.match;
+  const ui = UIS[m.game];
+  if (renderedMatch !== m.n) {
+    renderedMatch = m.n;
+    els.table.innerHTML = '<div id="over" class="over" hidden></div><div id="game" class="game"></div>';
+    ui.reset?.();
+  }
+  ui.render($('#game'), ctx());
+  renderOver();
+}
+
+function renderOver() {
+  const m = state.match;
+  const box = $('#over');
+  if (!m.over) { box.hidden = true; return; }
+  const winners = m.view.winners || [];
+  const iWin = winners.includes(me.pid);
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="over-title">${iWin ? 'VICTOIRE !' : 'FIN DE PARTIE'}</div>
+    <div class="over-winners">${winners.map((w) => `<span class="winner"><img class="crown-s" src="${CROWN_URL}" alt="">${ctx().chip(w)}</span>`).join('')}</div>
+    <div class="over-actions">
+      <button class="btn btn-green" id="again">REVANCHE</button>
+      <button class="btn btn-blue" id="lobby">CHANGER DE JEU</button>
+    </div>`;
+  $('#again').addEventListener('click', async () => {
+    sfx.click();
+    try { await api(`/api/rooms/${roomId}/start`, { key: me.key, match: m.n }); } catch (e) { sfx.error(); toast(upper(e.message)); }
+  });
+  $('#lobby').addEventListener('click', async () => {
+    sfx.click();
+    try { await api(`/api/rooms/${roomId}/lobby`, { key: me.key }); } catch (e) { toast(upper(e.message)); }
+  });
+  if (celebrated !== m.n) {
+    celebrated = m.n;
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (iWin) { sfx.win(); confettiRain(2600); shake(2, 300); } else sfx.good();
+  }
+}
+
+function renderLobby() {
+  const g = catalog.find((x) => x.id === state.game);
+  if (!g) return;
+  const opts = state.options[g.id] || {};
+  const online = state.players.filter((p) => p.online).length;
+  const enough = online >= g.min;
+  const extra = online > g.max ? online - g.max : 0;
+  els.table.innerHTML = `
+    <div class="lobby">
+      <h2>CHOISISSEZ UN JEU</h2>
+      <div class="tiles">
+        ${catalog.map((x) => `
+          <button class="game-tile ${x.id === g.id ? 'active' : ''}" data-game="${x.id}" type="button" aria-pressed="${x.id === g.id}">
+            <span class="tile-art">${TILE_ART[x.id]()}</span>
+            <b>${x.name}</b>
+            <span class="muted tiny">${x.min}-${x.max} JOUEURS</span>
+          </button>`).join('')}
+      </div>
+      <p class="tile-pitch">${g.pitch}</p>
+      ${g.options.length ? `<div class="opts">${g.options.map((o) => `
+        <div class="opt">
+          <span class="muted">${o.label}</span>
+          <button class="btn btn-small btn-dark" data-opt="${o.key}" data-d="-1" aria-label="moins">-</button>
+          <b>${opts[o.key]}</b>
+          <button class="btn btn-small btn-dark" data-opt="${o.key}" data-d="1" aria-label="plus">+</button>
+        </div>`).join('')}</div>` : ''}
+      <p class="lobby-count ${enough ? '' : 'warn'}">
+        ${online} JOUEUR${online > 1 ? 'S' : ''} CONNECTÉ${online > 1 ? 'S' : ''}
+        ${!enough ? ` · IL EN FAUT ${g.min}` : ''}${extra ? ` · ${extra} REGARDERA${extra > 1 ? 'NT' : ''}` : ''}
+      </p>
+      <button id="start" class="btn btn-big btn-green" ${enough ? '' : 'disabled'}>LANCER LA PARTIE</button>
+      <p class="muted tiny">PARTAGE LE LIEN : TES POTES ARRIVENT DIRECTEMENT ICI.</p>
+    </div>`;
+
+  for (const b of $$('.lobby .game-tile')) {
+    b.addEventListener('click', () => lobby({ game: b.dataset.game }));
+  }
+  for (const b of $$('.lobby [data-opt]')) {
+    b.addEventListener('click', () => {
+      const o = g.options.find((x) => x.key === b.dataset.opt);
+      const v = opts[o.key] + Number(b.dataset.d) * (o.step || 1);
+      if (v < o.min || v > o.max) return;
+      lobby({ options: { [o.key]: v } });
+    });
+  }
+  $('#start').addEventListener('click', async () => {
+    sfx.unlock();
+    try { await api(`/api/rooms/${roomId}/start`, { key: me.key }); } catch (e) { sfx.error(); toast(upper(e.message)); }
+  });
+}
+
+async function lobby(change) {
+  sfx.unlock();
+  sfx.click();
+  try { await api(`/api/rooms/${roomId}/lobby`, { key: me.key, ...change }); } catch (e) { sfx.error(); toast(upper(e.message)); }
+}
+
+function renderSide() {
+  const m = state.match;
+  const gameId = m ? m.game : state.game;
+  const g = catalog.find((x) => x.id === gameId);
+  els.rulesTitle.textContent = g ? `RÈGLES · ${g.name}` : 'RÈGLES';
+  els.rules.innerHTML = g ? g.rules.map((r) => `<li>${r}</li>`).join('') : '';
+  els.stop.hidden = !m || m.over;
+
+  els.count.textContent = `(${state.players.filter((p) => p.online).length})`;
+  els.players.innerHTML = state.players.map((p) => {
+    const wins = state.wins[p.id] || 0;
+    const role = m ? (p.seated ? '' : '<span class="tag">SPECTATEUR</span>') : '';
+    return `<li class="player ${p.id === me.pid ? 'me' : ''} ${p.online ? '' : 'offline'}">
+      <img class="avatar" src="${avatar(p.id)}" alt="">
+      ${p.id === me.pid
+        ? `<button class="p-name" type="button" title="Changer de pseudo">${esc(upper(p.name))} <em>(TOI)</em></button>`
+        : `<span class="p-name">${esc(upper(p.name))}</span>`}
+      <span class="p-side">${role}${wins ? `<span class="wins" title="Parties gagnées"><img src="${TROPHY_URL}" alt="">${wins}</span>` : ''}</span>
+    </li>`;
+  }).join('');
+  $('.player.me .p-name', els.players)?.addEventListener('click', rename);
+}
+
+// ---------------------------------------------------------------------------
+// Routage minimal
+// ---------------------------------------------------------------------------
+function route() {
+  const m = location.pathname.match(/^\/s\/([A-Za-z0-9]{6})\/?$/);
+  if (es && (!m || m[1].toUpperCase() !== roomId)) { es.close(); es = null; }
+  state = null; renderedMatch = null; celebrated = null;
+  if (m) openRoom(m[1].toUpperCase());
+  else { document.title = 'PIXEL TABLE'; show('home'); }
+}
+addEventListener('popstate', route);
+$('.mini-logo').addEventListener('click', (e) => { e.preventDefault(); history.pushState(null, '', '/'); route(); });
+
+(async () => {
+  catalog = await fetch('/api/games').then((r) => r.json()).catch(() => []);
+  renderHome();
+  route();
+})();

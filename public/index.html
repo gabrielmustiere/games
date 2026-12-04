@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PIXEL TABLE</title>
+  <meta name="description" content="Tarot africain, 8 américain, yams : des jeux de société à plusieurs, dans le navigateur, avec un simple lien.">
+  <meta name="theme-color" content="#1a1c2c">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="crt" aria-hidden="true"></div>
+
+  <main id="app">
+    <!-- ACCUEIL -->
+    <section id="home" class="view" hidden>
+      <div class="home-inner">
+        <h1 class="logo">PIXEL<span>TABLE</span></h1>
+        <p class="tagline">DES JEUX DE SOCIÉTÉ ENTRE POTES.<br>UN LIEN, ET TOUT LE MONDE S'ASSOIT.</p>
+
+        <div id="home-games" class="tiles home-tiles"></div>
+        <p class="muted tiny">CLIQUE SUR UN JEU POUR OUVRIR UN SALON. TU POURRAS EN CHANGER ENSUITE.</p>
+
+        <form id="join-form" class="join-form">
+          <input id="join-code" class="input" placeholder="CODE" maxlength="6" autocomplete="off" spellcheck="false" aria-label="Code du salon">
+          <button class="btn btn-blue" type="submit">REJOINDRE</button>
+        </form>
+
+        <p class="blink insert-coin">- INSERT COIN -</p>
+      </div>
+    </section>
+
+    <!-- SALON -->
+    <section id="room" class="view" hidden>
+      <header class="topbar">
+        <a href="/" class="mini-logo">PIXEL<span>TABLE</span></a>
+        <div class="topbar-right">
+          <span id="conn" class="conn" title="Connexion">●</span>
+          <div class="code-chip" title="Code du salon">#<b id="code">------</b></div>
+          <button id="copy" class="btn btn-small btn-yellow">COPIER LE LIEN</button>
+          <button id="mute" class="btn btn-small btn-dark" aria-label="Couper le son">SON:ON</button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <div id="table" class="panel table"></div>
+
+        <aside class="side">
+          <div class="panel">
+            <h2>JOUEURS <span id="count" class="muted"></span></h2>
+            <ul id="players" class="players"></ul>
+            <p class="muted tiny">CLIQUE SUR TON NOM POUR LE CHANGER</p>
+          </div>
+          <div class="panel">
+            <h2 id="rules-title">RÈGLES</h2>
+            <ul id="rules" class="rules-list"></ul>
+          </div>
+          <button id="stop" class="btn btn-small btn-red" hidden>ABANDONNER LA PARTIE</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SALON PERDU -->
+    <section id="lost" class="view" hidden>
+      <div class="home-inner">
+        <h1 class="logo small">GAME<span>OVER</span></h1>
+        <p class="tagline">CE SALON N'EXISTE PAS<br>OU A EXPIRÉ.</p>
+        <button id="lost-create" class="btn btn-big btn-green">NOUVEAU SALON</button>
+        <a href="/" class="btn btn-dark">ACCUEIL</a>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="name-dialog" class="dialog">
+    <form method="dialog" id="name-form">
+      <h2>QUI ES-TU ?</h2>
+      <input id="name-input" class="input" maxlength="16" placeholder="PSEUDO" autocomplete="nickname" required>
+      <button class="btn btn-green" type="submit">C'EST PARTI</button>
+    </form>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

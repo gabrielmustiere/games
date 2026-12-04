@@ -1,0 +1,15 @@
+{
+  "name": "pixel-table",
+  "version": "1.0.0",
+  "description": "Salon de jeux de société en ligne (tarot africain, 8 américain, yams), synchronisé en temps réel, style pixel art.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
