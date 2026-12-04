@@ -2,6 +2,7 @@
 // - Salons en mémoire, identifiés par un code court partageable
 // - Synchronisation temps réel via Server-Sent Events, une vue par joueur (personne ne voit la main des autres)
 // - Toute la logique des jeux tourne côté serveur (mélanges et dés avec crypto.randomInt)
+// - Chat audio en WebRTC pair à pair : le serveur ne fait que relayer la signalisation (SDP, ICE)
 
 const http = require('node:http');
 const fs = require('node:fs');
@@ -16,6 +17,19 @@ const ROOM_TTL_MS = 12 * 60 * 60 * 1000; // salon supprimé après 12h sans acti
 const MAX_ROOMS = 5000;
 const MAX_PLAYERS = 30;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sans caractères ambigus
+const MAX_VOICE = 10; // maillage pair à pair : chaque participant envoie son micro à tous les autres
+
+// Serveurs ICE donnés aux navigateurs. Un STUN public suffit le plus souvent ;
+// derrière des NAT stricts il faut un TURN : ICE_SERVERS='[{"urls":"turn:…","username":"…","credential":"…"}]'
+const ICE_SERVERS = (() => {
+  try {
+    const list = JSON.parse(process.env.ICE_SERVERS || 'null');
+    if (Array.isArray(list) && list.length) return list;
+  } catch {
+    console.warn('ICE_SERVERS invalide, STUN par défaut');
+  }
+  return [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+})();
 
 /** @type {Map<string, Room>} */
 const rooms = new Map();
@@ -46,7 +60,7 @@ function createRoom(gameId) {
     match: null, // { n, game, seats: [pid], state }
     matches: 0,
     wins: {}, // pid -> nombre de parties gagnées dans ce salon
-    clients: new Set(), // { res, pid }
+    clients: new Set(), // { res, pid, cid, voice: null | { muted } }
     seq: 0,
   };
   rooms.set(id, room);
@@ -76,6 +90,17 @@ function candidates(room) {
   return [...room.players.values()].filter((p) => p.conns > 0).sort((a, b) => a.joinedAt - b.joinedAt);
 }
 
+// État vocal d'un joueur (plusieurs onglets possibles) : 'on', 'muted' ou null
+function voiceOf(room, pid) {
+  let state = null;
+  for (const c of room.clients) {
+    if (c.pid !== pid || !c.voice) continue;
+    if (!c.voice.muted) return 'on';
+    state = 'muted';
+  }
+  return state;
+}
+
 function snapshot(room, pid) {
   const { match } = room;
   const seats = match ? match.seats : [];
@@ -89,7 +114,13 @@ function snapshot(room, pid) {
     players: [...room.players.values()]
       .filter((p) => p.conns > 0 || seats.includes(p.id))
       .sort((a, b) => a.joinedAt - b.joinedAt)
-      .map((p) => ({ id: p.id, name: p.name, online: p.conns > 0, seated: seats.includes(p.id) })),
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        online: p.conns > 0,
+        seated: seats.includes(p.id),
+        voice: voiceOf(room, p.id),
+      })),
     match: match && {
       n: match.n,
       game: match.game,
@@ -137,12 +168,12 @@ function json(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-function readBody(req) {
+function readBody(req, limit = 10_000) {
   return new Promise((resolve, reject) => {
     let raw = '';
     req.on('data', (chunk) => {
       raw += chunk;
-      if (raw.length > 10_000) {
+      if (raw.length > limit) {
         reject(new Error('payload trop gros'));
         req.destroy();
       }
@@ -201,11 +232,12 @@ function handleStream(req, res, room, url) {
   });
   res.write('retry: 2000\n\n');
 
-  const client = { res, pid };
+  // cid : identifiant de cette connexion (un onglet), utilisé pour router la signalisation audio
+  const client = { res, pid, cid: crypto.randomBytes(8).toString('hex'), voice: null };
   room.clients.add(client);
   player.conns++;
 
-  send(res, 'hello', { pid });
+  send(res, 'hello', { pid, cid: client.cid });
   if (player.conns === 1) broadcast(room, 'join', { pid, name: player.name });
   broadcastState(room);
 
@@ -213,6 +245,7 @@ function handleStream(req, res, room, url) {
   req.on('close', () => {
     clearInterval(ping);
     room.clients.delete(client);
+    if (client.voice) broadcast(room, 'voice-leave', { cid: client.cid });
     player.conns = Math.max(0, player.conns - 1);
     if (player.conns === 0) broadcast(room, 'leave', { pid, name: player.name });
     broadcastState(room);
@@ -316,12 +349,63 @@ async function handleAction(req, res, room, action) {
   return json(res, 200, { ok: true });
 }
 
+// Chat audio : entrée / sortie du vocal, micro coupé, et relais de la signalisation WebRTC
+async function handleVoice(req, res, room) {
+  let body;
+  try {
+    body = await readBody(req, 64_000); // une offre SDP peut dépasser 10 Ko
+  } catch (e) {
+    return json(res, 400, { error: e.message });
+  }
+  const pid = pidFromKey(body.key || '');
+  const client = [...room.clients].find((c) => c.cid === body.cid && c.pid === pid);
+  if (!client) return json(res, 403, { error: 'connexion inconnue' });
+
+  const inVoice = () => [...room.clients].filter((c) => c.voice);
+  switch (body.type) {
+    case 'join': {
+      if (!client.voice && inVoice().length >= MAX_VOICE) return json(res, 409, { error: `VOCAL PLEIN (${MAX_VOICE} MAX)` });
+      client.voice = { muted: !!body.muted };
+      const peers = inVoice()
+        .filter((c) => c !== client)
+        .map((c) => ({ cid: c.cid, pid: c.pid }));
+      broadcastState(room);
+      return json(res, 200, { peers });
+    }
+    case 'leave': {
+      if (client.voice) {
+        client.voice = null;
+        broadcast(room, 'voice-leave', { cid: client.cid });
+        broadcastState(room);
+      }
+      return json(res, 200, { ok: true });
+    }
+    case 'mute': {
+      if (!client.voice) return json(res, 409, { error: 'PAS DANS LE VOCAL' });
+      client.voice.muted = !!body.muted;
+      broadcastState(room);
+      return json(res, 200, { ok: true });
+    }
+    case 'signal': {
+      if (!client.voice) return json(res, 409, { error: 'PAS DANS LE VOCAL' });
+      const target = [...room.clients].find((c) => c.cid === body.to && c.voice);
+      if (!target) return json(res, 404, { error: 'participant parti' });
+      if (!body.data || typeof body.data !== 'object') return json(res, 400, { error: 'signal invalide' });
+      send(target.res, 'signal', { from: client.cid, pid, data: body.data });
+      return json(res, 200, { ok: true });
+    }
+    default:
+      return json(res, 404, { error: 'action inconnue' });
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const { pathname } = url;
 
   try {
     if (pathname === '/api/games' && req.method === 'GET') return json(res, 200, catalog());
+    if (pathname === '/api/rtc' && req.method === 'GET') return json(res, 200, { iceServers: ICE_SERVERS });
 
     if (pathname === '/api/rooms' && req.method === 'POST') {
       if (rooms.size >= MAX_ROOMS) return json(res, 503, { error: 'trop de salons actifs' });
@@ -337,6 +421,7 @@ const server = http.createServer(async (req, res) => {
       const sub = m[2];
       if (!sub && req.method === 'GET') return json(res, 200, { id: room.id });
       if (sub === 'stream' && req.method === 'GET') return handleStream(req, res, room, url);
+      if (sub === 'voice' && req.method === 'POST') return handleVoice(req, res, room);
       if (sub && req.method === 'POST') return handleAction(req, res, room, sub);
       return json(res, 405, { error: 'méthode non autorisée' });
     }

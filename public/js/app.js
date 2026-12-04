@@ -1,8 +1,9 @@
 /* PIXEL TABLE — client : salon, lobby, synchro SSE, aiguillage vers le jeu en cours */
 import {
   $, $$, me, store, upper, esc, avatar, sfx, toast, api, burstOn, confettiRain, shake,
-  CROWN_URL, TROPHY_URL,
+  CROWN_URL, TROPHY_URL, SPEAKER_URL, SPEAKER_OFF_URL,
 } from './core.js';
+import { voice } from './voice.js';
 import { tarotCard, playingCard, die } from './cards.js';
 import tarot from './tarot.js';
 import huit from './huit.js';
@@ -26,6 +27,7 @@ const els = {
   code: $('#code'), copy: $('#copy'), mute: $('#mute'), conn: $('#conn'),
   table: $('#table'), players: $('#players'), count: $('#count'),
   rulesTitle: $('#rules-title'), rules: $('#rules'), stop: $('#stop'),
+  voiceJoin: $('#voice-join'), voiceMute: $('#voice-mute'), voiceLeave: $('#voice-leave'), voiceStatus: $('#voice-status'),
 };
 
 // ---------------------------------------------------------------------------
@@ -134,6 +136,51 @@ els.stop.addEventListener('click', async () => {
 });
 
 // ---------------------------------------------------------------------------
+// Chat audio
+// ---------------------------------------------------------------------------
+voice.init({
+  nameOf,
+  onChange(what, pid) {
+    if (what === 'speaking') {
+      const li = els.players.querySelector(`[data-pid="${pid}"]`);
+      li?.classList.toggle('speaking', voice.isSpeaking(pid));
+      return;
+    }
+    renderVoice();
+  },
+});
+els.voiceJoin.addEventListener('click', () => { sfx.unlock(); voice.join(); });
+els.voiceLeave.addEventListener('click', () => voice.leave());
+els.voiceMute.addEventListener('click', () => voice.toggleMute());
+// M : couper / rétablir le micro (hors saisie de texte)
+addEventListener('keydown', (e) => {
+  if (e.key.toLowerCase() !== 'm' || e.ctrlKey || e.metaKey || e.altKey || !voice.active) return;
+  if (e.target.closest?.('input, textarea, [contenteditable]')) return;
+  voice.toggleMute();
+});
+
+function renderVoice() {
+  const { active, muted, busy } = voice;
+  els.voiceJoin.hidden = active;
+  els.voiceJoin.disabled = busy;
+  els.voiceJoin.textContent = busy ? 'CONNEXION…' : 'REJOINDRE LE VOCAL';
+  els.voiceMute.hidden = els.voiceLeave.hidden = !active;
+  els.voiceMute.textContent = muted ? 'MICRO:OFF' : 'MICRO:ON';
+  els.voiceMute.setAttribute('aria-pressed', String(muted));
+  els.voiceMute.classList.toggle('btn-red', muted);
+  els.voiceMute.classList.toggle('btn-dark', !muted);
+  const others = state ? state.players.filter((p) => p.voice && p.id !== me.pid).length : 0;
+  if (active) {
+    const waiting = voice.peerCount() - voice.connectedCount();
+    els.voiceStatus.textContent = others === 0
+      ? 'TU ES SEUL DANS LE VOCAL'
+      : `${others} AUTRE${others > 1 ? 'S' : ''} DANS LE VOCAL${waiting > 0 ? ' · CONNEXION…' : ''} · [M] MICRO`;
+  } else {
+    els.voiceStatus.textContent = others ? `${others} JOUEUR${others > 1 ? 'S' : ''} DANS LE VOCAL` : 'DISCUTEZ EN JOUANT';
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Pseudo
 // ---------------------------------------------------------------------------
 const dialog = $('#name-dialog');
@@ -191,7 +238,14 @@ function connect() {
     const r = await fetch('/api/rooms/' + roomId).catch(() => null);
     if (r && r.status === 404) { es.close(); show('lost'); }
   });
-  es.addEventListener('hello', (e) => { me.pid = JSON.parse(e.data).pid; });
+  const room = roomId;
+  es.addEventListener('hello', (e) => {
+    const d = JSON.parse(e.data);
+    me.pid = d.pid;
+    voice.connected(room, d.cid);
+  });
+  es.addEventListener('signal', (e) => voice.onSignal(JSON.parse(e.data)));
+  es.addEventListener('voice-leave', (e) => voice.onLeave(JSON.parse(e.data)));
   es.addEventListener('state', (e) => onState(JSON.parse(e.data)));
   es.addEventListener('events', (e) => onEvents(JSON.parse(e.data)));
   es.addEventListener('join', (e) => {
@@ -341,15 +395,20 @@ function renderSide() {
   els.players.innerHTML = state.players.map((p) => {
     const wins = state.wins[p.id] || 0;
     const role = m ? (p.seated ? '' : '<span class="tag">SPECTATEUR</span>') : '';
-    return `<li class="player ${p.id === me.pid ? 'me' : ''} ${p.online ? '' : 'offline'}">
+    const mic = p.voice
+      ? `<img class="mic" src="${p.voice === 'muted' ? SPEAKER_OFF_URL : SPEAKER_URL}" alt="${p.voice === 'muted' ? 'Micro coupé' : 'Dans le vocal'}" title="${p.voice === 'muted' ? 'MICRO COUPÉ' : 'DANS LE VOCAL'}">`
+      : '';
+    const talking = p.voice === 'on' && voice.isSpeaking(p.id) ? 'speaking' : '';
+    return `<li class="player ${p.id === me.pid ? 'me' : ''} ${p.online ? '' : 'offline'} ${talking}" data-pid="${p.id}">
       <img class="avatar" src="${avatar(p.id)}" alt="">
       ${p.id === me.pid
         ? `<button class="p-name" type="button" title="Changer de pseudo">${esc(upper(p.name))} <em>(TOI)</em></button>`
         : `<span class="p-name">${esc(upper(p.name))}</span>`}
-      <span class="p-side">${role}${wins ? `<span class="wins" title="Parties gagnées"><img src="${TROPHY_URL}" alt="">${wins}</span>` : ''}</span>
+      <span class="p-side">${mic}${role}${wins ? `<span class="wins" title="Parties gagnées"><img src="${TROPHY_URL}" alt="">${wins}</span>` : ''}</span>
     </li>`;
   }).join('');
   $('.player.me .p-name', els.players)?.addEventListener('click', rename);
+  renderVoice();
 }
 
 // ---------------------------------------------------------------------------
@@ -357,7 +416,7 @@ function renderSide() {
 // ---------------------------------------------------------------------------
 function route() {
   const m = location.pathname.match(/^\/s\/([A-Za-z0-9]{6})\/?$/);
-  if (es && (!m || m[1].toUpperCase() !== roomId)) { es.close(); es = null; }
+  if (es && (!m || m[1].toUpperCase() !== roomId)) { es.close(); es = null; voice.leave({ quiet: true }); }
   state = null; renderedMatch = null; celebrated = null;
   if (m) openRoom(m[1].toUpperCase());
   else { document.title = 'PIXEL TABLE'; show('home'); }

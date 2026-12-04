@@ -79,6 +79,27 @@ export const TROPHY_URL = spriteUrl([
   '..ooo..',
 ], { y: '#ffcd75', o: '#ef7d57' });
 
+// Haut-parleur (dans le vocal) et sa version coupée
+export const SPEAKER_URL = spriteUrl([
+  '...w..w..',
+  '..ww...w.',
+  'www..w..w',
+  'www..w..w',
+  'www..w..w',
+  '..ww...w.',
+  '...w..w..',
+], { w: '#a7f070' });
+
+export const SPEAKER_OFF_URL = spriteUrl([
+  '...s.....',
+  '..ss.r.r.',
+  'sss...r..',
+  'sss..r.r.',
+  'sss......',
+  '..ss.....',
+  '...s.....',
+], { s: '#94b0c2', r: '#b13e53' });
+
 // Avatar 5x5 symétrique déterministe à partir de l'id joueur
 const avatarCache = new Map();
 function hashStr(s) {

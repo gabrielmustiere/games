@@ -25,6 +25,14 @@ npm test             # tests des règles et du serveur (node:test)
 
 Options réglables dans le salon : vies et cartes de départ (tarot), taille de la main et limite de points (8 américain).
 
+## Chat audio
+
+Dans la colonne des joueurs, **REJOINDRE LE VOCAL** demande l'accès au micro et connecte le joueur aux autres participants du vocal (10 au maximum). **MICRO:ON/OFF**, ou la touche `M`, coupe le micro. **QUITTER** sort du vocal. Dans la liste, un haut-parleur indique qui est dans le vocal (barré si son micro est coupé), et l'avatar s'anime quand la personne parle.
+
+- **Pair à pair (WebRTC)** : l'audio va directement d'un navigateur à l'autre, en maillage. Le serveur ne fait que relayer la signalisation (offres SDP et candidats ICE) via le flux SSE. Aucun son ne passe par le serveur.
+- **HTTPS obligatoire** : les navigateurs ne donnent le micro qu'en HTTPS (ou sur `localhost`).
+- **NAT** : un serveur STUN public suffit dans la plupart des cas. Derrière certains réseaux d'entreprise ou certains réseaux mobiles (NAT symétrique), la connexion peut échouer. Il faut alors un serveur TURN, à déclarer avec la variable `ICE_SERVERS` (JSON), par exemple `ICE_SERVERS='[{"urls":"turn:turn.exemple.fr:3478","username":"u","credential":"p"}]'`.
+
 ## Déroulé
 
 1. **Accueil** : cliquer un jeu ouvre un salon `/s/CODE`. On partage ce lien (bouton « COPIER LE LIEN »).
@@ -40,6 +48,7 @@ Options réglables dans le salon : vies et cartes de départ (tarot), taille de 
 | `games/*.js` | Logique pure de chaque jeu : `create`, `act`, `view`, `isOver` + `meta` (nom, joueurs, options, règles) |
 | `public/js/app.js` | Client : accueil, salon, lobby, synchro SSE, aiguillage vers le jeu |
 | `public/js/{tarot,huit,yams}.js` | Interface de chaque jeu (`render`, `onEvents`) |
+| `public/js/voice.js` | Chat audio WebRTC : micro, connexions pair à pair, indicateur « parle » |
 | `public/js/core.js`, `cards.js` | Sprites, avatars, sons, particules ; rendu des cartes et des dés |
 
 **Ajouter un jeu** : un module dans `games/` (à déclarer dans `games/index.js`), une interface dans `public/js/` (à déclarer dans `UIS` et `TILE_ART` de `app.js`), et des tests dans `test/`.
@@ -48,12 +57,14 @@ API :
 
 - `GET /api/games` → catalogue (méta des jeux)
 - `POST /api/rooms` `{ game? }` → `{ id }`
-- `GET /api/rooms/:id/stream?key=…&name=…` → flux SSE (`hello`, `state`, `events`, `join`, `leave`)
+- `GET /api/rooms/:id/stream?key=…&name=…` → flux SSE (`hello`, `state`, `events`, `join`, `leave`, `signal`, `voice-leave`)
 - `POST /api/rooms/:id/lobby` `{ key, game?, options? }` : choix du jeu et des options, hors partie en cours
 - `POST /api/rooms/:id/start` `{ key, match? }` : lance (ou relance) la partie
 - `POST /api/rooms/:id/act` `{ key, match, action }` : action de jeu, par exemple `{ type: "play", card }`
 - `POST /api/rooms/:id/stop` `{ key, match }` : abandon, retour au salon
 - `POST /api/rooms/:id/rename` `{ key, name }`
+- `GET /api/rtc` → `{ iceServers }` pour WebRTC
+- `POST /api/rooms/:id/voice` `{ key, cid, type }` : `join` (→ `{ peers }`), `leave`, `mute` `{ muted }`, `signal` `{ to, data }`. Le `cid` identifie la connexion SSE (événement `hello`). Les signaux arrivent par les événements SSE `signal` et `voice-leave`.
 
 ## Déploiement
 
