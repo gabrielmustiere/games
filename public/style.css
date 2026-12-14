@@ -283,8 +283,8 @@ canvas#fx { z-index: 50; }
 .tile-art .card:nth-child(2) { transform: rotate(8deg); }
 .tile-pitch { color: var(--mute); line-height: 1.8; }
 .home-tiles .game-tile { animation: float 2.4s steps(2) infinite; }
-.home-tiles .game-tile:nth-child(2) { animation-delay: .4s; }
-.home-tiles .game-tile:nth-child(3) { animation-delay: .8s; }
+.home-tiles .game-tile:nth-child(3n + 2) { animation-delay: .4s; }
+.home-tiles .game-tile:nth-child(3n) { animation-delay: .8s; }
 @keyframes float { 50% { transform: translateY(-4px); } }
 
 /* ---------- Salon ---------- */
@@ -664,3 +664,10 @@ button.d6:hover { transform: translateY(-4px); }
 @media (prefers-reduced-motion: reduce) {
   *, .crt { animation: none !important; }
 }
+
+/* ---------- Salon : 13 jeux, tuiles compactes ---------- */
+.lobby .tiles { gap: 8px; }
+.lobby .game-tile { width: 140px; padding: 10px 8px 8px; gap: 6px; }
+.lobby .game-tile b { font-size: 9px; }
+.lobby .tile-art { transform: scale(.8); transform-origin: center; }
+@media (max-width: 560px) { .lobby .game-tile { width: calc(50% - 16px); max-width: none; } }

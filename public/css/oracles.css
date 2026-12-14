@@ -1,0 +1,134 @@
+/* ORACLES — deux guildes (SOLEIL orange/jaune, LUNE bleu/cyan), grimoire de 25 mots */
+
+.or-ico { width: 18px; height: 18px; image-rendering: pixelated; flex-shrink: 0; }
+
+/* tuile du jeu (accueil / salon) */
+.or-tile-art { display: flex; gap: 6px; }
+.or-mini { width: 32px; height: 46px; display: flex; align-items: center; justify-content: center; margin: 1px; }
+.or-mini.g-sun { background: #ef7d57; box-shadow: 0 -2px 0 0 #000, 0 2px 0 0 #000, -2px 0 0 0 #000, 2px 0 0 0 #000, inset -2px -2px 0 0 #b13e53; }
+.or-mini.g-moon { background: #3b5dc9; box-shadow: 0 -2px 0 0 #000, 0 2px 0 0 #000, -2px 0 0 0 #000, 2px 0 0 0 #000, inset -2px -2px 0 0 #29366f; }
+
+/* score en tête */
+.or-score { display: flex; align-items: center; gap: 12px; font-size: 12px; }
+.or-score > span:not(.tiny) { display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: #1f2238; }
+.or-score .g-sun { color: #ffcd75; }
+.or-score .g-moon { color: #73eff7; }
+.or-score .turn { box-shadow: 0 0 0 2px currentColor; }
+
+/* guildes */
+.or-guilds { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.or-guild { background: #1f2238; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 0 0 2px var(--dark); min-width: 0; }
+.or-guild.g-sun { box-shadow: 0 0 0 2px #ef7d57; }
+.or-guild.g-moon { box-shadow: 0 0 0 2px #3b5dc9; }
+.or-guild.turn.g-sun { background: #3a2a2e; box-shadow: 0 0 0 2px #ffcd75, 0 6px 0 0 rgba(0, 0, 0, .4); }
+.or-guild.turn.g-moon { background: #232c55; box-shadow: 0 0 0 2px #73eff7, 0 6px 0 0 rgba(0, 0, 0, .4); }
+.or-guild.won { animation: winbob .6s steps(2) infinite; }
+.or-guild-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11px; }
+.or-guild.g-sun .or-guild-head b { color: #ffcd75; }
+.or-guild.g-moon .or-guild-head b { color: #73eff7; }
+.or-runes { font-size: 8px; color: var(--mute); }
+.or-turn-tag { margin-left: auto; font-size: 7px; color: var(--bg); background: var(--yellow); padding: 3px 4px 1px; animation: blink 1s steps(1) infinite; }
+.or-members { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.or-members li { display: flex; align-items: center; gap: 6px; font-size: 9px; min-width: 0; padding: 2px 4px; }
+.or-members li.me { background: rgba(255, 255, 255, .06); }
+.or-members .avatar { width: 20px; height: 20px; }
+.or-role { margin-left: auto; font-size: 7px; color: var(--slate); flex-shrink: 0; }
+.or-role.oracle { color: var(--bg); background: var(--lime); padding: 3px 4px 1px; }
+.or-guild-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.or-guild > .btn { align-self: flex-start; }
+
+/* plateau */
+.or-felt { flex-direction: column; gap: 14px; }
+.or-lobby { text-align: center; }
+.or-intro { font-size: 9px; line-height: 2; color: #c9f2dc; margin: 0; }
+.or-intro b { color: var(--yellow); font-weight: normal; }
+
+.or-clue { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: #000; flex-wrap: wrap; justify-content: center; }
+.or-clue.g-sun { box-shadow: 0 0 0 3px #ef7d57; }
+.or-clue.g-moon { box-shadow: 0 0 0 3px #41a6f6; }
+.or-clue-word { font-size: 16px; color: var(--ink); text-shadow: 2px 2px 0 var(--red); }
+.or-clue.g-moon .or-clue-word { text-shadow: 2px 2px 0 var(--blue); }
+.or-clue-n { font-size: 16px; color: var(--bg); background: var(--yellow); padding: 4px 8px 2px; }
+.or-clue-meta { color: var(--mute); }
+.or-clue.waiting { color: var(--mute); }
+.or-clue .dots { animation: blink 1s steps(1) infinite; }
+
+.or-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 720px; }
+.or-word {
+  font: inherit;
+  font-size: 9px;
+  position: relative;
+  min-height: 56px;
+  padding: 6px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: #f4e4c1;
+  color: var(--bg);
+  border: 0;
+  margin: 3px;
+  overflow-wrap: anywhere;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000,
+    inset -3px -3px 0 0 #c2a878,
+    0 6px 0 0 rgba(0, 0, 0, .35);
+}
+.or-text { position: relative; z-index: 1; line-height: 1.5; }
+.or-mark { position: absolute; top: 3px; right: 3px; width: 12px; height: 12px; image-rendering: pixelated; }
+button.or-word.can { cursor: pointer; }
+button.or-word.can:hover { transform: translateY(-3px); filter: brightness(1.06); }
+button.or-word.can:focus-visible { outline: 3px dashed var(--yellow); outline-offset: 4px; }
+
+/* clé vue par l'oracle (mots non révélés) */
+.or-word.k-sun { background: #ffe2c4; box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset 0 0 0 4px #ef7d57, 0 6px 0 0 rgba(0, 0, 0, .35); }
+.or-word.k-moon { background: #d6e4ff; box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset 0 0 0 4px #3b5dc9, 0 6px 0 0 rgba(0, 0, 0, .35); }
+.or-word.k-neutral { background: #c9cbd1; color: var(--dark); }
+.or-word.k-curse { background: #333c57; color: var(--ink); box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset 0 0 0 4px var(--red), 0 6px 0 0 rgba(0, 0, 0, .35); }
+
+/* mots révélés : couleur pleine, enfoncés */
+.or-word.rev { transform: translateY(3px); box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset 3px 3px 0 0 rgba(0, 0, 0, .25); }
+.or-word.rev.fresh { animation: or-flip .35s steps(3); }
+.or-word.rev .or-text { opacity: .8; }
+.or-word.rev-sun { background: #ef7d57; color: #1a1c2c; }
+.or-word.rev-moon { background: #3b5dc9; color: #f4f4f4; }
+.or-word.rev-neutral { background: #566c86; color: #c2c3c7; }
+.or-word.rev-neutral .or-text { text-decoration: line-through; }
+.or-word.rev-curse { background: #1a1c2c; color: var(--red); box-shadow: 0 0 0 3px var(--red), inset 3px 3px 0 0 #000; }
+.or-word.rev .or-mark { width: 16px; height: 16px; }
+@keyframes or-flip { 0% { transform: translateY(3px) scaleY(.1); } 50% { transform: translateY(3px) scaleY(.6); } }
+
+/* mot pointé par un mage */
+.or-word.pointed { outline: 4px solid var(--yellow); outline-offset: 2px; animation: or-pulse .8s steps(2) infinite; }
+@keyframes or-pulse { 50% { outline-color: var(--orange); } }
+.or-pointer { position: absolute; left: -6px; top: -8px; width: 18px; height: 18px; box-shadow: 0 0 0 2px #000; z-index: 2; }
+.or-confirm { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); font-size: 6px; background: var(--yellow); color: var(--bg); padding: 3px 4px 1px; white-space: nowrap; z-index: 2; }
+
+/* formulaire de l'oracle */
+.or-form { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.or-form-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+.or-input { width: 260px; max-width: 100%; text-transform: uppercase; }
+.or-counts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; }
+.or-counts .btn { min-width: 34px; margin: 2px; }
+.or-hint { text-align: center; color: var(--mute); margin: 0; max-width: 520px; }
+.or-hint.bad { color: var(--orange); }
+
+/* journal des indices */
+.or-log { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.or-log ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.or-log li { display: flex; align-items: center; gap: 6px; font-size: 9px; padding: 4px 8px; background: #1f2238; }
+.or-log li.g-sun { box-shadow: inset 3px 0 0 0 #ef7d57; }
+.or-log li.g-moon { box-shadow: inset 3px 0 0 0 #41a6f6; }
+.or-log li .or-ico { width: 12px; height: 12px; }
+.or-log b { font-weight: normal; color: var(--ink); }
+
+@media (max-width: 560px) {
+  .or-guilds { grid-template-columns: 1fr; }
+  .or-board { gap: 4px; }
+  .or-word { font-size: 6px; min-height: 42px; padding: 4px 2px; margin: 2px; }
+  .or-mark { width: 8px; height: 8px; top: 2px; right: 2px; }
+  .or-clue-word, .or-clue-n { font-size: 12px; }
+  .or-input { width: 100%; }
+}

@@ -1,0 +1,62 @@
+/* MINIMAX — cartes de -2 à 12, couleur par tranche de valeur */
+
+.card.mm { flex-direction: column; }
+.card.mm .mm-v { font-size: 20px; letter-spacing: -1px; text-shadow: 2px 2px 0 rgba(0, 0, 0, .25); }
+.card.mm .mm-c { position: absolute; top: 5px; left: 5px; font-size: 7px; opacity: .8; }
+.card.mm.small .mm-v { font-size: 11px; }
+
+/* tranches : négatifs bleu foncé, 0 cyan, 1-4 vert, 5-8 jaune, 9-12 rouge */
+.card.mm.t-neg { background: #29366f; color: #73eff7; box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset -3px -3px 0 0 #1a1c2c, inset 3px 3px 0 0 #3b5dc9, 0 6px 0 0 rgba(0, 0, 0, .35); }
+.card.mm.t-zero { background: #73eff7; color: #29366f; box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset -3px -3px 0 0 #41a6f6, inset 3px 3px 0 0 #f4f4f4, 0 6px 0 0 rgba(0, 0, 0, .35); }
+.card.mm.t-low { background: #a7f070; color: #257179; box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset -3px -3px 0 0 #38b764, inset 3px 3px 0 0 #f4f4f4, 0 6px 0 0 rgba(0, 0, 0, .35); }
+.card.mm.t-mid { background: #ffcd75; color: #5d275d; box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset -3px -3px 0 0 #ef7d57, inset 3px 3px 0 0 #fff3d4, 0 6px 0 0 rgba(0, 0, 0, .35); }
+.card.mm.t-high { background: #b13e53; color: #f4f4f4; box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset -3px -3px 0 0 #5d275d, inset 3px 3px 0 0 #ef7d57, 0 6px 0 0 rgba(0, 0, 0, .35); }
+.card.mm.small { box-shadow: 0 -2px 0 0 #000, 0 2px 0 0 #000, -2px 0 0 0 #000, 2px 0 0 0 #000; }
+.card.mm.mm-gone { background: transparent; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .12); }
+
+/* grilles 3 × 4 */
+.mm-grid { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; justify-content: center; }
+.mm-grid.small { gap: 2px; }
+.mm-mine .mm-grid { gap: 10px; }
+.mm-mine { display: flex; justify-content: center; padding: 4px 0 8px; }
+
+/* cases jouables */
+button.card.mm { cursor: default; }
+button.card.mm:disabled { cursor: default; }
+button.card.mm.playable { cursor: pointer; transform: none; }
+button.card.mm.playable:hover { transform: translateY(-6px); filter: brightness(1.1); }
+.card.mm.pick { outline: 3px dashed #ffcd75; outline-offset: 4px; animation: mm-pick 1s steps(2) infinite; }
+@keyframes mm-pick { 50% { outline-color: #ef7d57; } }
+.mm-hint {
+  position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+  background: #1a1c2c; color: #ffcd75; font-size: 7px; padding: 3px 4px 1px; white-space: nowrap;
+  box-shadow: 0 0 0 2px #000;
+}
+.card.back.mm .mm-hint { color: #73eff7; }
+
+/* centre de la table */
+.mm-felt { gap: 26px; position: relative; }
+.mm-pile { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.mm-drawn .card { --w: 74px; --h: 104px; animation: mm-float 1s steps(2) infinite; }
+.mm-drawn .card .mm-v { font-size: 26px; }
+@keyframes mm-float { 50% { transform: translateY(-5px); } }
+.mm-last {
+  flex-basis: 100%; text-align: center; color: #ffcd75; font-size: 14px; text-shadow: 2px 2px 0 #b13e53;
+  animation: glow .6s steps(1) infinite; display: flex; flex-direction: column; gap: 6px;
+}
+.mm-last small { font-size: 8px; color: #f4f4f4; text-shadow: none; animation: none; }
+.mm-tag-close { margin-left: auto; color: #1a1c2c; background: #ffcd75; padding: 2px 4px 0; }
+
+.mm-seat { min-width: 150px; align-items: center; }
+.mm-seat .seat-head { align-self: stretch; }
+
+.mm-results td:nth-child(3) { color: #ef7d57; }
+.mm-results tr.ok td:nth-child(3) { color: #566c86; }
+
+@media (max-width: 560px) {
+  .mm-mine .mm-grid { gap: 6px; }
+  .mm-mine .card.mm { --w: 54px; --h: 72px; }
+  .mm-drawn .card { --w: 60px; --h: 86px; }
+  .mm-felt { gap: 14px; }
+  .mm-seat { min-width: 0; }
+}

@@ -8,13 +8,28 @@ import { tarotCard, playingCard, die } from './cards.js';
 import tarot from './tarot.js';
 import huit from './huit.js';
 import yams from './yams.js';
+import minimax from './minimax.js';
+import surchauffe from './surchauffe.js';
+import oracles from './oracles.js';
+import menteurs from './menteurs.js';
+import frequence from './frequence.js';
+import abysses from './abysses.js';
+import complot from './complot.js';
+import mutinerie from './mutinerie.js';
+import neon from './neon.js';
+import palette from './palette.js';
 
-const UIS = { tarot, huit, yams };
+// Chaque interface : { render(root, ctx), onEvents(list, by, ctx), reset(), tile()? }
+// tile() renvoie le visuel de la tuile du jeu (accueil et salon). Styles propres : /css/<id>.css
+const UIS = { tarot, huit, yams, minimax, surchauffe, oracles, menteurs, frequence, abysses, complot, mutinerie, neon, palette };
 const TILE_ART = {
   tarot: () => tarotCard(21, { small: true }) + tarotCard(0, { small: true }),
   huit: () => playingCard('8H0', { small: true }) + playingCard('2S0', { small: true }),
   yams: () => die(5) + die(5),
 };
+const tileArt = (id) => (UIS[id]?.tile ? UIS[id].tile() : TILE_ART[id]?.() || '');
+// Valeur d'option affichée : libellé si le jeu en donne (ex. 0 -> NON)
+const optLabel = (o, v) => (o.labels && o.labels[v] != null ? o.labels[v] : v);
 
 let catalog = [];
 let roomId = null;
@@ -44,7 +59,8 @@ function ctx() {
     view: m?.view,
     me: me.pid,
     seated: !!m && m.seats.includes(me.pid),
-    name: nameOf,
+    // nom déjà échappé : les jeux l'insèrent dans du HTML (le serveur filtre aussi <>&"'`)
+    name: (pid) => esc(nameOf(pid)),
     online: (pid) => !!player(pid)?.online,
     avatar,
     // vignette joueur : avatar + nom
@@ -90,7 +106,7 @@ async function createRoom(game) {
 function renderHome() {
   $('#home-games').innerHTML = catalog.map((g) => `
     <button class="game-tile" data-game="${g.id}" type="button">
-      <span class="tile-art">${TILE_ART[g.id]()}</span>
+      <span class="tile-art">${tileArt(g.id)}</span>
       <b>${g.name}</b>
       <span class="muted tiny">${g.min === g.max ? g.min : `${g.min}-${g.max}`} JOUEURS</span>
       <span class="tile-pitch tiny">${g.pitch}</span>
@@ -230,7 +246,10 @@ async function openRoom(id) {
 
 function connect() {
   if (es) es.close();
-  const q = new URLSearchParams({ key: me.key, name: me.name });
+  // La clé secrète passe par un cookie (limité à /api, même site) : jamais dans l'URL ni les logs
+  const secure = location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `pt_key=${me.key}; Path=/api/; SameSite=Strict${secure}`;
+  const q = new URLSearchParams({ name: me.name });
   es = new EventSource(`/api/rooms/${roomId}/stream?${q}`);
   es.addEventListener('open', () => els.conn.classList.remove('off'));
   es.addEventListener('error', async () => {
@@ -339,9 +358,9 @@ function renderLobby() {
       <div class="tiles">
         ${catalog.map((x) => `
           <button class="game-tile ${x.id === g.id ? 'active' : ''}" data-game="${x.id}" type="button" aria-pressed="${x.id === g.id}">
-            <span class="tile-art">${TILE_ART[x.id]()}</span>
+            <span class="tile-art">${tileArt(x.id)}</span>
             <b>${x.name}</b>
-            <span class="muted tiny">${x.min}-${x.max} JOUEURS</span>
+            <span class="muted tiny">${x.min === x.max ? x.min : `${x.min}-${x.max}`} JOUEURS</span>
           </button>`).join('')}
       </div>
       <p class="tile-pitch">${g.pitch}</p>
@@ -349,7 +368,7 @@ function renderLobby() {
         <div class="opt">
           <span class="muted">${o.label}</span>
           <button class="btn btn-small btn-dark" data-opt="${o.key}" data-d="-1" aria-label="moins">-</button>
-          <b>${opts[o.key]}</b>
+          <b>${optLabel(o, opts[o.key])}</b>
           <button class="btn btn-small btn-dark" data-opt="${o.key}" data-d="1" aria-label="plus">+</button>
         </div>`).join('')}</div>` : ''}
       <p class="lobby-count ${enough ? '' : 'warn'}">
@@ -389,7 +408,9 @@ function renderSide() {
   const g = catalog.find((x) => x.id === gameId);
   els.rulesTitle.textContent = g ? `RÈGLES · ${g.name}` : 'RÈGLES';
   els.rules.innerHTML = g ? g.rules.map((r) => `<li>${r}</li>`).join('') : '';
-  els.stop.hidden = !m || m.over;
+  // ABANDONNER : les joueurs assis, ou n'importe qui si plus aucun joueur assis n'est là
+  const seatedHere = m && state.players.some((p) => p.seated && p.online);
+  els.stop.hidden = !m || m.over || (!m.seats.includes(me.pid) && seatedHere);
 
   els.count.textContent = `(${state.players.filter((p) => p.online).length})`;
   els.players.innerHTML = state.players.map((p) => {

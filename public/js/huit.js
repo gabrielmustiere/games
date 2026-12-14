@@ -22,7 +22,7 @@ function status(v, c) {
   if (v.phase === 'score') return `${c.name(v.winnerOfManche)} A VIDÉ SA MAIN !`;
   if (v.phase !== 'play') return '';
   const mine = v.turn === c.me;
-  if (mine && v.drawn) return 'LA CARTE PIOCHÉE PASSE : POSE-LA OU PASSE';
+  if (mine && v.drawn) return v.playable.includes(v.drawn) ? 'LA CARTE PIOCHÉE PASSE : POSE-LA OU PASSE' : 'LA CARTE PIOCHÉE NE PASSE PAS : PASSE';
   if (mine && v.penalty) return `POSE UN 2 OU PIOCHE ${v.penalty} !`;
   if (mine) return 'À TOI DE JOUER';
   return `${c.name(v.turn)} JOUE...${v.penalty ? ` (+${v.penalty} EN ATTENTE)` : ''}`;

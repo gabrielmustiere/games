@@ -1,7 +1,8 @@
 // Test d'intégration du serveur : salon, flux SSE par joueur, lancement, action, secret des mains
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { server, pidFromKey } = require('../server.js');
+process.env.AWAY_GRACE_MS = '300'; // délai de grâce court pour les tests
+const { server, pidFromKey, rooms } = require('../server.js');
 
 let base;
 test.before(() => new Promise((r) => server.listen(0, () => { base = `http://localhost:${server.address().port}`; r(); })));
@@ -14,7 +15,8 @@ const post = (path, body) =>
 // Client SSE minimal : garde le dernier état reçu
 async function join(room, key, name) {
   const ctrl = new AbortController();
-  const res = await fetch(`${base}/api/rooms/${room}/stream?key=${key}&name=${name}`, { signal: ctrl.signal });
+  // la clé passe par cookie, jamais dans l'URL
+  const res = await fetch(`${base}/api/rooms/${room}/stream?name=${name}`, { signal: ctrl.signal, headers: { cookie: `pt_key=${key}` } });
   const c = { key, pid: pidFromKey(key), cid: null, state: null, events: [], close: () => ctrl.abort() };
   (async () => {
     const dec = new TextDecoder();
@@ -133,4 +135,76 @@ test('vocal : entrée, relais de signalisation ciblé, micro coupé, départ', a
   assert.equal((await voice(c, { type: 'join' })).status, 200);
 
   for (const x of [a, c, ...extra]) x.close();
+});
+
+// ---------------------------------------------------------------------------
+// Sécurité
+// ---------------------------------------------------------------------------
+const raw = (path, text) =>
+  fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text })
+    .then(async (r) => ({ status: r.status, body: await r.json().catch(() => null) }));
+
+test('sécurité : requêtes piégées refusées sans faire tomber le serveur', async () => {
+  const { body } = await post('/api/rooms', { game: '__proto__' });
+  const id = body.id;
+  assert.equal(rooms.get(id).game, 'tarot', 'un nom hérité du prototype n’est pas un jeu');
+  const a = await join(id, 'f'.repeat(32), 'ALICE');
+  const b = await join(id, 'g'.repeat(32), 'BOB');
+  await until(() => a.state?.players.length === 2);
+
+  for (const text of ['null', '[]', '42', '"x"', '{"key":{"toString":1}}', '{"key":["a"]}']) {
+    assert.equal((await raw(`/api/rooms/${id}/rename`, text)).status >= 400, true, text);
+    assert.equal((await raw(`/api/rooms/${id}/voice`, text)).status >= 400, true, text);
+  }
+  for (const game of ['__proto__', 'constructor', 'toString', 'hasOwnProperty']) {
+    assert.equal((await post(`/api/rooms/${id}/lobby`, { key: a.key, game, options: {} })).status, 409, game);
+  }
+  assert.equal((await post(`/api/rooms/${id}/lobby`, { key: a.key, game: 'minimax' })).status, 200);
+  assert.equal((await post(`/api/rooms/${id}/start`, { key: a.key, match: { toString: 1 } })).status, 200);
+  await until(() => a.state.match?.game === 'minimax');
+  const trap = { type: 'reveal', cell: { valueOf: 1, toString: 1 } };
+  assert.equal((await post(`/api/rooms/${id}/act`, { key: a.key, match: 1, action: trap })).status, 409);
+  assert.equal((await post(`/api/rooms/${id}/act`, { key: a.key, match: 1, action: [1, 2] })).status, 409);
+  // le serveur répond toujours
+  assert.equal((await fetch(`${base}/api/games`)).status, 200);
+  a.close();
+  b.close();
+});
+
+test('sécurité : un spectateur ne peut pas arrêter la partie, un joueur déconnecté ne peut pas agir', async () => {
+  const { body } = await post('/api/rooms', { game: 'huit' });
+  const id = body.id;
+  const a = await join(id, 'h'.repeat(32), 'ALICE');
+  const b = await join(id, 'i'.repeat(32), 'BOB');
+  await until(() => a.state?.players.length === 2);
+  assert.equal((await post(`/api/rooms/${id}/start`, { key: a.key })).status, 200);
+  const spy = await join(id, 'j'.repeat(32), 'SPY');
+  await until(() => spy.state?.match);
+  assert.equal((await post(`/api/rooms/${id}/stop`, { key: spy.key, match: 1 })).status, 409);
+
+  // B ferme son onglet : il reste présent pendant le délai de grâce, puis devient absent
+  b.close();
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(a.state.players.find((p) => p.id === b.pid).online, true);
+  assert.equal((await post(`/api/rooms/${id}/act`, { key: b.key, match: 1, action: { type: 'draw' } })).status, 409);
+  await until(() => a.state.players.find((p) => p.id === b.pid).online === false);
+
+  // A part aussi : plus aucun joueur présent, le spectateur peut libérer la table
+  a.close();
+  await until(() => spy.state.players.every((p) => p.id === spy.pid || !p.online));
+  assert.equal((await post(`/api/rooms/${id}/stop`, { key: spy.key, match: 1 })).status, 200);
+  spy.close();
+});
+
+test('sécurité : en-têtes, clé hors URL, limite de création de salons', async () => {
+  const r = await fetch(`${base}/`);
+  assert.match(r.headers.get('content-security-policy'), /script-src 'self'/);
+  assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+  const { body } = await post('/api/rooms', {});
+  // l'ancienne clé en paramètre d'URL n'est plus acceptée
+  assert.equal((await fetch(`${base}/api/rooms/${body.id}/stream?key=${'k'.repeat(32)}`)).status, 400);
+
+  let limited = false;
+  for (let i = 0; i < 20 && !limited; i++) limited = (await post('/api/rooms', {})).status === 429;
+  assert.ok(limited, 'la création de salons est limitée par IP');
 });

@@ -15,8 +15,18 @@ function shuffle(arr, rng = defaultRng) {
   return arr;
 }
 
+// Conversions sûres d'une valeur envoyée par un client : seuls les nombres et les textes comptent.
+// String()/Number() sur un objet piégé ({"toString":1}) lèveraient une exception.
+const num = (v) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+const str = (v) => (typeof v === 'string' ? v : typeof v === 'number' && Number.isFinite(v) ? String(v) : '');
+// Index entier dans [0, n) ou -1
+const index = (v, n) => {
+  const i = num(v);
+  return Number.isInteger(i) && i >= 0 && i < n ? i : -1;
+};
+
 function clampInt(v, min, max, def) {
-  const n = Math.floor(Number(v));
+  const n = Math.floor(num(v));
   if (!Number.isFinite(n)) return def;
   return Math.min(max, Math.max(min, n));
 }
@@ -25,4 +35,24 @@ function assert(cond, msg) {
   if (!cond) throw new GameError(msg);
 }
 
-module.exports = { GameError, defaultRng, shuffle, clampInt, assert };
+// Texte libre saisi par un joueur (indice, mot…) : sans caractères de contrôle, espaces réduits, tronqué
+function cleanText(v, max = 40) {
+  return str(v)
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+
+// Pour comparer des mots : majuscules, sans accents ni ponctuation ("Éléphant !" -> "ELEPHANT")
+function fold(v) {
+  return str(v)
+    .replace(/œ/gi, 'OE')
+    .replace(/æ/gi, 'AE')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
+}
+
+module.exports = { GameError, defaultRng, shuffle, clampInt, assert, cleanText, fold, num, str, index };

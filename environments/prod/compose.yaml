@@ -9,6 +9,9 @@ services:
     ports:
       - "127.0.0.1:${PROJECT_PORT:?}:3000"
     init: true
+    environment:
+      # le port n'écoute que sur 127.0.0.1 : seul Caddy y accède, on peut lire l'IP dans X-Forwarded-For
+      TRUST_PROXY: "1"
     restart: always
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/"]

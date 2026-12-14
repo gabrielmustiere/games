@@ -6,7 +6,7 @@
 // annoncer « CARTE ! », sinon un adversaire peut te dénoncer et tu pioches 2.
 // Les cartes restantes en main comptent en points de pénalité ; la partie s'arrête quand
 // quelqu'un atteint la limite, le plus petit score gagne.
-const { defaultRng, shuffle, clampInt, assert } = require('./common');
+const { defaultRng, shuffle, clampInt, assert, str } = require('./common');
 
 const SUITS = ['S', 'H', 'D', 'C']; // pique, cœur, carreau, trèfle
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -26,7 +26,7 @@ const meta = {
     '8 : SE POSE SUR TOUT ET CHOISIT LA COULEUR.',
     '2 : LE SUIVANT PIOCHE 2, SAUF S’IL RÉPOND PAR UN 2 (ÇA CUMULE).',
     'VALET : LE SUIVANT PASSE. AS : ON CHANGE DE SENS.',
-    'BLOQUÉ ? PIOCHE 1. SI ELLE PASSE, TU PEUX LA POSER.',
+    'BLOQUÉ ? PIOCHE 1. SI ELLE PASSE, TU PEUX LA POSER ; SINON, PASSE.',
     'À 1 CARTE, CRIE « CARTE ! » OU UN ADVERSAIRE TE FAIT PIOCHER 2.',
     'PÉNALITÉS : 8 = 50, AS/2/VALET = 20, DAME/ROI = 10, SINON LA VALEUR.',
   ],
@@ -156,7 +156,7 @@ function act(s, pid, a, rng = defaultRng) {
   assert(s.turn === idx, 'CE N’EST PAS TON TOUR');
 
   if (a.type === 'play') {
-    const card = String(a.card);
+    const card = str(a.card);
     assert(me.hand.includes(card), 'TU N’AS PAS CETTE CARTE');
     assert(!s.drawn || card === s.drawn, 'POSE LA CARTE PIOCHÉE OU PASSE');
     assert(canPlay(s, card), s.penalty > 0 ? `POSE UN 2 OU PIOCHE ${s.penalty}` : 'CETTE CARTE NE PASSE PAS');
@@ -197,7 +197,9 @@ function act(s, pid, a, rng = defaultRng) {
     }
     const [card] = draw(s, me, 1, rng);
     events.push({ type: 'draw', pid, count: card ? 1 : 0 });
-    if (card && canPlay(s, card)) s.drawn = card;
+    // On attend toujours que le joueur pose ou passe, que la carte passe ou non :
+    // passer la main automatiquement révélerait aux autres si la carte piochée est jouable
+    if (card) s.drawn = card;
     else s.turn = step(s, idx);
     return events;
   }

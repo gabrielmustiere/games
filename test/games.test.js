@@ -85,6 +85,8 @@ test('tarot : manche à 1 carte, on voit les autres mais pas la sienne', () => {
   assert.equal(v.hand, null);
   assert.equal(v.players.find((p) => p.id === 'a').front, null);
   assert.notEqual(v.players.find((p) => p.id === 'b').front, null);
+  // un spectateur (2e onglet anonyme d'un joueur ?) ne voit aucune carte
+  assert.ok(tarot.view(s, 'intrus').players.every((p) => p.front === null));
 });
 
 test('tarot : manche à 1 carte, l’Excuse est choisie après les annonces', () => {
@@ -187,7 +189,7 @@ test('8 américain : valet = passe, as = inverse', () => {
   assert.equal(s.turn, 2);
 });
 
-test('8 américain : carte piochée jouable, sinon on passe automatiquement', () => {
+test('8 américain : après la pioche on pose la carte ou on passe, jouable ou non (rien ne fuit)', () => {
   const s = huitState({ a: ['9S0'], b: ['3D0'] }, '5H0');
   s.deck = ['KC0', '7H0']; // on pioche par la fin
   huit.act(s, 'a', { type: 'draw' });
@@ -196,7 +198,12 @@ test('8 américain : carte piochée jouable, sinon on passe automatiquement', ()
   huit.act(s, 'a', { type: 'pass' });
   assert.equal(s.turn, 1);
   huit.act(s, 'b', { type: 'draw' });
-  assert.equal(s.turn, 0); // KC ne passe pas sur 5H
+  assert.equal(s.turn, 1); // KC ne passe pas sur 5H, mais B doit passer lui-même
+  assert.equal(huit.view(s, 'a').hasDrawn, true);
+  assert.deepEqual(huit.view(s, 'b').playable, []);
+  refused(() => huit.act(s, 'b', { type: 'play', card: 'KC0' }));
+  huit.act(s, 'b', { type: 'pass' });
+  assert.equal(s.turn, 0);
 });
 
 test('8 américain : oubli de « CARTE ! » = dénonciation, puis fin de manche', () => {

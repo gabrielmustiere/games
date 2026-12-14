@@ -1,0 +1,140 @@
+/* MUTINERIE — rôles cachés à bord d'un navire pirate */
+
+/* tuile */
+.mt-tile-flag { width: 20px; height: 24px; image-rendering: pixelated; align-self: flex-start; }
+.mt-tile-ship { width: 48px; height: 42px; image-rendering: pixelated; }
+
+/* rôle */
+.mt-role { padding: 12px 14px; background: #1f2238; box-shadow: 0 0 0 2px var(--dark); text-align: center; font-size: 10px; line-height: 1.8; }
+.mt-role p { margin: 8px 0; }
+.mt-role-title { font-size: 12px; color: var(--yellow); text-shadow: 2px 2px 0 #000; }
+.mt-role.reveal { padding: 20px 14px; animation: boot .4s steps(4); }
+.mt-role.reveal .mt-role-title { font-size: 14px; }
+.mt-role.compact { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 6px 10px; }
+.mt-role.compact .btn { margin: 2px; }
+.mt-role.loyal { box-shadow: 0 0 0 2px var(--sky); }
+.mt-role.vigie { box-shadow: 0 0 0 2px var(--cyan); }
+.mt-role.vigie .mt-role-title { color: var(--cyan); }
+.mt-role.mutin { box-shadow: 0 0 0 2px var(--red); background: #2a1a2a; }
+.mt-role.mutin .mt-role-title { color: var(--orange); }
+.mt-role.hidden-role { color: var(--mute); }
+.mt-role.spectator { color: var(--mute); font-size: 8px; }
+
+/* mer et carte des expéditions */
+.mt-felt {
+  flex-direction: column;
+  background: #29366f;
+  background-image: repeating-linear-gradient(0deg, rgba(65, 166, 246, .12) 0 2px, transparent 2px 10px);
+  box-shadow: inset 0 0 0 4px #1a1c2c, inset 0 0 0 8px #3b5dc9;
+  gap: 14px;
+}
+.mt-map { display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; width: 100%; }
+.mt-path { flex: 1 1 10px; max-width: 34px; min-width: 6px; height: 0; border-top: 4px dashed #f4e4c1; opacity: .6; }
+.mt-isle {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: #f4e4c1;
+  color: var(--bg);
+  box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset -4px -4px 0 0 #c9a66b, 0 6px 0 0 rgba(0, 0, 0, .35);
+}
+.mt-isle b { font-size: 18px; font-weight: normal; }
+.mt-isle small { font-size: 6px; }
+.mt-isle-n { position: absolute; top: -10px; left: -8px; background: var(--bg); color: var(--yellow); font-size: 8px; padding: 3px 4px 1px; }
+.mt-isle-ico { width: 28px; height: 28px; image-rendering: pixelated; }
+.mt-isle.now { background: var(--yellow); animation: winbob 1s steps(2) infinite; }
+.mt-isle.ok { background: #38b764; box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset -4px -4px 0 0 #257179; }
+.mt-isle.ko { background: #5d275d; color: var(--ink); box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset -4px -4px 0 0 #333c57; }
+.mt-sabo { color: var(--orange); }
+.mt-double { position: absolute; bottom: -12px; font-style: normal; font-size: 7px; background: var(--red); color: var(--ink); padding: 3px 4px 1px; white-space: nowrap; }
+
+/* tonneaux de poudre (refus) */
+.mt-powder { display: flex; align-items: center; gap: 8px; color: #c9f2dc; }
+.mt-kegs { display: flex; gap: 6px; }
+.mt-kegs img { width: 21px; height: 30px; image-rendering: pixelated; }
+.mt-kegs img.lit { animation: winbob .5s steps(2) infinite; }
+.mt-powder.danger { color: var(--orange); }
+
+/* sièges */
+.mt-seats { gap: 10px; }
+.mt-seat { min-width: 150px; font: inherit; color: inherit; border: 0; text-align: left; }
+button.mt-seat { cursor: pointer; }
+.mt-seat.pickable:hover { filter: brightness(1.2); transform: translateY(-2px); }
+.mt-seat.pickable:focus-visible { outline: 3px dashed var(--yellow); outline-offset: 4px; }
+.mt-seat.crew { background: #1d4b3c; box-shadow: 0 0 0 2px var(--lime); }
+.mt-seat.turn.crew { box-shadow: 0 0 0 2px var(--yellow); }
+.mt-seat.target { background: #4a1f2e; box-shadow: 0 0 0 3px var(--red); }
+.mt-seat.accused { box-shadow: 0 0 0 3px var(--red); }
+.mt-crown { width: 20px; height: 12px; image-rendering: pixelated; margin-left: auto; animation: bob 1s steps(2) infinite; }
+.mt-seat-tags { display: flex; flex-wrap: wrap; gap: 4px; min-height: 16px; }
+.mt-tag { font-size: 7px; padding: 3px 5px 1px; background: var(--dark); color: var(--ink); white-space: nowrap; }
+.mt-tag.crew { background: var(--green); }
+.mt-tag.done { background: var(--teal); }
+.mt-tag.wait { background: transparent; color: var(--mute); animation: blink 1.4s steps(1) infinite; }
+.mt-tag.yes { background: var(--green); }
+.mt-tag.no { background: var(--red); }
+.mt-tag.role-mutin { background: var(--red); }
+.mt-tag.role-loyal { background: var(--blue); }
+.mt-tag.role-vigie { background: var(--cyan); color: var(--bg); }
+
+/* commandes */
+.mt-crew-line { text-align: center; font-size: 9px; line-height: 1.9; color: var(--mute); }
+.mt-crew-line b { color: var(--ink); font-weight: normal; }
+.mt-warn { color: var(--orange); }
+.mt-count { color: var(--orange); font-weight: normal; }
+.mt-count.full { color: var(--lime); }
+.btn.mt-chosen { outline: 4px solid var(--yellow); outline-offset: 4px; }
+.mt-cards { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+.mt-mcard {
+  font: inherit;
+  width: 96px;
+  height: 120px;
+  border: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 8px;
+  color: var(--bg);
+  cursor: pointer;
+  box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset -4px -4px 0 0 rgba(0, 0, 0, .25), 0 6px 0 0 rgba(0, 0, 0, .35);
+}
+.mt-mcard img { width: 35px; height: 35px; image-rendering: pixelated; }
+.mt-mcard.ok { background: var(--lime); }
+.mt-mcard.sabo { background: var(--red); color: var(--ink); }
+button.mt-mcard:hover { transform: translateY(-6px); filter: brightness(1.1); }
+button.mt-mcard:focus-visible { outline: 3px dashed var(--yellow); outline-offset: 6px; }
+.mt-mcard.small { width: 30px; height: 38px; cursor: default; gap: 0; }
+.mt-mcard.small img { width: 14px; height: 14px; }
+
+/* dernière expédition et journal */
+.mt-last { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; font-size: 9px; }
+.mt-revealed { display: flex; gap: 6px; }
+.mt-ok { color: var(--lime); font-weight: normal; }
+.mt-ko { color: var(--orange); font-weight: normal; }
+.mt-log { font-size: 8px; line-height: 1.9; background: #1f2238; padding: 8px 12px; }
+.mt-log summary { cursor: pointer; color: var(--yellow); }
+.mt-log ol { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+.mt-log li.ko { color: var(--mute); }
+
+/* fin */
+.mt-final { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; font-size: 10px; }
+.mt-final-title { font-size: 16px; color: var(--lime); text-shadow: 2px 2px 0 #000; }
+.mt-final.mutins .mt-final-title { color: var(--orange); }
+
+@media (max-width: 560px) {
+  .mt-isle { width: 50px; height: 56px; }
+  .mt-isle b { font-size: 13px; }
+  .mt-isle small { font-size: 5px; }
+  .mt-isle-ico { width: 21px; height: 21px; }
+  .mt-path { min-width: 3px; }
+  .mt-seat { min-width: 0; flex: 1 1 130px; }
+  .mt-mcard { width: 80px; height: 100px; }
+}

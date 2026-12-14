@@ -4,7 +4,7 @@
 // Le nombre de cartes descend à chaque manche (5, 4, 3, 2, 1, puis on recommence).
 // À 1 carte, on la pose sur le front : on voit celles des autres, pas la sienne.
 // Le dernier à annoncer ne peut pas faire tomber le total des annonces sur le nombre de plis.
-const { defaultRng, shuffle, clampInt, assert } = require('./common');
+const { defaultRng, shuffle, clampInt, assert, num } = require('./common');
 
 const EXCUSE = 0; // carte 0 = l'Excuse, 1..21 = atouts
 
@@ -119,7 +119,7 @@ function act(s, pid, a, rng = defaultRng) {
 
   if (a.type === 'bid') {
     assert(s.phase === 'bid', 'PAS LE MOMENT D’ANNONCER');
-    const bid = Number(a.bid);
+    const bid = num(a.bid);
     assert(Number.isInteger(bid) && bid >= 0 && bid <= s.cards, 'ANNONCE INVALIDE');
     const f = forbiddenBid(s);
     assert(bid !== f, `INTERDIT : LE TOTAL FERAIT ${s.cards}`);
@@ -147,7 +147,7 @@ function act(s, pid, a, rng = defaultRng) {
 
   if (a.type === 'excuse') {
     assert(s.phase === 'excuse', 'PAS LE MOMENT');
-    const v = Number(a.as);
+    const v = num(a.as);
     assert(v === 0 || v === 22, 'L’EXCUSE VAUT 0 OU 22');
     s.excuseAs = v;
     events.push({ type: 'excuse', pid, as: v });
@@ -157,11 +157,11 @@ function act(s, pid, a, rng = defaultRng) {
 
   if (a.type === 'play') {
     assert(s.phase === 'play', 'PAS LE MOMENT DE JOUER');
-    const card = Number(a.card);
+    const card = num(a.card);
     assert(me.hand.includes(card), 'TU N’AS PAS CETTE CARTE');
     let value = card;
     if (card === EXCUSE) {
-      value = Number(a.as);
+      value = num(a.as);
       assert(value === 0 || value === 22, 'CHOISIS : L’EXCUSE VAUT 0 OU 22');
     }
     if (s.trickDone) {
@@ -253,8 +253,9 @@ function view(s, pid) {
       bid: p.bid,
       won: p.won,
       handCount: p.hand.length,
-      // manche à l'aveugle : on voit les cartes des autres (les spectateurs voient tout)
-      front: hideOwn && p.id !== pid && p.alive ? p.hand[0] ?? null : null,
+      // manche à l'aveugle : un joueur voit les cartes des autres, jamais la sienne.
+      // Un spectateur ne voit rien : sinon un joueur ouvrirait un 2e onglet anonyme pour voir sa propre carte
+      front: hideOwn && seated && p.id !== pid && p.alive ? p.hand[0] ?? null : null,
     })),
     hand: seated && !hideOwn ? byId(s, pid).hand : null,
     trick: s.trick,

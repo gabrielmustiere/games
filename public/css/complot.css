@@ -1,0 +1,96 @@
+/* COMPLOT — intrigues à la cour */
+
+/* ---------- Cartes personnage ---------- */
+.cp-card { flex-direction: column; gap: 4px; padding: 4px; text-align: center; }
+.cp-card img { width: 36px; height: 36px; image-rendering: pixelated; }
+.cp-card .cp-name { font-size: 6px; line-height: 1.3; color: var(--bg); }
+.cp-card.small img { width: 18px; height: 18px; }
+.cp-card.role-tresorier { background: #fff3d4; }
+.cp-card.role-empoisonneuse { background: #d4f5c4; }
+.cp-card.role-corsaire { background: #ffd9cc; }
+.cp-card.role-alchimiste { background: #d2f9fb; }
+.cp-card.role-garde { background: #dde6ee; }
+
+.cp-big { --w: 118px; --h: 168px; gap: 6px; padding: 8px 6px; justify-content: flex-start; }
+.cp-big img { width: 54px; height: 54px; margin-top: 4px; }
+.cp-big .cp-name { font-size: 9px; color: var(--purple); }
+.cp-power { font-size: 6px; line-height: 1.6; color: var(--bg); }
+.cp-counter { color: var(--teal); }
+
+.cp-lost { filter: grayscale(.85) brightness(.6); }
+.cp-lost-tag { position: absolute; top: 50%; left: -4px; right: -4px; transform: translateY(-50%) rotate(-14deg); background: var(--red); color: var(--ink); font-size: 9px; padding: 4px 0 2px; box-shadow: 0 3px 0 #000; }
+.cp-card.small.cp-lost::after { content: ''; position: absolute; inset: 45% -2px auto; height: 3px; background: var(--red); transform: rotate(-30deg); }
+
+button.cp-pick { cursor: pointer; }
+button.cp-pick:hover { transform: translateY(-6px); filter: brightness(1.08); }
+button.cp-pick.sel { transform: translateY(-10px); box-shadow: 0 0 0 4px var(--yellow), 0 0 0 8px #000, 0 12px 0 0 rgba(0, 0, 0, .35); }
+button.cp-pick:focus-visible { outline: 3px dashed var(--yellow); outline-offset: 6px; }
+.cp-hand button.cp-pick { box-shadow: 0 0 0 4px var(--red), 0 0 0 8px #000; animation: winbob .8s steps(2) infinite; }
+
+/* ---------- Sièges ---------- */
+.cp-row { display: flex; align-items: center; gap: 10px; }
+.cp-gold { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--yellow); }
+.cp-gold img { width: 14px; height: 14px; image-rendering: pixelated; }
+.cp-gold b { font-weight: normal; }
+.cp-seat { min-width: 150px; }
+.cp-seat.cp-targeted { box-shadow: 0 0 0 3px var(--red), 0 6px 0 0 rgba(0, 0, 0, .4); }
+.cp-badge { align-self: flex-start; font-size: 7px; padding: 4px 6px 2px; background: #000; color: var(--mute); }
+.cp-badge.act { color: var(--cyan); }
+.cp-badge.hot { color: var(--yellow); animation: blink 1s steps(1) infinite; }
+.cp-badge.ok { color: var(--lime); }
+.cp-badge.dead { color: var(--red); }
+
+/* ---------- Bandeau central ---------- */
+.cp-felt { flex-direction: column; gap: 12px; text-align: center; }
+.cp-main { font-size: 13px; line-height: 1.8; color: var(--ink); text-shadow: 2px 2px 0 #000; }
+.cp-sub { font-size: 9px; line-height: 1.8; color: #c9f2dc; max-width: 520px; }
+.cp-claim { color: var(--yellow); }
+.cp-waiting { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+.cp-w { font-size: 8px; padding: 4px 6px 2px; background: rgba(0, 0, 0, .35); }
+.cp-w.ok { color: var(--lime); }
+.cp-w.wait { color: var(--yellow); }
+.cp-react { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.cp-react .btn small { display: block; font-size: 7px; margin-top: 6px; opacity: .85; }
+.cp-react small.true, .cp-tag.true { color: var(--lime); }
+.cp-react small.bluff, .cp-tag.bluff { color: var(--orange); }
+.cp-react .btn-yellow small.true { color: var(--teal); }
+.cp-react .btn-yellow small.bluff { color: var(--red); }
+
+/* ---------- Choix d'action ---------- */
+.cp-panel { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.cp-ask { margin: 0; font-size: 11px; color: var(--yellow); text-align: center; text-shadow: 2px 2px 0 #000; }
+.cp-actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px; width: 100%; }
+.cp-act { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; font-size: 10px; padding: 10px 12px; }
+.cp-act small { font-size: 7px; line-height: 1.6; opacity: .9; }
+.cp-tag { font-size: 7px; color: var(--mute); }
+.cp-cost { color: var(--yellow); font-size: 8px; }
+.cp-act:disabled .cp-cost, .cp-act:disabled .cp-tag { color: inherit; }
+.cp-targets { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.cp-target { display: inline-flex; align-items: center; gap: 8px; }
+.cp-target .avatar { width: 20px; height: 20px; }
+
+/* ---------- Journal et aide ---------- */
+.cp-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.cp-log ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 8px; line-height: 1.7; }
+.cp-log li:first-child { color: var(--ink); }
+.cp-log li { color: var(--mute); }
+.cp-log b { font-weight: normal; color: var(--cyan); }
+.cp-log .ok { color: var(--lime); }
+.cp-log .ko { color: var(--orange); }
+.cp-help table { border-collapse: collapse; font-size: 7px; line-height: 1.6; width: 100%; }
+.cp-help th { color: var(--mute); font-weight: normal; text-align: left; padding: 2px 4px; }
+.cp-help td { padding: 4px; vertical-align: top; border-top: 2px solid var(--dark); }
+.cp-help-role { white-space: nowrap; color: var(--yellow); }
+.cp-help-ico img { width: 12px; height: 12px; image-rendering: pixelated; vertical-align: middle; margin-right: 4px; }
+
+@media (max-width: 900px) {
+  .cp-bottom { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .cp-big { --w: 96px; --h: 140px; }
+  .cp-big img { width: 40px; height: 40px; }
+  .cp-big .cp-name { font-size: 7px; }
+  .cp-seat { min-width: 0; }
+  .cp-main { font-size: 11px; }
+  .cp-actions { grid-template-columns: minmax(0, 1fr); }
+}

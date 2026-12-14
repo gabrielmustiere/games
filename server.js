@@ -3,6 +3,8 @@
 // - Synchronisation temps réel via Server-Sent Events, une vue par joueur (personne ne voit la main des autres)
 // - Toute la logique des jeux tourne côté serveur (mélanges et dés avec crypto.randomInt)
 // - Chat audio en WebRTC pair à pair : le serveur ne fait que relayer la signalisation (SDP, ICE)
+// - Sécurité : corps JSON assainis, état de partie restauré si une action échoue, débit limité par IP,
+//   délai de grâce avant de considérer un joueur absent, en-têtes CSP & co
 
 const http = require('node:http');
 const fs = require('node:fs');
@@ -18,6 +20,16 @@ const MAX_ROOMS = 5000;
 const MAX_PLAYERS = 30;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sans caractères ambigus
 const MAX_VOICE = 10; // maillage pair à pair : chaque participant envoie son micro à tous les autres
+const EMPTY_ROOM_TTL_MS = 10 * 60 * 1000; // salon sans aucune partie jouée et sans connexion : supprimé après 10 min
+// Un joueur déconnecté reste « présent » ce temps-là : une page rechargée ou un téléphone en veille
+// ne doit pas permettre aux autres de jouer à sa place
+const AWAY_GRACE_MS = Number(process.env.AWAY_GRACE_MS ?? 20_000);
+const MAX_TABS = 5; // connexions simultanées pour un même joueur
+const MAX_STREAMS_PER_IP = 30;
+// Derrière Caddy (déploiement), l'IP du client est le dernier maillon de X-Forwarded-For
+const TRUST_PROXY = process.env.TRUST_PROXY === '1';
+// Vocal sans révéler les IP entre participants : tout passe par le TURN (ICE_SERVERS doit en contenir un)
+const ICE_RELAY_ONLY = process.env.ICE_RELAY_ONLY === '1';
 
 // Serveurs ICE donnés aux navigateurs. Un STUN public suffit le plus souvent ;
 // derrière des NAT stricts il faut un TURN : ICE_SERVERS='[{"urls":"turn:…","username":"…","credential":"…"}]'
@@ -46,6 +58,9 @@ function newCode() {
   return code;
 }
 
+// Jeu par identifiant, sans jamais tomber sur une propriété héritée (__proto__, constructor…)
+const gameOf = (id) => (typeof id === 'string' && Object.hasOwn(GAMES, id) ? GAMES[id] : null);
+
 const defaultOptions = (game) => Object.fromEntries(game.meta.options.map((o) => [o.key, o.default]));
 
 function createRoom(gameId) {
@@ -54,8 +69,8 @@ function createRoom(gameId) {
     id,
     createdAt: Date.now(),
     lastActivity: Date.now(),
-    players: new Map(), // pid -> { id, name, conns, joinedAt }
-    game: GAMES[gameId] ? gameId : 'tarot', // jeu choisi dans le salon
+    players: new Map(), // pid -> { id, name, conns, joinedAt, leftAt }
+    game: gameOf(gameId) ? gameId : 'tarot', // jeu choisi dans le salon
     options: Object.fromEntries(Object.values(GAMES).map((g) => [g.meta.id, defaultOptions(g)])),
     match: null, // { n, game, seats: [pid], state }
     matches: 0,
@@ -76,6 +91,7 @@ function pidFromKey(key) {
 function cleanName(name) {
   const n = String(name || '')
     .replace(/[\u0000-\u001f\u007f]/g, '')
+    .replace(/[<>&"'`]/g, '') // les jeux insèrent les pseudos dans du HTML
     .trim()
     .slice(0, 16);
   return n || 'JOUEUR';
@@ -83,6 +99,11 @@ function cleanName(name) {
 
 function catalog() {
   return Object.values(GAMES).map((g) => g.meta);
+}
+
+// Présent : un onglet ouvert, ou parti depuis moins que le délai de grâce
+function present(p) {
+  return !!p && (p.conns > 0 || Date.now() - (p.leftAt || 0) < AWAY_GRACE_MS);
 }
 
 // Les joueurs qui s'assoient : les connectés, par ordre d'arrivée
@@ -112,12 +133,12 @@ function snapshot(room, pid) {
     options: room.options,
     wins: room.wins,
     players: [...room.players.values()]
-      .filter((p) => p.conns > 0 || seats.includes(p.id))
+      .filter((p) => present(p) || seats.includes(p.id))
       .sort((a, b) => a.joinedAt - b.joinedAt)
       .map((p) => ({
         id: p.id,
         name: p.name,
-        online: p.conns > 0,
+        online: present(p),
         seated: seats.includes(p.id),
         voice: voiceOf(room, p.id),
       })),
@@ -163,30 +184,127 @@ const MIME = {
   '.json': 'application/json',
 };
 
+// En-têtes de sécurité, sur toutes les réponses. Les styles inline restent permis (attributs style=
+// générés par les jeux) ; les scripts, eux, ne viennent que du site.
+const SECURITY_HEADERS = {
+  'Content-Security-Policy': [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data:",
+    "connect-src 'self'",
+    "media-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; '),
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'same-origin', // le code du salon est dans l'URL
+  'Permissions-Policy': 'microphone=(self), camera=(), geolocation=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+};
+
 function json(res, status, data) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(data));
 }
 
+// Copie d'une valeur venue du client, réduite à des données JSON « inertes » :
+// pas de clés héritées d'Object.prototype (__proto__, constructor, toString, valueOf…) qui feraient
+// planter String()/Number() ou tromperaient les jeux, profondeur et tailles bornées.
+function sanitize(v, depth = 0) {
+  if (v === null || typeof v === 'boolean' || typeof v === 'string') return v;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (depth >= 6) return null;
+  if (Array.isArray(v)) return v.slice(0, 200).map((x) => sanitize(x, depth + 1));
+  if (typeof v === 'object') {
+    const out = {};
+    for (const k of Object.keys(v).slice(0, 50)) {
+      if (k in Object.prototype) continue;
+      out[k] = sanitize(v[k], depth + 1);
+    }
+    return out;
+  }
+  return null;
+}
+
 function readBody(req, limit = 10_000) {
   return new Promise((resolve, reject) => {
-    let raw = '';
+    const chunks = [];
+    let size = 0;
     req.on('data', (chunk) => {
-      raw += chunk;
-      if (raw.length > limit) {
+      size += chunk.length;
+      if (size > limit) {
         reject(new Error('payload trop gros'));
         req.destroy();
+        return;
       }
+      chunks.push(chunk);
     });
     req.on('end', () => {
+      let data;
       try {
-        resolve(raw ? JSON.parse(raw) : {});
+        data = size ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {};
       } catch {
         reject(new Error('JSON invalide'));
+        return;
       }
+      // toujours un objet simple : null, un tableau ou un nombre ne passent pas
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return reject(new Error('JSON invalide'));
+      resolve(sanitize(data));
     });
     req.on('error', reject);
   });
+}
+
+// La clé secrète, en texte : jamais un objet (String() d'un objet piégé lèverait une exception)
+const keyOf = (body) => (typeof body.key === 'string' ? body.key : '');
+
+// ---------------------------------------------------------------------------
+// Limites de débit par IP (seau à jetons)
+// ---------------------------------------------------------------------------
+const LIMITS = {
+  room: { cap: 10, perSec: 1 / 30 }, // créations de salon : 10 d'un coup, puis 2 par minute
+  miss: { cap: 30, perSec: 0.5 }, // codes de salon inexistants (deviner un code)
+  post: { cap: 60, perSec: 20 }, // actions dans un salon
+  stream: { cap: 20, perSec: 1 }, // ouvertures de flux (reconnexions)
+};
+const buckets = new Map(); // `${nom}|${ip}` -> { tokens, t }
+
+function allow(name, ip) {
+  const { cap, perSec } = LIMITS[name];
+  const id = name + '|' + ip;
+  const now = Date.now();
+  const b = buckets.get(id) || { tokens: cap, t: now };
+  b.tokens = Math.min(cap, b.tokens + ((now - b.t) / 1000) * perSec);
+  b.t = now;
+  buckets.set(id, b);
+  if (b.tokens < 1) return false;
+  b.tokens -= 1;
+  return true;
+}
+
+function clientIp(req) {
+  if (TRUST_PROXY) {
+    const xff = String(req.headers['x-forwarded-for'] || '').split(',').map((x) => x.trim()).filter(Boolean);
+    if (xff.length) return xff[xff.length - 1];
+  }
+  return req.socket.remoteAddress || '?';
+}
+
+const streamsByIp = new Map(); // ip -> flux SSE ouverts
+
+const tooMany = (res) => json(res, 429, { error: 'TROP DE REQUÊTES, RÉESSAIE DANS UN INSTANT' });
+
+function cookie(req, name) {
+  for (const part of String(req.headers.cookie || '').split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
+  }
+  return null;
 }
 
 function serveStatic(req, res, pathname) {
@@ -210,19 +328,24 @@ function serveStatic(req, res, pathname) {
   });
 }
 
-function handleStream(req, res, room, url) {
-  const key = url.searchParams.get('key');
-  if (!key || key.length < 16) return json(res, 400, { error: 'clé manquante' });
+function handleStream(req, res, room, url, ip) {
+  // La clé arrive par cookie (posé par le client juste avant) : jamais dans l'URL, donc jamais dans les logs
+  const key = cookie(req, 'pt_key');
+  if (!key || key.length < 16 || key.length > 128) return json(res, 400, { error: 'clé manquante' });
+  if (!allow('stream', ip)) return tooMany(res);
+  if ((streamsByIp.get(ip) || 0) >= MAX_STREAMS_PER_IP) return tooMany(res);
 
   const pid = pidFromKey(key);
   let player = room.players.get(pid);
   if (!player) {
     if (room.players.size >= MAX_PLAYERS) return json(res, 403, { error: 'salon plein' });
-    player = { id: pid, name: cleanName(url.searchParams.get('name')), conns: 0, joinedAt: Date.now() };
+    player = { id: pid, name: cleanName(url.searchParams.get('name')), conns: 0, joinedAt: Date.now(), leftAt: 0 };
     room.players.set(pid, player);
-  } else if (url.searchParams.get('name')) {
-    player.name = cleanName(url.searchParams.get('name'));
+  } else {
+    if (player.conns >= MAX_TABS) return json(res, 429, { error: 'TROP D’ONGLETS OUVERTS' });
+    if (url.searchParams.get('name')) player.name = cleanName(url.searchParams.get('name'));
   }
+  const wasPresent = present(player);
 
   res.writeHead(200, {
     'Content-Type': 'text/event-stream; charset=utf-8',
@@ -236,18 +359,33 @@ function handleStream(req, res, room, url) {
   const client = { res, pid, cid: crypto.randomBytes(8).toString('hex'), voice: null };
   room.clients.add(client);
   player.conns++;
+  streamsByIp.set(ip, (streamsByIp.get(ip) || 0) + 1);
 
   send(res, 'hello', { pid, cid: client.cid });
-  if (player.conns === 1) broadcast(room, 'join', { pid, name: player.name });
+  // une reconnexion dans le délai de grâce (page rechargée) n'est pas une arrivée
+  if (player.conns === 1 && !wasPresent) broadcast(room, 'join', { pid, name: player.name });
   broadcastState(room);
 
   const ping = setInterval(() => res.write(': ping\n\n'), 25_000);
   req.on('close', () => {
     clearInterval(ping);
     room.clients.delete(client);
+    const n = (streamsByIp.get(ip) || 1) - 1;
+    if (n > 0) streamsByIp.set(ip, n);
+    else streamsByIp.delete(ip);
     if (client.voice) broadcast(room, 'voice-leave', { cid: client.cid });
     player.conns = Math.max(0, player.conns - 1);
-    if (player.conns === 0) broadcast(room, 'leave', { pid, name: player.name });
+    if (player.conns === 0) {
+      player.leftAt = Date.now();
+      // fin du délai de grâce : le joueur devient absent pour tous (ou part du salon s'il ne joue pas)
+      setTimeout(() => {
+        // (une reconnexion suivie d'un nouveau départ a relancé son propre minuteur)
+        if (player.conns > 0 || present(player) || rooms.get(room.id) !== room) return;
+        broadcast(room, 'leave', { pid, name: player.name });
+        if (!room.match?.seats.includes(pid)) room.players.delete(pid);
+        broadcastState(room);
+      }, AWAY_GRACE_MS + 50).unref();
+    }
     broadcastState(room);
   });
 }
@@ -257,19 +395,16 @@ function matchOpen(room) {
 }
 
 function startMatch(room, by) {
-  const game = GAMES[room.game];
+  const game = gameOf(room.game);
   const seats = candidates(room).slice(0, game.meta.max);
   if (seats.length < game.meta.min) throw new GameError(`IL FAUT AU MOINS ${game.meta.min} JOUEURS`);
+  // create() peut refuser (option incompatible avec le nombre de joueurs) : on numérote après
+  const state = game.create(
+    seats.map((p) => ({ id: p.id, name: p.name })),
+    room.options[game.meta.id]
+  );
   room.matches++;
-  room.match = {
-    n: room.matches,
-    game: game.meta.id,
-    seats: seats.map((p) => p.id),
-    state: game.create(
-      seats.map((p) => ({ id: p.id, name: p.name })),
-      room.options[game.meta.id]
-    ),
-  };
+  room.match = { n: room.matches, game: game.meta.id, seats: seats.map((p) => p.id), state };
   broadcast(room, 'events', { by: by.id, game: game.meta.id, list: [{ type: 'start', game: game.meta.id }] });
 }
 
@@ -280,9 +415,13 @@ async function handleAction(req, res, room, action) {
   } catch (e) {
     return json(res, 400, { error: e.message });
   }
-  const pid = pidFromKey(body.key || '');
+  const pid = pidFromKey(keyOf(body));
   const player = room.players.get(pid);
   if (!player) return json(res, 403, { error: 'rejoins le salon d’abord' });
+  // Jouer demande un onglet ouvert : on ne peut pas se faire passer pour absent tout en agissant
+  if (action !== 'rename' && player.conns === 0) {
+    return json(res, 409, { error: 'TU ES DÉCONNECTÉ : RECHARGE LA PAGE' });
+  }
 
   try {
     switch (action) {
@@ -290,13 +429,13 @@ async function handleAction(req, res, room, action) {
         // Choix du jeu et des options : seulement entre deux parties
         if (matchOpen(room)) throw new GameError('UNE PARTIE EST EN COURS');
         if (body.game) {
-          if (!GAMES[body.game]) throw new GameError('JEU INCONNU');
+          if (!gameOf(body.game)) throw new GameError('JEU INCONNU');
           room.game = body.game;
         }
         if (body.options && typeof body.options === 'object') {
-          const game = GAMES[room.game];
+          const game = gameOf(room.game);
           for (const o of game.meta.options) {
-            if (!(o.key in body.options)) continue;
+            if (!Object.hasOwn(body.options, o.key)) continue;
             const v = Math.floor(Number(body.options[o.key]));
             if (Number.isFinite(v)) room.options[room.game][o.key] = Math.min(o.max, Math.max(o.min, v));
           }
@@ -314,8 +453,11 @@ async function handleAction(req, res, room, action) {
         break;
       }
       case 'stop': {
-        // ABANDONNER : retour au salon
+        // ABANDONNER : retour au salon. Réservé aux joueurs assis, sauf s'il n'en reste aucun de présent
         if (!room.match || Number(body.match) !== room.match.n) throw new GameError('PARTIE DÉJÀ TERMINÉE');
+        const { seats } = room.match;
+        const anySeated = seats.some((id) => present(room.players.get(id)));
+        if (!seats.includes(pid) && anySeated) throw new GameError('SEULS LES JOUEURS PEUVENT ARRÊTER LA PARTIE');
         room.match = null;
         broadcast(room, 'events', { by: pid, list: [{ type: 'stop' }] });
         break;
@@ -325,8 +467,20 @@ async function handleAction(req, res, room, action) {
         if (!match || Number(body.match) !== match.n) throw new GameError('CETTE PARTIE EST TERMINÉE');
         if (!match.seats.includes(pid)) throw new GameError('TU REGARDES CETTE PARTIE');
         const game = GAMES[match.game];
-        const a = body.action && typeof body.action === 'object' ? body.action : {};
-        const events = game.act(match.state, pid, a);
+        const a = body.action && typeof body.action === 'object' && !Array.isArray(body.action) ? body.action : {};
+        // env : ce que le jeu peut savoir du salon (qui est présent), pour ne pas rester bloqué sur un absent
+        const env = { online: (id) => present(room.players.get(id)) };
+        // Une action refusée ou un bug dans un jeu ne doit jamais laisser une partie à moitié modifiée
+        const backup = structuredClone(match.state);
+        let events;
+        try {
+          events = game.act(match.state, pid, a, undefined, env);
+        } catch (e) {
+          match.state = backup;
+          if (e instanceof GameError) throw e;
+          console.error(`[${match.game}] action refusée sur exception`, e);
+          throw new GameError('ACTION INVALIDE');
+        }
         if (game.isOver(match.state)) {
           const over = events.find((e) => e.type === 'over');
           for (const w of over?.winners || []) room.wins[w] = (room.wins[w] || 0) + 1;
@@ -357,7 +511,7 @@ async function handleVoice(req, res, room) {
   } catch (e) {
     return json(res, 400, { error: e.message });
   }
-  const pid = pidFromKey(body.key || '');
+  const pid = pidFromKey(keyOf(body));
   const client = [...room.clients].find((c) => c.cid === body.cid && c.pid === pid);
   if (!client) return json(res, 403, { error: 'connexion inconnue' });
 
@@ -399,48 +553,72 @@ async function handleVoice(req, res, room) {
   }
 }
 
-const server = http.createServer(async (req, res) => {
+async function route(req, res) {
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
   const url = new URL(req.url, 'http://localhost');
   const { pathname } = url;
+  const ip = clientIp(req);
 
+  if (pathname === '/api/games' && req.method === 'GET') return json(res, 200, catalog());
+  if (pathname === '/api/rtc' && req.method === 'GET') {
+    return json(res, 200, { iceServers: ICE_SERVERS, ...(ICE_RELAY_ONLY && { iceTransportPolicy: 'relay' }) });
+  }
+
+  if (pathname === '/api/rooms' && req.method === 'POST') {
+    if (!allow('room', ip)) return tooMany(res);
+    if (rooms.size >= MAX_ROOMS) return json(res, 503, { error: 'trop de salons actifs' });
+    const body = await readBody(req).catch(() => ({}));
+    const r = createRoom(body.game);
+    return json(res, 201, { id: r.id });
+  }
+
+  const m = pathname.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/([a-z-]+))?$/);
+  if (m) {
+    const room = rooms.get(m[1]);
+    if (!room) return allow('miss', ip) ? json(res, 404, { error: 'salon introuvable' }) : tooMany(res);
+    const sub = m[2];
+    if (!sub && req.method === 'GET') return json(res, 200, { id: room.id });
+    if (sub === 'stream' && req.method === 'GET') return handleStream(req, res, room, url, ip);
+    if (sub && req.method === 'POST') {
+      if (!allow('post', ip)) return tooMany(res);
+      if (sub === 'voice') return await handleVoice(req, res, room);
+      return await handleAction(req, res, room, sub);
+    }
+    return json(res, 405, { error: 'méthode non autorisée' });
+  }
+
+  if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(req, res, pathname);
+  res.writeHead(405).end();
+}
+
+const server = http.createServer(async (req, res) => {
+  // Tout est attendu ici : aucune erreur d'une requête ne peut devenir un rejet non géré
   try {
-    if (pathname === '/api/games' && req.method === 'GET') return json(res, 200, catalog());
-    if (pathname === '/api/rtc' && req.method === 'GET') return json(res, 200, { iceServers: ICE_SERVERS });
-
-    if (pathname === '/api/rooms' && req.method === 'POST') {
-      if (rooms.size >= MAX_ROOMS) return json(res, 503, { error: 'trop de salons actifs' });
-      const body = await readBody(req).catch(() => ({}));
-      const r = createRoom(body.game);
-      return json(res, 201, { id: r.id });
-    }
-
-    const m = pathname.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/([a-z-]+))?$/);
-    if (m) {
-      const room = rooms.get(m[1]);
-      if (!room) return json(res, 404, { error: 'salon introuvable' });
-      const sub = m[2];
-      if (!sub && req.method === 'GET') return json(res, 200, { id: room.id });
-      if (sub === 'stream' && req.method === 'GET') return handleStream(req, res, room, url);
-      if (sub === 'voice' && req.method === 'POST') return handleVoice(req, res, room);
-      if (sub && req.method === 'POST') return handleAction(req, res, room, sub);
-      return json(res, 405, { error: 'méthode non autorisée' });
-    }
-
-    if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(req, res, pathname);
-    res.writeHead(405).end();
+    await route(req, res);
   } catch (err) {
     console.error(err);
     if (!res.headersSent) json(res, 500, { error: 'erreur serveur' });
+    else res.end();
   }
 });
 
-// Ménage des salons abandonnés
+// Ménage : salons abandonnés, salons vides (créés mais jamais rejoints), seaux de débit pleins
 setInterval(() => {
   const now = Date.now();
   for (const [id, r] of rooms) {
-    if (r.clients.size === 0 && now - r.lastActivity > ROOM_TTL_MS) rooms.delete(id);
+    if (r.clients.size > 0) continue;
+    const idle = now - r.lastActivity;
+    if (idle > ROOM_TTL_MS || (r.matches === 0 && idle > EMPTY_ROOM_TTL_MS)) rooms.delete(id);
   }
-}, 10 * 60 * 1000).unref();
+  for (const [id, b] of buckets) {
+    const { cap, perSec } = LIMITS[id.slice(0, id.indexOf('|'))];
+    if (b.tokens + ((now - b.t) / 1000) * perSec >= cap) buckets.delete(id);
+  }
+}, 60 * 1000).unref();
+
+// Filet de sécurité : un salon perdu vaut mieux que tous les salons perdus
+process.on('unhandledRejection', (err) => console.error('rejet non géré', err));
+process.on('uncaughtException', (err) => console.error('exception non gérée', err));
 
 if (require.main === module) {
   server.listen(PORT, () => {
@@ -449,4 +627,4 @@ if (require.main === module) {
 }
 
 // Exporté pour les tests
-module.exports = { server, rooms, createRoom, snapshot, pidFromKey };
+module.exports = { server, rooms, createRoom, snapshot, pidFromKey, sanitize };

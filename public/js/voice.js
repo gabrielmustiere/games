@@ -10,6 +10,7 @@ const SPEAK_LEVEL = 0.025; // RMS au-delà duquel on considère qu'on parle
 let roomId = null;
 let cid = null; // id de notre connexion SSE
 let iceServers = null;
+let icePolicy = 'all'; // 'relay' : tout passe par le TURN, les participants ne voient pas l'IP des autres
 let local = null; // MediaStream du micro
 let active = false;
 let muted = store.get('micMuted') === '1';
@@ -73,7 +74,7 @@ function setSpeaking(pid, on) {
 // Pairs
 // ---------------------------------------------------------------------------
 function createPeer(peerCid, pid, initiator) {
-  const pc = new RTCPeerConnection({ iceServers });
+  const pc = new RTCPeerConnection({ iceServers, iceTransportPolicy: icePolicy });
   const peer = { pc, pid, initiator, pending: [], audio: null, stopMeter: null, chain: Promise.resolve() };
   peers.set(peerCid, peer);
   for (const t of local.getTracks()) pc.addTrack(t, local);
@@ -189,7 +190,11 @@ export const voice = {
     busy = true;
     onChange('state');
     try {
-      iceServers ||= await fetch('/api/rtc').then((r) => r.json()).then((d) => d.iceServers).catch(() => DEFAULT_ICE);
+      if (!iceServers) {
+        const rtc = await fetch('/api/rtc').then((r) => r.json()).catch(() => ({}));
+        iceServers = rtc.iceServers || DEFAULT_ICE;
+        if (rtc.iceTransportPolicy === 'relay') icePolicy = 'relay';
+      }
       try {
         local = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },

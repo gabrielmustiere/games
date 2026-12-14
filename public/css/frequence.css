@@ -1,0 +1,93 @@
+/* FRÉQUENCE — radio pixel */
+
+.fq { display: flex; flex-direction: column; gap: 14px; }
+.fq-tile { width: 82px; height: 46px; image-rendering: pixelated; }
+
+/* ---------- scores ---------- */
+.fq-coop { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: center; }
+.fq-total, .fq-rating { display: flex; align-items: baseline; gap: 8px; background: #1f2238; padding: 8px 12px; box-shadow: 0 0 0 2px var(--dark); }
+.fq-total b { font-size: 18px; color: var(--yellow); font-weight: normal; text-shadow: 2px 2px 0 #000; }
+.fq-rating b { font-size: 10px; color: var(--cyan); font-weight: normal; }
+.fq-members { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.fq-member { display: inline-flex; align-items: center; gap: 6px; font-size: 8px; background: #1f2238; padding: 4px 6px; box-shadow: 0 0 0 2px var(--dark); max-width: 100%; }
+.fq-member .avatar { width: 18px; height: 18px; }
+.fq-member.em { box-shadow: 0 0 0 2px var(--yellow); }
+.fq-tag { font-size: 6px; padding: 3px 4px 1px; background: var(--slate); color: var(--ink); }
+.fq-tag-em { background: var(--yellow); color: var(--bg); }
+.fq-tag-bet { background: var(--blue); }
+
+.fq-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fq-team { background: #1f2238; padding: 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 0 0 2px var(--dark); }
+.fq-team.team-0 { --tc: var(--sky); }
+.fq-team.team-1 { --tc: var(--orange); }
+.fq-team.active { background: #2f3350; box-shadow: 0 0 0 2px var(--tc), 0 6px 0 0 rgba(0, 0, 0, .4); }
+.fq-team.mine .fq-team-head span::after { content: ' (TOI)'; color: var(--mute); font-size: 7px; }
+.fq-team-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 9px; color: var(--tc); }
+.fq-team-head b { font-size: 16px; color: var(--ink); font-weight: normal; text-shadow: 2px 2px 0 #000; }
+.fq-team-head small { font-size: 8px; color: var(--slate); }
+.fq-meter { height: 8px; background: #000; box-shadow: 0 0 0 2px var(--dark); }
+.fq-meter i { display: block; height: 100%; background: var(--tc); }
+.fq-team .fq-members { justify-content: flex-start; }
+.fq-h-team.team-0 { color: var(--sky); }
+.fq-h-team.team-1 { color: var(--orange); }
+
+/* ---------- la radio ---------- */
+.fq-felt { background: #1a1c2c; background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 4px #000, inset 0 0 0 8px var(--slate); }
+.fq-radio { width: 100%; max-width: 600px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.fq-ends { width: 100%; display: flex; justify-content: space-between; gap: 12px; font-size: 10px; line-height: 1.6; }
+.fq-end { max-width: 48%; padding: 6px 8px 4px; background: #000; color: var(--ink); box-shadow: 0 0 0 2px var(--dark); }
+.fq-left { color: var(--sky); }
+.fq-right { color: var(--orange); text-align: right; }
+.fq-arrow { color: var(--slate); }
+.fq-dial { width: 100%; height: auto; aspect-ratio: 161 / 86; image-rendering: pixelated; display: block; touch-action: none; outline: none; }
+.fq-dial.can { cursor: grab; }
+.fq-dial.can:active { cursor: grabbing; }
+.fq-dial.can:focus-visible { outline: var(--px) dashed var(--yellow); outline-offset: 4px; }
+
+.fq-display { min-height: 56px; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; background: #0d0f18; padding: 10px; box-shadow: inset 0 0 0 3px #000, 0 0 0 2px var(--dark); }
+.fq-quote { font-size: 18px; line-height: 1.5; color: var(--lime); text-shadow: 0 0 6px rgba(167, 240, 112, .5), 2px 2px 0 #000; word-break: break-word; }
+.fq-wait { font-size: 18px; color: var(--teal); }
+.fq-readout { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; color: var(--mute); min-height: 18px; }
+.fq-readout b { color: var(--ink); font-weight: normal; }
+.fq-readout .avatar { width: 14px; height: 14px; vertical-align: middle; }
+.fq-secret { color: var(--yellow); }
+.fq-secret b { color: var(--yellow); }
+.fq-legend { display: inline-flex; align-items: center; gap: 4px; }
+.fq-legend i { display: inline-block; width: 10px; height: 10px; box-shadow: 0 0 0 2px #000; margin-left: 4px; }
+
+/* ---------- actions ---------- */
+.fq-controls { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.fq-controls:empty { display: none; }
+.fq-clue-form { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; width: 100%; max-width: 520px; }
+.fq-clue-form .input { flex: 1 1 220px; min-width: 0; }
+.fq-nudge, .fq-bet { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; }
+
+/* ---------- résultat ---------- */
+.fq-result { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; background: #000; text-align: center; animation: boot .4s steps(4); }
+.fq-result b { font-size: 26px; font-weight: normal; text-shadow: 3px 3px 0 var(--purple); }
+.fq-result.pts-4 b { color: var(--red); animation: glow .6s steps(1) 6; }
+.fq-result.pts-3 b { color: var(--orange); }
+.fq-result.pts-2 b { color: var(--yellow); }
+.fq-result.pts-0 b { color: var(--slate); }
+.fq-result span { font-size: 10px; }
+.fq-betres { font-size: 9px; color: var(--mute); }
+.fq-betres.ok { color: var(--lime); }
+.fq-betres.ko { color: var(--orange); }
+
+/* ---------- historique ---------- */
+.fq-history { overflow-x: auto; }
+.fq-history .results td { font-size: 8px; }
+.fq-h-spec { white-space: nowrap; color: var(--mute); }
+.fq-h-clue { color: var(--lime); }
+.fq-h-pts.pts-4 { color: var(--red); }
+.fq-h-pts.pts-3 { color: var(--orange); }
+.fq-h-pts.pts-2 { color: var(--yellow); }
+.fq-h-pts.pts-0 { color: var(--slate); }
+
+@media (max-width: 560px) {
+  .fq-teams { grid-template-columns: 1fr; }
+  .fq-ends { font-size: 8px; }
+  .fq-quote { font-size: 13px; }
+  .fq-result b { font-size: 20px; }
+  .fq-h-spec { white-space: normal; }
+}
