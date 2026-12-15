@@ -1,62 +1,343 @@
-/* MINIMAX — cartes de -2 à 12, couleur par tranche de valeur */
+/* MINIMAX — la banquise sous l'aurore boréale : cadres en blocs de glace coiffés de neige, panneaux bleu nuit
+   givrés, tapis de glace polie. Les cartes sont des tuiles de glace (une température, de −2 à 12) ; les cartes
+   cachées, des blocs enneigés qui se fissurent quand on les retourne.
+   Cadres, textures et illustrations sont générés dans public/js/minimax.js (defineTheme). */
 
-.card.mm { flex-direction: column; }
-.card.mm .mm-v { font-size: 20px; letter-spacing: -1px; text-shadow: 2px 2px 0 rgba(0, 0, 0, .25); }
-.card.mm .mm-c { position: absolute; top: 5px; left: 5px; font-size: 7px; opacity: .8; }
-.card.mm.small .mm-v { font-size: 11px; }
+[data-theme="minimax"] {
+  --t-bg: #050818;
+  --t-panel: #14224c;
+  --t-panel-2: #0e1838;
+  --t-panel-3: #1b3a6e;
+  --t-line: #2c4a86;
+  --t-edge: #8fd0ea;
+  --t-ink: #eaf8ff;
+  --t-mute: #9cc8e2;
+  --t-dim: #5878a8;
+  --t-accent: #7ff5c8;
+  --t-accent-2: #c8a8ff;
+  --t-title-shadow: #2a3fa0;
+  --t-good: #7ff5c8;
+  --t-bad: #ff8a6b;
+  --t-felt: #1c5286;
+  --t-felt-edge: #081030;
+  --t-felt-ink: #dff6ff;
+  --t-shadow: rgba(2, 4, 16, .5);
+  --paper: #a9d8ee;
+  --paper-2: #5a9fd0;
+  --paper-hi: #f4fcff;
+  --card-ink: #0c2a5c;
+  --card-back-edge: #f4fcff;
+  --die: #dff6ff;
+  --die-2: #8fd0ea;
+  --die-hi: #ffffff;
+  --pip: #0c2a5c;
+}
+[data-theme="minimax"] .btn-dark { --c: #2c4a86; --l: #5a80c4; --d: #16264f; }
+[data-theme="minimax"] .btn-green { --c: #1fa583; --l: #7ff5c8; --d: #0e5c5c; }
+[data-theme="minimax"] .btn-blue { --c: #2f7fd0; --l: #8fd0ea; --d: #1c3a8c; }
+/* la neige s'accumule sur le haut des cadres */
+[data-theme="minimax"] .panel::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  right: -9px;
+  top: calc(var(--frame-w, 15px) * -1 - 9px);
+  height: 21px;
+  background: var(--mm-snow, none) 0 0 repeat-x;
+  pointer-events: none;
+}
 
-/* tranches : négatifs bleu foncé, 0 cyan, 1-4 vert, 5-8 jaune, 9-12 rouge */
-.card.mm.t-neg { background: #29366f; color: #73eff7; box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset -3px -3px 0 0 #1a1c2c, inset 3px 3px 0 0 #3b5dc9, 0 6px 0 0 rgba(0, 0, 0, .35); }
-.card.mm.t-zero { background: #73eff7; color: #29366f; box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset -3px -3px 0 0 #41a6f6, inset 3px 3px 0 0 #f4f4f4, 0 6px 0 0 rgba(0, 0, 0, .35); }
-.card.mm.t-low { background: #a7f070; color: #257179; box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset -3px -3px 0 0 #38b764, inset 3px 3px 0 0 #f4f4f4, 0 6px 0 0 rgba(0, 0, 0, .35); }
-.card.mm.t-mid { background: #ffcd75; color: #5d275d; box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset -3px -3px 0 0 #ef7d57, inset 3px 3px 0 0 #fff3d4, 0 6px 0 0 rgba(0, 0, 0, .35); }
-.card.mm.t-high { background: #b13e53; color: #f4f4f4; box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, inset -3px -3px 0 0 #5d275d, inset 3px 3px 0 0 #ef7d57, 0 6px 0 0 rgba(0, 0, 0, .35); }
-.card.mm.small { box-shadow: 0 -2px 0 0 #000, 0 2px 0 0 #000, -2px 0 0 0 #000, 2px 0 0 0 #000; }
-.card.mm.mm-gone { background: transparent; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .12); }
+/* ---------- tuiles de glace ---------- */
+.card.mm {
+  --w: 62px;
+  --h: 86px;
+  flex-direction: column;
+  color: #0c2a5c;
+  background-color: #a9d8ee;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 -3px 0 0 #081030, 0 3px 0 0 #081030, -3px 0 0 0 #081030, 3px 0 0 0 #081030,
+    0 9px 0 0 rgba(2, 4, 16, .4);
+}
+/* sans les illustrations (thème pas encore généré) : la valeur en clair sur une couleur par tranche */
+.card.mm .mm-v { font-size: 20px; letter-spacing: -1px; text-shadow: 2px 2px 0 rgba(255, 255, 255, .3); }
+.card.mm.small .mm-v { font-size: 10px; text-shadow: none; }
+.card.mm.t-neg { background-color: #1c2b74; color: #f4fcff; }
+.card.mm.t-zero { background-color: #55c9ec; }
+.card.mm.t-low { background-color: #96e29c; }
+.card.mm.t-mid { background-color: #ffcb58; }
+.card.mm.t-high { background-color: #e44434; color: #f4fcff; }
+.card.mm.small {
+  --w: 26px;
+  --h: 32px;
+  margin: 2px;
+  box-shadow: 0 -2px 0 0 #081030, 0 2px 0 0 #081030, -2px 0 0 0 #081030, 2px 0 0 0 #081030;
+}
+/* colonne brisée : un trou dans la glace */
+.card.mm.mm-gone { background-color: #0a1a40; box-shadow: 0 -3px 0 0 #0b1c4a, 0 3px 0 0 #0b1c4a, -3px 0 0 0 #0b1c4a, 3px 0 0 0 #0b1c4a; }
+.card.mm.small.mm-gone { box-shadow: 0 -2px 0 0 #0b1c4a, 0 2px 0 0 #0b1c4a, -2px 0 0 0 #0b1c4a, 2px 0 0 0 #0b1c4a; }
+/* la dernière tuile posée ou retournée : liseré violet */
+.card.mm.mm-lastmove { outline: 3px solid #c8a8ff; outline-offset: 0; }
+.card.mm.small.mm-lastmove { outline-width: 2px; }
 
-/* grilles 3 × 4 */
-.mm-grid { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; justify-content: center; }
-.mm-grid.small { gap: 2px; }
-.mm-mine .mm-grid { gap: 10px; }
-.mm-mine { display: flex; justify-content: center; padding: 4px 0 8px; }
+/* grilles 3 × 4 : l'espacement vient des marges des tuiles */
+.mm-grid { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; }
+.mm-mine { display: flex; justify-content: center; padding: 2px 0 12px; }
+.mm-mine .mm-grid { gap: 5px 4px; }
 
-/* cases jouables */
+/* cases jouables : anneau d'aurore qui bat */
 button.card.mm { cursor: default; }
-button.card.mm:disabled { cursor: default; }
 button.card.mm.playable { cursor: pointer; transform: none; }
-button.card.mm.playable:hover { transform: translateY(-6px); filter: brightness(1.1); }
-.card.mm.pick { outline: 3px dashed #ffcd75; outline-offset: 4px; animation: mm-pick 1s steps(2) infinite; }
-@keyframes mm-pick { 50% { outline-color: #ef7d57; } }
+button.card.mm.playable:hover { transform: translateY(-6px); filter: brightness(1.12); }
+.card.mm.pick {
+  box-shadow:
+    0 -3px 0 0 #081030, 0 3px 0 0 #081030, -3px 0 0 0 #081030, 3px 0 0 0 #081030,
+    0 0 0 6px #7ff5c8, 0 12px 0 0 rgba(2, 4, 16, .4);
+  animation: mm-pick 1s steps(2) infinite;
+}
+@keyframes mm-pick {
+  50% {
+    box-shadow:
+      0 -3px 0 0 #081030, 0 3px 0 0 #081030, -3px 0 0 0 #081030, 3px 0 0 0 #081030,
+      0 0 0 6px #c8a8ff, 0 12px 0 0 rgba(2, 4, 16, .4);
+  }
+}
+/* aperçu de l'échange : petite étiquette givrée sous la tuile */
 .mm-hint {
-  position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
-  background: #1a1c2c; color: #ffcd75; font-size: 7px; padding: 3px 4px 1px; white-space: nowrap;
-  box-shadow: 0 0 0 2px #000;
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  font-size: 7px;
+  line-height: 1;
+  padding: 5px 4px 3px;
+  white-space: nowrap;
+  color: #0c2a5c;
+  background: #dff6ff;
+  box-shadow: 0 0 0 2px #081030, inset 0 2px 0 0 #ffffff, inset 0 -2px 0 0 #8fd0ea;
 }
-.card.back.mm .mm-hint { color: #73eff7; }
+.mm-hint.up { color: #a8182a; background: #ffe6d8; box-shadow: 0 0 0 2px #081030, inset 0 2px 0 0 #ffffff, inset 0 -2px 0 0 #ff9a6b; }
+.mm-hint.down { color: #0a3f96; }
+.mm-hint.unk { color: #3668a6; }
+.mm-hint.col { color: #063a2e; background: #7ff5c8; box-shadow: 0 0 0 2px #081030, inset 0 2px 0 0 #e4fff0, inset 0 -2px 0 0 #1fa583; animation: blink .5s steps(1) infinite; }
 
-/* centre de la table */
-.mm-felt { gap: 26px; position: relative; }
-.mm-pile { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.mm-drawn .card { --w: 74px; --h: 104px; animation: mm-float 1s steps(2) infinite; }
-.mm-drawn .card .mm-v { font-size: 26px; }
+/* ---------- animations des tuiles ---------- */
+/* distribution : les blocs tombent un à un */
+.card.mm.mm-deal { animation: mm-deal .36s steps(5) var(--d, 0ms) backwards; }
+@keyframes mm-deal {
+  0% { transform: translateY(-26px) scale(1.15); opacity: 0; }
+  60% { transform: translateY(2px); opacity: 1; }
+  100% { transform: none; }
+}
+/* révélation : le bloc de glace se fissure et tombe en éclats (planche d'images générée) */
+.card.mm.mm-crack::before, .card.mm.mm-shatter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-size: 700% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.card.mm.mm-crack::before { animation: mm-sheet .55s steps(7, jump-none) var(--d, 0ms) both; }
+@keyframes mm-sheet { from { background-position: 0 0; } to { background-position: 100% 0; } }
+/* échange : la tuile attend celle qui vole vers elle, puis se pose */
+.card.mm.mm-swap, .card.mm.mm-land { animation: mm-swap .7s steps(8) both; }
+@keyframes mm-swap {
+  0%, 38% { opacity: 0; transform: translateY(-16px) scale(1.2); }
+  40% { opacity: 1; transform: translateY(-16px) scale(1.2); }
+  75% { transform: translateY(2px) scale(.96); }
+  100% { transform: none; }
+}
+/* colonne de trois : les tuiles blanchissent, puis éclatent */
+.card.mm.mm-ghost {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  box-shadow: none;
+  pointer-events: none;
+  animation: mm-ghost .42s steps(6) var(--d, 0ms) both;
+}
+@keyframes mm-ghost {
+  0% { opacity: 1; filter: none; transform: none; }
+  45% { filter: brightness(1.9) saturate(.4); transform: scale(1.08); }
+  85% { opacity: 1; filter: brightness(2.6) saturate(0); transform: scale(1.04) translate(2px, 0); }
+  100% { opacity: 0; }
+}
+.card.mm.mm-shatter::before { opacity: 0; animation: mm-sheet-late .5s steps(7, jump-none) calc(var(--d, 0ms) + .36s) forwards; }
+@keyframes mm-sheet-late { from { background-position: 0 0; opacity: 1; } to { background-position: 100% 0; opacity: 1; } }
+/* tuiles vivantes : braises sur les brûlantes, givre qui scintille sur les gelées */
+.card.mm.t-high:not(.small):not(.mm-ghost)::after, .card.mm.t-neg:not(.small):not(.mm-ghost)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.card.mm.t-high:not(.small):not(.mm-ghost)::after { background-image: var(--mm-sparks, none); background-size: 300% 100%; animation: mm-sheet .9s steps(3, jump-none) infinite; }
+.card.mm.t-neg:not(.small):not(.mm-ghost)::after { background-image: var(--mm-frost, none); background-size: 200% 100%; animation: mm-sheet 1.6s steps(2, jump-none) infinite; }
+
+/* ---------- le centre de la table : glace polie ---------- */
+.mm-felt { gap: 16px 30px; min-height: 200px; padding: 20px 12px 16px; align-items: flex-end; }
+.mm-pile { position: relative; z-index: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.mm-felt .slot-name {
+  max-width: 170px;
+  font-size: 7px;
+  padding: 5px 6px 3px;
+  color: #dff6ff;
+  background: rgba(8, 16, 48, .78);
+  box-shadow: 0 0 0 2px rgba(143, 208, 234, .4);
+  text-shadow: none;
+}
+/* la pioche : une pile de blocs qui sort d'un trou dans la glace */
+.mm-deck { min-width: 96px; }
+.mm-deck::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 96px;
+  height: 40px;
+  margin-left: -48px;
+  z-index: -1;
+  background: var(--mm-hole, none) 0 0 / 100% 100% no-repeat;
+}
+.mm-deck .pile { display: block; padding-bottom: 6px; }
+.mm-deck .pile:focus-visible { outline: 3px dashed var(--t-accent); outline-offset: 6px; }
+.card.mm.mm-stack { justify-content: flex-end; }
+.card.mm.mm-stack[data-h="2"] {
+  margin-bottom: 15px;
+  box-shadow:
+    0 -3px 0 0 #081030, 0 3px 0 0 #081030, -3px 0 0 0 #081030, 3px 0 0 0 #081030,
+    0 6px 0 0 #eaf8ff, 0 12px 0 0 #4f8fc8, -3px 12px 0 0 #081030, 3px 12px 0 0 #081030, 0 15px 0 0 #081030,
+    0 21px 0 0 rgba(2, 4, 16, .4);
+}
+.card.mm.mm-stack[data-h="3"] {
+  margin-bottom: 27px;
+  box-shadow:
+    0 -3px 0 0 #081030, 0 3px 0 0 #081030, -3px 0 0 0 #081030, 3px 0 0 0 #081030,
+    0 6px 0 0 #eaf8ff, 0 12px 0 0 #4f8fc8, -3px 12px 0 0 #081030, 3px 12px 0 0 #081030, 0 15px 0 0 #081030,
+    0 18px 0 0 #dff6ff, 0 24px 0 0 #3f78b4, -3px 24px 0 0 #081030, 3px 24px 0 0 #081030, 0 27px 0 0 #081030,
+    0 33px 0 0 rgba(2, 4, 16, .4);
+}
+.card.mm.mm-stack span {
+  margin-bottom: 8px;
+  font-size: 10px;
+  line-height: 1;
+  padding: 5px 5px 3px;
+  color: #0c2a5c;
+  background: #dff6ff;
+  box-shadow: 0 0 0 2px #081030, inset 0 2px 0 0 #ffffff, inset 0 -2px 0 0 #8fd0ea;
+}
+/* la carte piochée, tenue en l'air */
+.mm-drawn .card.mm {
+  box-shadow:
+    0 -3px 0 0 #081030, 0 3px 0 0 #081030, -3px 0 0 0 #081030, 3px 0 0 0 #081030,
+    0 0 0 6px #ffcd75, 0 15px 0 0 rgba(2, 4, 16, .4);
+  animation: mm-float 1s steps(2) infinite;
+}
+.mm-drawn .card.mm.mm-fresh { animation: mm-rise .45s steps(6), mm-float 1s steps(2) .45s infinite; }
 @keyframes mm-float { 50% { transform: translateY(-5px); } }
-.mm-last {
-  flex-basis: 100%; text-align: center; color: #ffcd75; font-size: 14px; text-shadow: 2px 2px 0 #b13e53;
-  animation: glow .6s steps(1) infinite; display: flex; flex-direction: column; gap: 6px;
+@keyframes mm-rise {
+  0% { transform: translate(-60px, 30px) scale(.6); opacity: 0; }
+  40% { opacity: 1; }
+  80% { transform: translate(0, -9px) scale(1.06); }
 }
-.mm-last small { font-size: 8px; color: #f4f4f4; text-shadow: none; animation: none; }
-.mm-tag-close { margin-left: auto; color: #1a1c2c; background: #ffcd75; padding: 2px 4px 0; }
+/* la défausse : un traîneau de bois */
+.mm-sled { position: relative; z-index: 0; padding: 2px 7px 14px; }
+.mm-sled::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 82px;
+  height: 108px;
+  z-index: -1;
+  background: var(--mm-sled, none) 0 0 / 100% 100% no-repeat;
+}
+.mm-sled .card.empty { --w: 62px; --h: 86px; }
+/* dernier tour : pancarte dans la bourrasque */
+.mm-last {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 10px 6px;
+  text-align: center;
+  background: rgba(8, 16, 48, .7) var(--mm-gust, none) 0 0 repeat;
+  box-shadow: 0 0 0 2px #081030, inset 0 3px 0 0 #ffffff, inset 0 -3px 0 0 #5aa0d4;
+  animation: mm-gust .64s steps(8) infinite;
+}
+.mm-last b { font-weight: normal; font-size: 14px; color: #ffffff; text-shadow: 2px 2px 0 #2a3fa0; animation: glow .6s steps(1) infinite; }
+.mm-last small { font-size: 8px; color: #dff6ff; }
+@keyframes mm-gust { to { background-position: 96px 0; } }
 
-.mm-seat { min-width: 150px; align-items: center; }
+/* ---------- joueurs ---------- */
+.mm-seats { gap: 10px; }
+.mm-seat { min-width: 0; align-items: center; gap: 6px; padding: 6px 8px 8px; }
 .mm-seat .seat-head { align-self: stretch; }
+.mm-stats { flex-wrap: wrap; justify-content: center; gap: 2px 10px; }
+.mm-lab { font-style: normal; }
+.mm-tag-close { margin-left: auto; color: #063a2e; background: #7ff5c8; padding: 3px 4px 1px; box-shadow: 0 0 0 2px #081030; }
+/* le total, en thermomètre : plein quand on atteint la limite */
+.mm-gauge {
+  position: relative;
+  align-self: stretch;
+  height: 6px;
+  margin: 4px 3px 3px 13px;
+  background: #081030;
+  box-shadow: 0 -2px 0 0 #8fd0ea, 0 2px 0 0 #5aa0d4, 2px 0 0 0 #5aa0d4;
+}
+.mm-gauge::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: -3px;
+  width: 12px;
+  height: 12px;
+  background: var(--g, #5cc8ff);
+  box-shadow: 0 -2px 0 0 #8fd0ea, 0 2px 0 0 #5aa0d4, -2px 0 0 0 #8fd0ea, inset 2px 2px 0 0 rgba(255, 255, 255, .55);
+}
+.mm-gauge i { display: block; height: 100%; min-width: 2px; background: var(--g, #5cc8ff); box-shadow: inset 0 2px 0 0 rgba(255, 255, 255, .4); }
+.mm-gauge.g-warm { --g: #ffcb58; }
+.mm-gauge.g-hot { --g: #e8343c; }
+.my-zone .mm-me .mm-gauge { align-self: center; flex: 0 0 120px; width: 120px; }
 
-.mm-results td:nth-child(3) { color: #ef7d57; }
-.mm-results tr.ok td:nth-child(3) { color: #566c86; }
+.mm-results td:nth-child(3) { color: var(--t-bad); }
+.mm-results tr.ok td:nth-child(3) { color: var(--t-dim); }
+.mm-results tr.mm-best td { background-color: #17406a; box-shadow: inset 0 3px 0 0 rgba(127, 245, 200, .55), inset 0 -3px 0 0 rgba(0, 0, 0, .22); }
+.mm-results tr.lost td { background-color: #3a1a3a; }
+
+/* la tuile du jeu, à l'accueil : quatre tuiles posées de biais */
+.mm-tile { display: flex; align-items: flex-end; gap: 1px; }
+.mm-tile .card.mm { transform: none; }
+.mm-tile .card.mm:nth-child(2) { transform: translateY(-7px); }
+.mm-tile .card.mm:nth-child(3) { transform: translateY(-2px); }
+.mm-tile .card.mm:nth-child(4) { transform: translateY(-9px); }
 
 @media (max-width: 560px) {
-  .mm-mine .mm-grid { gap: 6px; }
-  .mm-mine .card.mm { --w: 54px; --h: 72px; }
-  .mm-drawn .card { --w: 60px; --h: 86px; }
-  .mm-felt { gap: 14px; }
-  .mm-seat { min-width: 0; }
+  .mm-felt { gap: 14px 10px; padding: 16px 4px 12px; }
+  .mm-seats { gap: 6px; }
+  .mm-seat { flex: 1 1 140px; max-width: 164px; padding: 4px 4px 6px; border-width: 6px; border-image-width: 6px; }
+  .mm-results td, .mm-results th { padding: 5px 4px; }
+  /* beaucoup de monde : sièges et tuiles miniatures, trois par ligne */
+  .mm-crowd .mm-seat { flex: 1 1 94px; max-width: 108px; gap: 4px; }
+  .mm-crowd .card.mm.small { --w: 18px; --h: 22px; margin: 1px; }
+  .mm-crowd .mm-seat .avatar { width: 16px; height: 16px; }
+  .mm-crowd .mm-seat .seat-head { gap: 4px; font-size: 7px; }
+  .mm-crowd .mm-stats { gap: 1px 6px; font-size: 7px; }
+  .mm-crowd .mm-stats b { font-size: 8px; }
+  .mm-crowd .mm-lab { font-size: 0; }
+  .mm-crowd .mm-lab::before { content: attr(data-short); font-size: 7px; }
+  .mm-crowd .mm-tag-close { position: absolute; top: -9px; right: -5px; font-size: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.mm::before, .card.mm::after { animation: none !important; }
+  .card.mm.mm-crack::before, .card.mm.mm-shatter::before, .card.mm.mm-ghost { display: none; }
 }

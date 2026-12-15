@@ -1,6 +1,8 @@
 # PIXEL TABLE 🃏
 
-Un salon de 13 jeux de société à plusieurs dans le navigateur, dans le même esprit que Pixel Roll. On ouvre un salon, on partage le lien, et tout le monde joue en temps réel. On peut enchaîner plusieurs jeux avec les mêmes potes. Effets pixel art (particules, confettis, sons 8‑bit).
+Un salon de 13 jeux de société à plusieurs dans le navigateur, dans le même esprit que Pixel Roll. On ouvre un salon, on partage le lien, et tout le monde joue en temps réel. On peut enchaîner plusieurs jeux avec les mêmes potes.
+
+Chaque jeu a **son univers en pixel art** : un décor animé à plusieurs plans de parallaxe, ses cadres, ses textures, ses pièces illustrées, ses effets et ses sons 8‑bit. Et chaque jeu s'apprend en regardant ses **règles en vidéo** : de courtes séquences commentées, faites d'images du jeu lui‑même. Tout est dessiné par le code : aucun fichier image.
 
 - **Aucune dépendance** : Node.js ≥ 18 uniquement.
 - **Pas de base de données** : les salons vivent en mémoire et disparaissent après 12 h d'inactivité.
@@ -37,6 +39,35 @@ Options réglables dans le salon : vies et cartes de départ (tarot), taille de 
 
 Partout, un joueur hors ligne ne bloque pas la partie : un bouton permet de le faire jouer (ou passer) à sa place. Un joueur n'est considéré absent qu'après 20 secondes sans onglet ouvert : une page rechargée ou un téléphone en veille ne laisse pas les autres jouer à sa place. Les mécaniques s'inspirent de jeux connus, mais les noms, thèmes et visuels sont originaux.
 
+## Un univers par jeu
+
+| Jeu | Décor |
+|---|---|
+| Accueil | Nuit étoilée sur les collines, constellations de jeux, chaumière éclairée |
+| Tarot africain | La savane au coucher du soleil : acacias, girafes, point d'eau ; la nuit tombe au fil des manches |
+| 8 américain | Road trip au crépuscule : route du désert, diner et néons |
+| Yams | Casino de bord de mer des années folles |
+| Minimax | La banquise sous l'aurore boréale |
+| Surchauffe | En orbite : la fusée, son réacteur et l'hyperespace |
+| Oracles | L'observatoire des mages, entre Soleil et Lune |
+| Dés menteurs | Une auberge dans les Andes |
+| Fréquence | La station de radio pirate, de nuit sur la colline |
+| Abysses | Plongée en sous-marin : l'eau s'assombrit avec la profondeur |
+| Complot | Le château, une nuit de pleine lune |
+| Mutinerie | Un trois-mâts en pleine mer : la tempête monte avec les refus |
+| Néon | La ville des néons, une nuit de pluie |
+| Palette | L'atelier du fresquiste, un matin d'été dans le Sud |
+
+Le décor réagit à la partie (un pli gagné fait s'envoler les oiseaux de la savane, un sabotage fait tonner l'orage…) et suit la souris, le défilement, ou se balance doucement sur téléphone. `/scene/<jeu>` affiche un décor seul, en plein écran (flèches ← → pour passer de l'un à l'autre). Sur une machine lente, le décor baisse tout seul sa cadence ; avec « réduire les animations » activé dans le système, il devient une image fixe et les animations d'interface sont coupées.
+
+## Règles en vidéo
+
+Bouton **?** sur chaque tuile de l'accueil, **COMMENT JOUER ?** dans le salon, **RÈGLES ▶** pendant la partie, ou directement `/regles/<jeu>`.
+
+Chaque jeu a un scénario découpé en chapitres (le but, chaque étape d'un tour, les cas particuliers, le décompte, la fin). Le lecteur rejoue ce scénario **dans la vraie interface du jeu** : une caméra cadre la zone utile, un pointeur clique pour de vrai, une légende explique. Lecture / pause (espace ou clic sur la vidéo), plan par plan (← →), vitesse, boucle sur un chapitre, et un onglet **MÉMO** pour relire les règles en texte.
+
+Les scénarios sont joués par le serveur avec le **vrai moteur du jeu** (`games/demos/<jeu>.js`) : une vidéo ne peut pas montrer un coup interdit, et elle suit automatiquement l'apparence du jeu. Les tests rejouent tous les scénarios.
+
 ## Chat audio
 
 Dans la colonne des joueurs, **REJOINDRE LE VOCAL** demande l'accès au micro et connecte le joueur aux autres participants du vocal (10 au maximum). **MICRO:ON/OFF**, ou la touche `M`, coupe le micro. **QUITTER** sort du vocal. Dans la liste, un haut-parleur indique qui est dans le vocal (barré si son micro est coupé), et l'avatar s'anime quand la personne parle.
@@ -48,7 +79,7 @@ Dans la colonne des joueurs, **REJOINDRE LE VOCAL** demande l'accès au micro et
 
 ## Déroulé
 
-1. **Accueil** : cliquer un jeu ouvre un salon `/s/CODE`. On partage ce lien (bouton « COPIER LE LIEN »).
+1. **Accueil** : cliquer un jeu ouvre un salon `/s/CODE`. On partage ce lien (bouton « COPIER LE LIEN »). Le **?** d'une tuile ouvre ses règles en vidéo.
 2. **Salon** : n'importe qui choisit le jeu et les options, puis clique sur **LANCER LA PARTIE**. Les joueurs connectés s'assoient par ordre d'arrivée. Au‑delà du maximum, ou si on arrive en cours de partie, on est spectateur.
 3. **Fin de partie** : **REVANCHE** relance le même jeu, **CHANGER DE JEU** ramène au salon. Les victoires sont comptées par salon (trophées).
 4. Un joueur qui ferme l'onglet garde sa place : il la retrouve en revenant sur le lien (même navigateur). **ABANDONNER LA PARTIE** ramène tout le monde au salon.
@@ -59,17 +90,34 @@ Dans la colonne des joueurs, **REJOINDRE LE VOCAL** demande l'accès au micro et
 |---|---|
 | `server.js` | Serveur HTTP natif : statiques, API JSON, flux SSE (une vue par joueur) |
 | `games/*.js` | Logique pure de chaque jeu : `create`, `act`, `view`, `isOver` + `meta` (nom, joueurs, options, règles) |
-| `public/js/app.js` | Client : accueil, salon, lobby, synchro SSE, aiguillage vers le jeu |
-| `public/js/<jeu>.js`, `public/css/<jeu>.css` | Interface de chaque jeu (`render`, `onEvents`, `reset`, `tile`) et ses styles |
+| `games/demos/*.js` | Règles en vidéo : un scénario par jeu, joué avec le vrai moteur (`index.js` : la boîte à outils) |
 | `games/data/` | Listes de mots (Oracles) et de spectres (Fréquence) |
+| `public/js/app.js` | Client : accueil, salon, lobby, synchro SSE, aiguillage vers le jeu, ambiance (thème + décor) |
+| `public/js/<jeu>.js`, `public/css/<jeu>.css` | Interface de chaque jeu (`render`, `onEvents`, `reset`, `tile`), son thème et ses styles |
+| `public/js/scenes/<jeu>.js` | Décor animé de chaque jeu |
+| `public/js/pix.js` | Boîte à outils pixel art : hasard déterministe, tramage, formes, sprites, paysages, textures, cadres, police 3×5 |
+| `public/js/scene.js` | Moteur de décors : calques et parallaxe, particules d'ambiance, fondu entre scènes, vignettes |
+| `public/js/theme.js` | Thèmes : cadres, textures et images générés par le code, exposés au CSS en variables |
+| `public/js/fx.js` | Effets : particules (étincelles, bulles, pièces, fumée…), pluies, ondes, textes flottants, flash, secousse |
+| `public/js/rules.js`, `public/css/rules.css` | Lecteur des règles en vidéo |
+| `public/js/core.js`, `cards.js` | Identité locale, sprites communs, avatars costumés selon le jeu, sons ; dos de carte et dé partagés |
 | `public/js/voice.js` | Chat audio WebRTC : micro, connexions pair à pair, indicateur « parle » |
-| `public/js/core.js`, `cards.js` | Sprites, avatars, sons, particules ; rendu des cartes et des dés |
+| `public/style.css` | Socle graphique : variables de thème `--t-*`, panneaux, boutons, cartes, dés |
 
-**Ajouter un jeu** : un module dans `games/` (à déclarer dans `games/index.js`), une interface dans `public/js/` (à déclarer dans `UIS` de `app.js`, avec sa tuile via `tile()`), une feuille `public/css/<jeu>.css` (à lier dans `index.html`) et des tests dans `test/`. `act` reçoit en 5e argument `env.online(pid)` pour gérer les absents.
+**Ajouter un jeu** :
+
+1. La logique dans `games/<jeu>.js` (à déclarer dans `games/index.js`), avec ses tests dans `test/`. `act` reçoit en 5e argument `env.online(pid)` pour gérer les absents.
+2. L'interface dans `public/js/<jeu>.js` (à déclarer dans `UIS` de `app.js`) : `render(root, c)`, `onEvents(list, by, c)`, `reset()`, `tile()`. Le contexte `c` donne la vue, les joueurs, `c.act`, les sons `c.sfx`, les effets `c.fx` et le décor `c.scene` (`pulse`, `param`).
+3. Le thème : `defineTheme('<jeu>', …)` dans l'interface pour les cadres, textures et images générés, et `public/css/<jeu>.css` (à lier dans `index.html`) qui redéfinit les variables `--t-*` sous `[data-theme="<jeu>"]`. Toutes les règles CSS d'un jeu commencent par son préfixe de classes ou par `[data-theme="<jeu>"]`.
+4. Le décor dans `public/js/scenes/<jeu>.js` (à ajouter à la liste `KNOWN` de `scene.js`) : `init(S)` construit les calques, `frame(g, S, st)` dessine une image, `pulse` réagit au jeu.
+5. Les règles en vidéo dans `games/demos/<jeu>.js` : `d.start`, `d.act`, `d.chapter`, `d.shot` (voir l'en-tête de `games/demos/index.js`). `test/demos.test.js` les vérifie tous.
+
+Le Tarot africain (`tarot.js` dans chacun de ces dossiers) sert d'exemple complet.
 
 API :
 
 - `GET /api/games` → catalogue (méta des jeux)
+- `GET /api/demos/<jeu>` → règles en vidéo : `{ id, name, me, players, chapters: [{ title, lines, shots }] }`
 - `POST /api/rooms` `{ game? }` → `{ id }`
 - `GET /api/rooms/:id/stream?name=…` avec le cookie `pt_key` (clé secrète, jamais dans l'URL) → flux SSE (`hello`, `state`, `events`, `join`, `leave`, `signal`, `voice-leave`)
 - `POST /api/rooms/:id/lobby` `{ key, game?, options? }` : choix du jeu et des options, hors partie en cours

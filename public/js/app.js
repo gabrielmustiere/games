@@ -1,10 +1,13 @@
-/* PIXEL TABLE — client : salon, lobby, synchro SSE, aiguillage vers le jeu en cours */
+/* PIXEL TABLE — client : accueil, salon, lobby, synchro SSE, aiguillage vers le jeu en cours */
 import {
   $, $$, me, store, upper, esc, avatar, sfx, toast, api, burstOn, confettiRain, shake,
   CROWN_URL, TROPHY_URL, SPEAKER_URL, SPEAKER_OFF_URL,
 } from './core.js';
+import fx from './fx.js';
+import { scene, thumbnail, cover } from './scene.js';
+import { applyTheme, ensureTheme } from './theme.js';
 import { voice } from './voice.js';
-import { tarotCard, playingCard, die } from './cards.js';
+import { initRules, openRules, closeRules, rulesOpen } from './rules.js';
 import tarot from './tarot.js';
 import huit from './huit.js';
 import yams from './yams.js';
@@ -20,16 +23,13 @@ import neon from './neon.js';
 import palette from './palette.js';
 
 // Chaque interface : { render(root, ctx), onEvents(list, by, ctx), reset(), tile()? }
-// tile() renvoie le visuel de la tuile du jeu (accueil et salon). Styles propres : /css/<id>.css
+// tile() renvoie les pièces du jeu posées sur sa tuile (accueil et salon). Styles et thème : /css/<id>.css,
+// décor : /js/scenes/<id>.js, règles en vidéo : games/demos/<id>.js (côté serveur).
 const UIS = { tarot, huit, yams, minimax, surchauffe, oracles, menteurs, frequence, abysses, complot, mutinerie, neon, palette };
-const TILE_ART = {
-  tarot: () => tarotCard(21, { small: true }) + tarotCard(0, { small: true }),
-  huit: () => playingCard('8H0', { small: true }) + playingCard('2S0', { small: true }),
-  yams: () => die(5) + die(5),
-};
-const tileArt = (id) => (UIS[id]?.tile ? UIS[id].tile() : TILE_ART[id]?.() || '');
+const tileArt = (id) => UIS[id]?.tile?.() || '';
 // Valeur d'option affichée : libellé si le jeu en donne (ex. 0 -> NON)
 const optLabel = (o, v) => (o.labels && o.labels[v] != null ? o.labels[v] : v);
+const playersLabel = (g) => `${g.min === g.max ? g.min : `${g.min}-${g.max}`} JOUEURS`;
 
 let catalog = [];
 let roomId = null;
@@ -37,13 +37,47 @@ let es = null;
 let state = null;
 let renderedMatch = null; // n° de partie dont le DOM de jeu est en place
 let celebrated = null;
+let ambiance = null; // thème + décor en place
+let bannerGame = null;
+let bannerThumb = null;
 
 const els = {
   code: $('#code'), copy: $('#copy'), mute: $('#mute'), conn: $('#conn'),
-  table: $('#table'), players: $('#players'), count: $('#count'),
-  rulesTitle: $('#rules-title'), rules: $('#rules'), stop: $('#stop'),
+  table: $('#table'), stage: $('#stage'), banner: $('#banner'), players: $('#players'), count: $('#count'),
+  rulesTitle: $('#rules-title'), rules: $('#rules'), stop: $('#stop'), how: $('#how'), rulesVideo: $('#rules-video'),
   voiceJoin: $('#voice-join'), voiceMute: $('#voice-mute'), voiceLeave: $('#voice-leave'), voiceStatus: $('#voice-status'),
 };
+
+// ---------------------------------------------------------------------------
+// Ambiance : thème graphique + décor animé du jeu en cours
+// ---------------------------------------------------------------------------
+function setAmbiance(id) {
+  if (ambiance === id) return;
+  ambiance = id;
+  if (rulesOpen()) return; // le lecteur de règles a pris la main : on appliquera à sa fermeture
+  applyTheme(id);
+  scene.set(id);
+}
+
+// Bandeau en haut de la table : le décor du jeu en miniature, animé, avec son titre
+function setBanner(gameId, sub = '') {
+  const g = catalog.find((x) => x.id === gameId);
+  if (!g) { els.banner.hidden = true; return; }
+  els.banner.hidden = false;
+  $('.banner-name', els.banner).textContent = g.name;
+  $('.banner-sub', els.banner).textContent = sub;
+  if (bannerGame === gameId) return;
+  bannerGame = gameId;
+  bannerThumb?.destroy();
+  const old = $('canvas', els.banner);
+  const cv = document.createElement('canvas');
+  cv.className = 'banner-cv';
+  cv.setAttribute('aria-hidden', 'true');
+  old.replaceWith(cv);
+  // scène « virtuelle » plus haute que le bandeau : on n'en montre que la bande la plus parlante
+  bannerThumb = thumbnail(cv, gameId, { fit: true, virtual: (w) => [w, Math.max(96, Math.round(w * 0.42))] });
+  bannerThumb.play(true);
+}
 
 // ---------------------------------------------------------------------------
 // Contexte donné aux jeux
@@ -80,6 +114,9 @@ function ctx() {
       }
     },
     sfx, toast, burstOn, confettiRain, shake,
+    fx, // tous les effets : fx.burst, fx.rain, fx.ring, fx.flash, fx.floatText, fx.fly…
+    scene, // le décor : scene.pulse('kind'), scene.param('nom', 0..1)
+    demo: false, // true dans le lecteur de règles
   };
 }
 
@@ -103,15 +140,53 @@ async function createRoom(game) {
   }
 }
 
+// Tuile d'un jeu : couverture (son décor), pièces du jeu, nom
+function tileHtml(g, { active = false, pitch = true, rules = true } = {}) {
+  return `<div class="game-tile ${active ? 'active' : ''}" data-theme="${g.id}" data-tile="${g.id}">
+    <button class="tile-main" data-game="${g.id}" type="button" ${active ? 'aria-pressed="true"' : ''}>
+      <span class="tile-cover" data-cover="${g.id}"><span class="tile-art">${tileArt(g.id)}</span></span>
+      <b class="tile-name">${g.name}</b>
+      <span class="tile-players tiny">${playersLabel(g)}</span>
+      ${pitch ? `<span class="tile-pitch tiny">${g.pitch}</span>` : ''}
+    </button>
+    ${rules ? `<button class="tile-rules" data-rules="${g.id}" type="button" title="Règles en vidéo : ${g.name}" aria-label="Règles de ${g.name}">?</button>` : ''}
+  </div>`;
+}
+
+// Pose les couvertures (images fixes mises en cache) ; au survol, la scène s'anime
+function dressTiles(root) {
+  for (const el of $$('[data-cover]', root)) {
+    const id = el.dataset.cover;
+    cover(id).then((url) => { el.style.backgroundImage = `url(${url})`; });
+  }
+  if (!matchMedia('(hover: hover)').matches) return;
+  for (const tile of $$('[data-tile]', root)) {
+    let live = null;
+    tile.addEventListener('pointerenter', () => {
+      if (live) return;
+      const box = $('[data-cover]', tile);
+      const cv = document.createElement('canvas');
+      cv.className = 'tile-live';
+      cv.width = 80;
+      cv.height = 48;
+      box.prepend(cv);
+      live = thumbnail(cv, tile.dataset.tile, { virtual: [176, 110] });
+      live.play(true);
+    });
+    tile.addEventListener('pointerleave', () => {
+      live?.destroy();
+      live = null;
+      $('.tile-live', tile)?.remove();
+    });
+  }
+}
+
 function renderHome() {
-  $('#home-games').innerHTML = catalog.map((g) => `
-    <button class="game-tile" data-game="${g.id}" type="button">
-      <span class="tile-art">${tileArt(g.id)}</span>
-      <b>${g.name}</b>
-      <span class="muted tiny">${g.min === g.max ? g.min : `${g.min}-${g.max}`} JOUEURS</span>
-      <span class="tile-pitch tiny">${g.pitch}</span>
-    </button>`).join('');
-  for (const b of $$('#home-games .game-tile')) b.addEventListener('click', () => createRoom(b.dataset.game));
+  const box = $('#home-games');
+  box.innerHTML = catalog.map((g) => tileHtml(g)).join('');
+  dressTiles(box);
+  for (const b of $$('[data-game]', box)) b.addEventListener('click', () => createRoom(b.dataset.game));
+  for (const b of $$('[data-rules]', box)) b.addEventListener('click', () => { sfx.click(); openRules(b.dataset.rules); });
 }
 
 $('#lost-create').addEventListener('click', () => createRoom());
@@ -142,7 +217,7 @@ els.copy.addEventListener('click', async () => {
   }
   sfx.coin();
   toast(ok ? 'LIEN COPIÉ ! ENVOIE-LE À TES POTES' : url, ok ? 2200 : 6000);
-  burstOn(els.copy, { count: 16, speed: 1.6, colors: ['#ffcd75', '#ef7d57', '#f4f4f4'] });
+  burstOn(els.copy, { count: 16, speed: 1.6, colors: ['#ffcd75', '#ef7d57', '#f4f4f4'], shape: 'star' });
 });
 
 els.stop.addEventListener('click', async () => {
@@ -150,6 +225,12 @@ els.stop.addEventListener('click', async () => {
   if (!confirm('Abandonner la partie en cours pour tout le monde ?')) return;
   try { await api(`/api/rooms/${roomId}/stop`, { key: me.key, match: state.match.n }); } catch (e) { toast(upper(e.message)); }
 });
+
+// Règles en vidéo du jeu affiché (bandeau de la table et colonne de droite)
+const currentGame = () => (state?.match ? state.match.game : state?.game);
+for (const b of [els.how, els.rulesVideo]) {
+  b.addEventListener('click', () => { const id = currentGame(); if (id) { sfx.click(); openRules(id); } });
+}
 
 // ---------------------------------------------------------------------------
 // Chat audio
@@ -235,7 +316,7 @@ async function openRoom(id) {
   els.code.textContent = id;
   document.title = `PIXEL TABLE #${id}`;
   const check = await fetch('/api/rooms/' + id).catch(() => null);
-  if (!check || check.status === 404) { show('lost'); return; }
+  if (!check || check.status === 404) { setAmbiance('home'); show('lost'); return; }
   show('room');
   if (!me.name) {
     me.name = await askName();
@@ -255,7 +336,7 @@ function connect() {
   es.addEventListener('error', async () => {
     els.conn.classList.add('off');
     const r = await fetch('/api/rooms/' + roomId).catch(() => null);
-    if (r && r.status === 404) { es.close(); show('lost'); }
+    if (r && r.status === 404) { es.close(); setAmbiance('home'); show('lost'); }
   });
   const room = roomId;
   es.addEventListener('hello', (e) => {
@@ -283,6 +364,7 @@ function onEvents({ by, list }) {
     if (ev.type === 'start') {
       toast(`${nameOf(by)} LANCE ${catalog.find((g) => g.id === ev.game)?.name || 'LA PARTIE'} !`);
       sfx.coin();
+      fx.flash('#f4f4f4', 260);
     }
     if (ev.type === 'stop') { toast(`${nameOf(by)} ARRÊTE LA PARTIE`); sfx.leave(); }
   }
@@ -300,18 +382,23 @@ function onState(s) {
 // ---------------------------------------------------------------------------
 // Rendu
 // ---------------------------------------------------------------------------
+let stageKind = null; // 'lobby' | 'match'
 function render() {
   if (!state) return;
+  setAmbiance(state.match ? state.match.game : state.game);
   renderSide();
   if (!state.match) { renderedMatch = null; renderLobby(); return; }
 
   const m = state.match;
   const ui = UIS[m.game];
-  if (renderedMatch !== m.n) {
+  if (renderedMatch !== m.n || stageKind !== 'match') {
     renderedMatch = m.n;
-    els.table.innerHTML = '<div id="over" class="over" hidden></div><div id="game" class="game"></div>';
+    stageKind = 'match';
+    els.stage.innerHTML = '<div id="over" class="over" hidden></div><div id="game" class="game"></div>';
+    els.stage.className = 'stage-match';
     ui.reset?.();
   }
+  setBanner(m.game, m.seats.includes(me.pid) ? '' : 'SPECTATEUR');
   ui.render($('#game'), ctx());
   renderOver();
 }
@@ -341,7 +428,7 @@ function renderOver() {
   if (celebrated !== m.n) {
     celebrated = m.n;
     box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    if (iWin) { sfx.win(); confettiRain(2600); shake(2, 300); } else sfx.good();
+    if (iWin) { sfx.win(); confettiRain(2600); shake(2, 300); fx.flash('#ffcd75', 300); scene.pulse('win'); } else { sfx.good(); scene.pulse('over'); }
   }
 }
 
@@ -352,18 +439,12 @@ function renderLobby() {
   const online = state.players.filter((p) => p.online).length;
   const enough = online >= g.min;
   const extra = online > g.max ? online - g.max : 0;
-  els.table.innerHTML = `
+  stageKind = 'lobby';
+  setBanner(g.id, playersLabel(g));
+  els.stage.className = 'stage-lobby';
+  els.stage.innerHTML = `
     <div class="lobby">
-      <h2>CHOISISSEZ UN JEU</h2>
-      <div class="tiles">
-        ${catalog.map((x) => `
-          <button class="game-tile ${x.id === g.id ? 'active' : ''}" data-game="${x.id}" type="button" aria-pressed="${x.id === g.id}">
-            <span class="tile-art">${tileArt(x.id)}</span>
-            <b>${x.name}</b>
-            <span class="muted tiny">${x.min === x.max ? x.min : `${x.min}-${x.max}`} JOUEURS</span>
-          </button>`).join('')}
-      </div>
-      <p class="tile-pitch">${g.pitch}</p>
+      <p class="lobby-pitch">${g.pitch}</p>
       ${g.options.length ? `<div class="opts">${g.options.map((o) => `
         <div class="opt">
           <span class="muted">${o.label}</span>
@@ -375,11 +456,19 @@ function renderLobby() {
         ${online} JOUEUR${online > 1 ? 'S' : ''} CONNECTÉ${online > 1 ? 'S' : ''}
         ${!enough ? ` · IL EN FAUT ${g.min}` : ''}${extra ? ` · ${extra} REGARDERA${extra > 1 ? 'NT' : ''}` : ''}
       </p>
-      <button id="start" class="btn btn-big btn-green" ${enough ? '' : 'disabled'}>LANCER LA PARTIE</button>
+      <div class="lobby-go">
+        <button id="start" class="btn btn-big btn-green" ${enough ? '' : 'disabled'}>LANCER LA PARTIE</button>
+        <button id="lobby-how" class="btn btn-yellow" type="button">COMMENT JOUER ? ▶</button>
+      </div>
       <p class="muted tiny">PARTAGE LE LIEN : TES POTES ARRIVENT DIRECTEMENT ICI.</p>
+      <h2 class="lobby-title">CHOISISSEZ UN JEU</h2>
+      <div class="tiles lobby-tiles">
+        ${catalog.map((x) => tileHtml(x, { active: x.id === g.id, pitch: false, rules: false })).join('')}
+      </div>
     </div>`;
 
-  for (const b of $$('.lobby .game-tile')) {
+  dressTiles(els.stage);
+  for (const b of $$('.lobby [data-game]')) {
     b.addEventListener('click', () => lobby({ game: b.dataset.game }));
   }
   for (const b of $$('.lobby [data-opt]')) {
@@ -394,6 +483,7 @@ function renderLobby() {
     sfx.unlock();
     try { await api(`/api/rooms/${roomId}/start`, { key: me.key }); } catch (e) { sfx.error(); toast(upper(e.message)); }
   });
+  $('#lobby-how').addEventListener('click', () => { sfx.click(); openRules(g.id); });
 }
 
 async function lobby(change) {
@@ -433,20 +523,69 @@ function renderSide() {
 }
 
 // ---------------------------------------------------------------------------
-// Routage minimal
+// Routage minimal : / (accueil), /s/CODE (salon), /regles/JEU (règles en vidéo), /scene/JEU (décor seul)
 // ---------------------------------------------------------------------------
 function route() {
   const m = location.pathname.match(/^\/s\/([A-Za-z0-9]{6})\/?$/);
+  const rules = location.pathname.match(/^\/regles(?:\/([a-z]+))?\/?$/);
+  const vitrine = location.pathname.match(/^\/scene\/([a-z]+)\/?$/);
   if (es && (!m || m[1].toUpperCase() !== roomId)) { es.close(); es = null; voice.leave({ quiet: true }); }
-  state = null; renderedMatch = null; celebrated = null;
-  if (m) openRoom(m[1].toUpperCase());
-  else { document.title = 'PIXEL TABLE'; show('home'); }
+  state = null; renderedMatch = null; celebrated = null; stageKind = null;
+  document.body.classList.toggle('vitrine', !!vitrine);
+  if (!rules) closeRules({ silent: true });
+  if (m) { openRoom(m[1].toUpperCase()); return; }
+  document.title = 'PIXEL TABLE';
+  $('#vitrine-hud').hidden = !vitrine;
+  if (vitrine) {
+    // décor seul, plein écran : pour le plaisir des yeux
+    const id = catalog.some((g) => g.id === vitrine[1]) || vitrine[1] === 'home' ? vitrine[1] : 'home';
+    setAmbiance(id);
+    show(null);
+    $('#vitrine-name').textContent = catalog.find((g) => g.id === id)?.name || 'PIXEL TABLE';
+    return;
+  }
+  setAmbiance('home');
+  show('home');
+  if (rules) {
+    const q = new URLSearchParams(location.search);
+    const id = catalog.some((g) => g.id === rules[1]) ? rules[1] : catalog[0]?.id;
+    if (id) {
+      openRules(id, {
+        chapter: Number(q.get('ch')) || 0,
+        shot: q.has('shot') ? Number(q.get('shot')) : null,
+        paused: q.get('pause') === '1',
+        onClose: () => { history.pushState(null, '', '/'); route(); },
+      });
+    }
+  }
 }
 addEventListener('popstate', route);
 $('.mini-logo').addEventListener('click', (e) => { e.preventDefault(); history.pushState(null, '', '/'); route(); });
+for (const a of $$('[data-home]')) a.addEventListener('click', (e) => { e.preventDefault(); history.pushState(null, '', '/'); route(); });
+// en vitrine : flèches pour passer d'un décor à l'autre
+addEventListener('keydown', (e) => {
+  if (!document.body.classList.contains('vitrine') || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+  const ids = ['home', ...catalog.map((g) => g.id)];
+  const i = ids.indexOf(ambiance);
+  const next = ids[(i + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length];
+  history.replaceState(null, '', '/scene/' + next);
+  route();
+});
 
 (async () => {
+  applyTheme('home');
   catalog = await fetch('/api/games').then((r) => r.json()).catch(() => []);
+  initRules({
+    catalog,
+    uis: UIS,
+    // à la fermeture des règles, la page retrouve son thème et son décor
+    restore: () => { applyTheme(ambiance || 'home'); scene.set(ambiance || 'home'); if (state) render(); },
+  });
   renderHome();
   route();
+  // les thèmes des autres jeux (cadres, cartes illustrées) se préparent en tâche de fond : les tuiles s'habillent
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60));
+  const todo = catalog.map((g) => g.id);
+  const nextTheme = () => { const id = todo.shift(); if (!id) return; ensureTheme(id); idle(nextTheme); };
+  idle(nextTheme);
 })();

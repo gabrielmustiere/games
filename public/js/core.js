@@ -1,4 +1,9 @@
-/* PIXEL TABLE — briques communes : identité, sprites, sons, particules, toasts, API */
+/* PIXEL TABLE — briques communes : identité, sprites, avatars, sons, toasts, API.
+   Les décors sont dans scene.js, les effets dans fx.js, les thèmes dans theme.js, le dessin pixel dans pix.js. */
+import { mk, spr, outline, rng as seeded, rect, px } from './pix.js';
+import { currentTheme } from './theme.js';
+
+export { burst, burstOn, confettiRain, shake, rain, ring, ringOn, flash, floatText, fly } from './fx.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -27,104 +32,299 @@ if (!me.key) { me.key = randomHex(16); store.set('key', me.key); }
 // ---------------------------------------------------------------------------
 // Sprites pixel art (définis en chaînes, rendus sur canvas)
 // ---------------------------------------------------------------------------
-export function sprite(rows, colors, scale = 1) {
-  const c = document.createElement('canvas');
-  c.width = rows[0].length * scale;
-  c.height = rows.length * scale;
-  const g = c.getContext('2d');
-  rows.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (ch === '.' || !colors[ch]) return;
-    g.fillStyle = colors[ch];
-    g.fillRect(x * scale, y * scale, scale, scale);
-  }));
-  return c;
-}
-export const spriteUrl = (rows, colors) => sprite(rows, colors).toDataURL();
+export const sprite = spr;
+export const spriteUrl = (rows, colors) => spr(rows, colors).toDataURL();
+const inked = (rows, colors, ink = '#10121f') => outline(spr(rows, colors), ink).toDataURL();
 
-export const CROWN_URL = spriteUrl([
-  '..y...y...y..',
-  '.yoy.yoy.yoy.',
-  '..y...y...y..',
-  '.yy..yyy..yy.',
-  '.yyyyyyyyyyy.',
-  '.yyrryybbyyy.',
-  '.yyrryybbyyy.',
-  '.ooooooooooo.',
-], { y: '#ffcd75', o: '#ef7d57', r: '#b13e53', b: '#41a6f6' });
+export const CROWN_URL = inked([
+  '..y....y....y..',
+  '.yly..yly..yly.',
+  '.yoy..yoy..yoy.',
+  '.yyy.yyyyy.yyy.',
+  '.yyyyyyyyyyyyy.',
+  '.ylyyyyyyyyyyo.',
+  '.yyrryybbyyggo.',
+  '.yyrdyybnyygeo.',
+  '.ooooooooooooo.',
+  '.ddddddddddddd.',
+], { y: '#ffcd75', l: '#fff3d4', o: '#ef7d57', d: '#b13e53', r: '#b13e53', b: '#41a6f6', n: '#29366f', g: '#a7f070', e: '#38b764' });
 
-export const HEART_URL = spriteUrl([
-  '.rr.rr.',
-  'rwrrrrr',
-  'rrrrrrr',
-  '.rrrrr.',
-  '..rrr..',
-  '...r...',
-], { r: '#b13e53', w: '#f4f4f4' });
+export const HEART_URL = inked([
+  '.rr...rr.',
+  'rllr.rrrr',
+  'rlrrrrrrd',
+  'rrrrrrrrd',
+  '.rrrrrrd.',
+  '..rrrrd..',
+  '...rrd...',
+  '....d....',
+], { r: '#e0475c', l: '#ffb4a0', d: '#8f2a46' });
 
-export const HEART_OFF_URL = spriteUrl([
-  '.ss.ss.',
-  's..s..s',
-  's.....s',
-  '.s...s.',
-  '..s.s..',
-  '...s...',
-], { s: '#566c86' });
+export const HEART_OFF_URL = inked([
+  '.ss...ss.',
+  's..s.s..s',
+  's...s...s',
+  's.......s',
+  '.s.....s.',
+  '..s...s..',
+  '...s.s...',
+  '....s....',
+], { s: '#566c86' }, '#1a1c2c');
 
-export const TROPHY_URL = spriteUrl([
-  'yyyyyyy',
-  'yyyyyyy',
-  '.yyyyy.',
-  '..yyy..',
-  '...y...',
-  '..ooo..',
-], { y: '#ffcd75', o: '#ef7d57' });
+export const TROPHY_URL = inked([
+  '..yyyyyyy..',
+  '.oyyyyyyyo.',
+  'o.ylyyyyy.o',
+  'o.ylyyyyy.o',
+  '.oyyyyyyyo.',
+  '...yyyyy...',
+  '....yyy....',
+  '.....y.....',
+  '....ooo....',
+  '...ooooo...',
+  '..ddddddd..',
+], { y: '#ffcd75', l: '#fff3d4', o: '#ef7d57', d: '#b13e53' });
 
 // Haut-parleur (dans le vocal) et sa version coupée
-export const SPEAKER_URL = spriteUrl([
-  '...w..w..',
-  '..ww...w.',
-  'www..w..w',
-  'www..w..w',
-  'www..w..w',
-  '..ww...w.',
-  '...w..w..',
-], { w: '#a7f070' });
+export const SPEAKER_URL = inked([
+  '....g...l..',
+  '...gg....l.',
+  'gggwg.l...l',
+  'gwggg..l..l',
+  'ggggg..l..l',
+  'ggggg.l...l',
+  '...gg....l.',
+  '....g...l..',
+], { g: '#a7f070', w: '#f4f4f4', l: '#38b764' });
 
-export const SPEAKER_OFF_URL = spriteUrl([
-  '...s.....',
-  '..ss.r.r.',
-  'sss...r..',
-  'sss..r.r.',
-  'sss......',
-  '..ss.....',
-  '...s.....',
-], { s: '#94b0c2', r: '#b13e53' });
+export const SPEAKER_OFF_URL = inked([
+  '....s......',
+  '...ss.r...r',
+  'sssws..r.r.',
+  'swsss...r..',
+  'sssss..r.r.',
+  'sssss.r...r',
+  '...ss......',
+  '....s......',
+], { s: '#94b0c2', w: '#f4f4f4', r: '#e0475c' });
 
-// Avatar 5x5 symétrique déterministe à partir de l'id joueur
+// ---------------------------------------------------------------------------
+// Avatars : un petit personnage 16×16 tiré de l'id du joueur, costumé selon le thème du jeu
+// ---------------------------------------------------------------------------
+const SKINS = ['#f6d3b3', '#eab88f', '#d39a6a', '#a8704a', '#7d4e30', '#5a3520'];
+const HAIRS = ['#1a1c2c', '#3a2a22', '#6a4a2a', '#c98a2b', '#ffcd75', '#b13e53', '#94b0c2', '#f4f4f4', '#41a6f6', '#a7f070', '#ef7d57', '#5d275d'];
+const BACKS = ['#3b5dc9', '#257179', '#5d275d', '#b13e53', '#38b764', '#566c86', '#c7622f', '#29366f', '#7b3fa0', '#1f7a8c'];
+const darker = (c, k = 0.22) => {
+  const n = parseInt(c.slice(1), 16);
+  const f = (v) => Math.max(0, Math.round(v * (1 - k))).toString(16).padStart(2, '0');
+  return `#${f(n >> 16)}${f((n >> 8) & 255)}${f(n & 255)}`;
+};
+const lighter = (c, k = 0.25) => {
+  const n = parseInt(c.slice(1), 16);
+  const f = (v) => Math.min(255, Math.round(v + (255 - v) * k)).toString(16).padStart(2, '0');
+  return `#${f(n >> 16)}${f((n >> 8) & 255)}${f(n & 255)}`;
+};
+
+// costumes par thème : dessinés par-dessus la tête (g, r, c) ; c = { hair, skin, shirt }
+const COSTUMES = {
+  tarot(g, r) { // bandeau tissé et collier de perles
+    const cols = ['#ef7d57', '#ffcd75', '#257179'];
+    for (let x = 4; x <= 11; x++) px(g, x, 4, cols[(x + r.int(0, 2)) % 3]);
+    for (let x = 5; x <= 10; x++) px(g, x, 13, cols[x % 3]);
+  },
+  huit(g, r) { // casquette de routier, lunettes noires parfois
+    const cap = r.pick(['#b13e53', '#3b5dc9', '#257179']);
+    rect(g, 4, 2, 8, 3, cap);
+    rect(g, 6, 2, 4, 2, '#f4f4f4');
+    rect(g, 4, 5, 10, 1, darker(cap, 0.35));
+    if (r.chance(0.4)) { rect(g, 5, 8, 6, 1, '#10121f'); px(g, 5, 8, '#566c86'); }
+  },
+  yams(g, r) { // haut-de-forme ou visière de croupier, nœud papillon
+    if (r.chance(0.5)) {
+      rect(g, 5, 0, 6, 4, '#10121f');
+      rect(g, 5, 3, 6, 1, '#b13e53');
+      rect(g, 3, 4, 10, 1, '#10121f');
+    } else {
+      rect(g, 3, 4, 10, 2, '#38b764');
+      rect(g, 3, 4, 10, 1, '#a7f070');
+    }
+    px(g, 6, 12, '#b13e53'); px(g, 9, 12, '#b13e53'); rect(g, 7, 12, 2, 1, '#ffcd75');
+  },
+  minimax(g, r) { // bonnet à pompon, écharpe
+    const c = r.pick(['#41a6f6', '#b13e53', '#38b764', '#7b3fa0']);
+    rect(g, 4, 2, 8, 3, c);
+    rect(g, 5, 1, 6, 1, c);
+    rect(g, 4, 5, 8, 1, '#f4f4f4');
+    rect(g, 7, 0, 2, 1, '#f4f4f4');
+    for (let x = 4; x <= 11; x++) px(g, x, 12, x % 2 ? '#f4f4f4' : c);
+  },
+  surchauffe(g) { // casque d'astronaute
+    rect(g, 4, 2, 8, 3, '#f4f4f4');
+    rect(g, 5, 1, 6, 1, '#f4f4f4');
+    rect(g, 3, 4, 1, 8, '#f4f4f4');
+    rect(g, 12, 4, 1, 8, '#94b0c2');
+    rect(g, 4, 12, 8, 1, '#94b0c2');
+    px(g, 5, 5, '#73eff7'); px(g, 6, 5, '#73eff7'); px(g, 5, 6, '#73eff7');
+    px(g, 12, 2, '#b13e53'); px(g, 12, 1, '#94b0c2');
+  },
+  oracles(g, r) { // chapeau de mage
+    const c = r.pick(['#5d275d', '#29366f', '#7b3fa0']);
+    px(g, 8, 0, c);
+    rect(g, 7, 1, 2, 1, c);
+    rect(g, 6, 2, 4, 1, c);
+    rect(g, 5, 3, 6, 1, c);
+    rect(g, 2, 4, 12, 1, darker(c, 0.3));
+    px(g, 8, 2, '#ffcd75');
+    px(g, 6, 3, '#73eff7');
+  },
+  menteurs(g, r) { // bonnet andin à rabats
+    const cols = ['#b13e53', '#ffcd75', '#257179', '#f4f4f4'];
+    rect(g, 4, 2, 8, 3, '#b13e53');
+    rect(g, 5, 1, 6, 1, '#b13e53');
+    for (let x = 4; x <= 11; x++) px(g, x, 3, cols[(x + r.int(0, 3)) % 4]);
+    rect(g, 3, 5, 1, 5, '#b13e53'); rect(g, 12, 5, 1, 5, '#b13e53');
+    px(g, 3, 10, '#ffcd75'); px(g, 12, 10, '#ffcd75');
+    px(g, 8, 0, '#ffcd75');
+  },
+  frequence(g, r) { // casque audio et micro
+    const c = r.pick(['#ef7d57', '#a7f070', '#73eff7']);
+    rect(g, 5, 2, 6, 1, '#333c57');
+    px(g, 4, 3, '#333c57'); px(g, 11, 3, '#333c57');
+    rect(g, 2, 6, 2, 4, c); rect(g, 12, 6, 2, 4, c);
+    px(g, 2, 6, '#f4f4f4');
+    rect(g, 3, 11, 3, 1, '#333c57'); px(g, 6, 11, '#10121f');
+  },
+  abysses(g) { // masque de plongée et tuba
+    rect(g, 4, 7, 8, 3, '#ffcd75');
+    rect(g, 5, 8, 6, 1, '#73eff7');
+    px(g, 6, 8, '#10121f'); px(g, 9, 8, '#10121f');
+    px(g, 5, 8, '#f4f4f4');
+    rect(g, 13, 3, 1, 7, '#ef7d57');
+    px(g, 12, 9, '#ef7d57');
+    px(g, 13, 2, '#f4f4f4');
+  },
+  complot(g, r) { // couronne ou toque à plume, fraise
+    if (r.chance(0.5)) {
+      rect(g, 4, 3, 8, 2, '#ffcd75');
+      px(g, 4, 2, '#ffcd75'); px(g, 6, 2, '#ffcd75'); rect(g, 7, 1, 2, 2, '#ffcd75'); px(g, 9, 2, '#ffcd75'); px(g, 11, 2, '#ffcd75');
+      px(g, 7, 3, '#b13e53'); px(g, 10, 3, '#41a6f6'); px(g, 5, 3, '#38b764');
+      rect(g, 4, 4, 8, 1, '#ef7d57');
+    } else {
+      rect(g, 4, 2, 8, 2, '#5d275d');
+      rect(g, 3, 4, 10, 1, '#3a1a3a');
+      px(g, 11, 1, '#f4f4f4'); px(g, 12, 0, '#f4f4f4'); px(g, 12, 1, '#94b0c2');
+    }
+    for (let x = 3; x <= 12; x++) px(g, x, 12 + (x % 2), '#f4f4f4');
+  },
+  mutinerie(g, r) { // bandana ou tricorne, cache-œil parfois
+    if (r.chance(0.5)) {
+      rect(g, 4, 3, 8, 2, '#b13e53');
+      px(g, 6, 3, '#f4f4f4'); px(g, 9, 4, '#f4f4f4'); px(g, 5, 4, '#f4f4f4');
+      px(g, 12, 4, '#b13e53'); px(g, 13, 5, '#b13e53'); px(g, 12, 6, '#8f2a46');
+    } else {
+      rect(g, 6, 1, 4, 1, '#10121f');
+      rect(g, 4, 2, 8, 1, '#10121f');
+      rect(g, 2, 3, 12, 2, '#10121f');
+      rect(g, 3, 4, 10, 1, '#ffcd75');
+      rect(g, 7, 2, 2, 1, '#f4f4f4');
+    }
+    if (r.chance(0.35)) { rect(g, 5, 7, 2, 2, '#10121f'); rect(g, 4, 6, 8, 1, '#10121f'); }
+  },
+  neon(g, r) { // visière lumineuse
+    const c = r.pick(['#ff4fa0', '#4fc8ff', '#4fff8a', '#ffe14f']);
+    rect(g, 4, 7, 8, 2, '#10121f');
+    rect(g, 4, 8, 8, 1, c);
+    px(g, 5, 7, '#f4f4f4');
+    px(g, 3, 8, c); px(g, 12, 8, c);
+  },
+  palette(g, r) { // béret et tache de peinture
+    const c = r.pick(['#10121f', '#b13e53', '#29366f']);
+    rect(g, 4, 2, 9, 2, c);
+    rect(g, 5, 1, 7, 1, c);
+    rect(g, 3, 3, 3, 1, c);
+    px(g, 8, 0, c);
+    px(g, 10, 9, r.pick(['#41a6f6', '#ffcd75', '#38b764', '#b13e53']));
+    px(g, 10, 10, r.pick(['#41a6f6', '#ffcd75', '#38b764', '#b13e53']));
+  },
+};
+
 const avatarCache = new Map();
 function hashStr(s) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
   return h >>> 0;
 }
-export function avatar(seed) {
-  if (avatarCache.has(seed)) return avatarCache.get(seed);
-  let h = hashStr(seed);
-  const next = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h; };
-  const fg = BRIGHT[next() % BRIGHT.length];
-  const bg = PAL[[0, 8, 15, 1, 7][next() % 5]];
-  const eye = next() % 2 ? '#f4f4f4' : '#1a1c2c';
-  const rows = [];
-  for (let y = 0; y < 5; y++) {
-    let left = '';
-    for (let x = 0; x < 3; x++) left += next() % 100 < 55 ? 'f' : '.';
-    rows.push(left + left[1] + left[0]);
+function drawAvatar(seed, theme) {
+  const r = seeded(hashStr(String(seed)));
+  const skin = r.pick(SKINS);
+  const skinD = darker(skin);
+  const hair = r.pick(HAIRS);
+  const hairL = lighter(hair, 0.3);
+  const shirt = r.pick(BRIGHT);
+  const back = r.pick(BACKS.filter((b) => b !== shirt));
+  const style = r.int(0, 7);
+  const eyes = r.int(0, 3);
+  const mouth = r.int(0, 3);
+  const beard = r.chance(0.14);
+  const blush = r.chance(0.5);
+  const [c, g] = mk(16, 16);
+
+  // buste
+  rect(g, 6, 12, 4, 1, skinD);
+  rect(g, 3, 13, 10, 1, shirt);
+  rect(g, 2, 14, 12, 2, shirt);
+  rect(g, 2, 15, 12, 1, darker(shirt));
+  px(g, 7, 13, skinD); px(g, 8, 13, skinD);
+  // tête
+  rect(g, 4, 5, 8, 6, skin);
+  rect(g, 5, 4, 6, 1, skin);
+  rect(g, 5, 11, 6, 1, skin);
+  rect(g, 11, 5, 1, 6, skinD);
+  rect(g, 6, 11, 5, 1, skinD);
+  px(g, 3, 8, skin); px(g, 12, 8, skinD);
+  // cheveux
+  const H = (x, y, w = 1, h = 1) => rect(g, x, y, w, h, hair);
+  if (style === 1) { H(5, 3, 6); H(4, 4, 8); H(4, 5); H(11, 5); }
+  if (style === 2) { H(5, 3, 6); H(4, 4, 8); H(3, 5, 2, 7); H(11, 5, 2, 7); }
+  if (style === 3) { H(5, 2); H(7, 2); H(9, 2); H(4, 3, 8); H(4, 4, 8); }
+  if (style === 4) { H(4, 1, 8); H(3, 2, 10, 3); H(3, 5, 1, 3); H(12, 5, 1, 3); H(4, 5); H(11, 5); }
+  if (style === 5) { H(7, 1, 2, 2); H(5, 3, 6); H(4, 4, 8); H(4, 5); H(11, 5); }
+  if (style === 6) { H(7, 1, 2, 4); H(6, 3, 4); H(5, 4, 6); }
+  if (style === 7) { H(5, 3, 6); H(4, 4, 8); H(4, 5, 5); H(3, 5, 1, 5); H(12, 5, 1, 5); H(11, 5); }
+  if (style !== 0) { px(g, 6, style === 4 ? 2 : 3, hairL); px(g, 7, style === 4 ? 2 : 3, hairL); }
+  // visage
+  const ink = '#1a1c2c';
+  if (eyes === 0) { px(g, 6, 8, ink); px(g, 9, 8, ink); }
+  if (eyes === 1) { rect(g, 6, 7, 1, 2, ink); rect(g, 9, 7, 1, 2, ink); }
+  if (eyes === 2) { px(g, 6, 8, ink); px(g, 9, 8, ink); px(g, 5, 8, '#f4f4f4'); px(g, 8, 8, '#f4f4f4'); }
+  if (eyes === 3) { // lunettes
+    rect(g, 5, 7, 3, 3, ink); rect(g, 8, 7, 3, 3, ink);
+    px(g, 6, 8, '#c8e4f4'); px(g, 9, 8, '#c8e4f4');
   }
-  const r1 = rows[1].split(''); r1[1] = 'e'; r1[3] = 'e'; rows[1] = r1.join('');
-  const framed = ['.......', ...rows.map((r) => '.' + r + '.'), '.......'];
-  const url = spriteUrl(framed.map((r) => r.replace(/\./g, 'b')), { f: fg, b: bg, e: eye });
-  avatarCache.set(seed, url);
-  return url;
+  if (eyes !== 3 && r.chance(0.5)) { px(g, 6, 6, darker(skin, 0.4)); px(g, 9, 6, darker(skin, 0.4)); }
+  if (blush && eyes !== 3) { px(g, 5, 9, '#ef9a8a'); px(g, 10, 9, '#ef9a8a'); }
+  const lip = '#8f2a46';
+  if (mouth === 0) rect(g, 7, 10, 2, 1, lip);
+  if (mouth === 1) { rect(g, 7, 10, 2, 1, lip); px(g, 6, 9, lip); px(g, 9, 9, lip); }
+  if (mouth === 2) { rect(g, 7, 10, 2, 1, '#f4f4f4'); px(g, 6, 10, lip); px(g, 9, 10, lip); }
+  if (mouth === 3) px(g, 8, 10, lip);
+  if (beard) { rect(g, 5, 10, 6, 2, hair); rect(g, 7, 10, 2, 1, lip); px(g, 4, 9, hair); px(g, 11, 9, hair); }
+  // costume du thème
+  COSTUMES[theme]?.(g, seeded(hashStr(String(seed)) ^ 0x51ed), { hair, skin, shirt });
+
+  // fond + contour
+  const [out, o] = mk(16, 16);
+  rect(o, 0, 0, 16, 16, back);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((x + y) % 2 === 0 && x + y > 19) px(o, x, y, darker(back, 0.18));
+  rect(o, 0, 0, 16, 1, lighter(back, 0.22));
+  rect(o, 0, 0, 1, 16, lighter(back, 0.22));
+  o.drawImage(outline(c, '#10121f'), -1, -1);
+  return out;
+}
+export function avatar(seed, theme = currentTheme()) {
+  const key = `${theme}:${seed}`;
+  if (!avatarCache.has(key)) avatarCache.set(key, drawAvatar(seed, theme).toDataURL());
+  return avatarCache.get(key);
 }
 
 // ---------------------------------------------------------------------------
@@ -157,14 +357,14 @@ export const sfx = (() => {
     o.start(t);
     o.stop(t + dur + 0.02);
   }
-  function noise(dur = 0.15, vol = 0.08, delay = 0) {
+  function noise(dur = 0.15, vol = 0.08, delay = 0, hold = 6) {
     if (muted || !ctx || ctx.state !== 'running') return;
     const t = ctx.currentTime + delay;
     const len = Math.floor(ctx.sampleRate * dur);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = buf.getChannelData(0);
     let v = 0;
-    for (let i = 0; i < len; i++) { if (i % 6 === 0) v = Math.random() * 2 - 1; d[i] = v * (1 - i / len); }
+    for (let i = 0; i < len; i++) { if (i % hold === 0) v = Math.random() * 2 - 1; d[i] = v * (1 - i / len); }
     const s = ctx.createBufferSource();
     const g = ctx.createGain();
     g.gain.value = vol;
@@ -199,120 +399,19 @@ export const sfx = (() => {
     leave() { seq([N.G5, N.C5], 0.06, { vol: 0.03 }); },
     coin() { tone(N.B5, 0.08, { vol: 0.05 }); tone(N.E6, 0.35, { vol: 0.05, delay: 0.08 }); },
     error() { tone(160, 0.18, { type: 'square', vol: 0.05 }); },
+    // --- sons d'ambiance supplémentaires, à la disposition des jeux ---
+    flip() { noise(0.03, 0.06); tone(1100, 0.03, { vol: 0.02, delay: 0.02 }); },
+    whoosh() { noise(0.22, 0.05, 0, 14); tone(240, 0.2, { type: 'triangle', vol: 0.03, slide: 720 }); },
+    pop() { tone(420, 0.07, { type: 'sine', vol: 0.07, slide: 900 }); },
+    splash() { noise(0.25, 0.06, 0, 10); tone(520, 0.2, { type: 'sine', vol: 0.05, slide: 140 }); },
+    zap() { tone(1400, 0.16, { type: 'sawtooth', vol: 0.04, slide: 120 }); noise(0.08, 0.03); },
+    chime() { seq([N.E6, N.G6, N.C6, N.G6], 0.09, { type: 'triangle', vol: 0.06 }); },
+    thud() { tone(120, 0.16, { type: 'sine', vol: 0.12, slide: 50 }); noise(0.06, 0.05, 0, 20); },
+    tick() { tone(1500, 0.02, { vol: 0.03 }); },
+    boom() { noise(0.5, 0.12, 0, 24); tone(90, 0.5, { type: 'sawtooth', vol: 0.08, slide: 30 }); },
+    sparkle() { seq([N.C6, N.E6, N.G6, N.E6, N.G6], 0.05, { type: 'triangle', vol: 0.04 }); },
   };
 })();
-
-// ---------------------------------------------------------------------------
-// Fond étoilé + particules (canvas basse résolution, agrandi sans lissage)
-// ---------------------------------------------------------------------------
-const PX = 4;
-const bg = $('#bg');
-const fx = $('#fx');
-const bgc = bg.getContext('2d');
-const fxc = fx.getContext('2d');
-let W = 0, H = 0;
-let stars = [];
-const particles = [];
-
-function resize() {
-  W = Math.ceil(innerWidth / PX);
-  H = Math.ceil(innerHeight / PX);
-  bg.width = fx.width = W;
-  bg.height = fx.height = H;
-  stars = Array.from({ length: Math.floor((W * H) / 260) }, () => ({
-    x: Math.random() * W,
-    y: Math.random() * H,
-    z: Math.random() < 0.15 ? 2 : 1,
-    t: Math.random() * Math.PI * 2,
-    c: Math.random() < 0.1 ? '#73eff7' : Math.random() < 0.1 ? '#ffcd75' : '#94b0c2',
-  }));
-}
-addEventListener('resize', resize);
-resize();
-
-export function burst(cx, cy, { count = 40, colors = BRIGHT, speed = 3, gravity = 0.12, life = 60, size = 1 } = {}) {
-  if (reduceMotion) count = Math.ceil(count / 4);
-  const x = cx / PX, y = cy / PX;
-  for (let i = 0; i < count; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const s = Math.random() * speed + 0.4;
-    particles.push({
-      x, y,
-      vx: Math.cos(a) * s,
-      vy: Math.sin(a) * s - speed * 0.6,
-      g: gravity,
-      life: life * (0.6 + Math.random() * 0.6),
-      c: colors[(Math.random() * colors.length) | 0],
-      s: size + (Math.random() < 0.25 ? 1 : 0),
-    });
-  }
-}
-export function burstOn(el, opts) {
-  if (!el) return;
-  const r = el.getBoundingClientRect();
-  burst(r.left + r.width / 2, r.top + r.height / 2, opts);
-}
-export function confettiRain(duration = 2200, colors = BRIGHT) {
-  const end = performance.now() + duration;
-  const spawn = () => {
-    for (let i = 0; i < (reduceMotion ? 1 : 4); i++) {
-      particles.push({
-        x: Math.random() * W, y: -2,
-        vx: (Math.random() - 0.5) * 0.6, vy: Math.random() * 0.8 + 0.4,
-        g: 0.01, life: 400, sway: Math.random() * 6,
-        c: colors[(Math.random() * colors.length) | 0], s: Math.random() < 0.3 ? 2 : 1,
-      });
-    }
-    if (performance.now() < end) requestAnimationFrame(spawn);
-  };
-  spawn();
-}
-
-let frame = 0;
-function loop() {
-  frame++;
-  bgc.fillStyle = '#1a1c2c';
-  bgc.fillRect(0, 0, W, H);
-  for (const s of stars) {
-    s.y += s.z === 2 ? 0.06 : 0.025;
-    if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
-    const tw = Math.sin(s.t + frame * 0.03);
-    if (tw < -0.6) continue;
-    bgc.fillStyle = s.c;
-    bgc.fillRect(s.x | 0, s.y | 0, 1, 1);
-  }
-  fxc.clearRect(0, 0, W, H);
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.vy += p.g;
-    p.vx *= 0.985;
-    p.x += p.vx + (p.sway ? Math.sin((frame + p.sway * 10) * 0.08) * 0.3 : 0);
-    p.y += p.vy;
-    p.life--;
-    if (p.life <= 0 || p.y > H + 4) { particles.splice(i, 1); continue; }
-    if (p.life < 15 && p.life % 4 < 2) continue;
-    fxc.fillStyle = p.c;
-    fxc.fillRect(p.x | 0, p.y | 0, p.s, p.s);
-  }
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-
-export function shake(power = 2, duration = 300) {
-  if (reduceMotion) return;
-  const app = $('#app');
-  const end = performance.now() + duration;
-  const step = () => {
-    const left = end - performance.now();
-    if (left <= 0) { app.style.transform = ''; return; }
-    const p = Math.ceil(power * (left / duration));
-    const dx = (Math.round(Math.random() * 2 - 1) * p) * PX;
-    const dy = (Math.round(Math.random() * 2 - 1) * p) * PX;
-    app.style.transform = `translate(${dx}px, ${dy}px)`;
-    setTimeout(step, 40);
-  };
-  step();
-}
 
 // ---------------------------------------------------------------------------
 // UI utilitaires

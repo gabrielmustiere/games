@@ -83,6 +83,37 @@ test('salon introuvable', async () => {
   assert.equal(r.status, 404);
 });
 
+test('pages de l’application : accueil, salon, règles en vidéo, décor seul', async () => {
+  for (const path of ['/', '/s/ABC234', '/regles', '/regles/tarot', '/scene/abysses']) {
+    const r = await fetch(base + path);
+    assert.equal(r.status, 200, path);
+    assert.match(r.headers.get('content-type'), /text\/html/, path);
+    assert.match(await r.text(), /<main id="app">/, path);
+  }
+  // rien d'autre ne tombe sur l'application : un chemin inconnu reste une 404
+  assert.equal((await fetch(`${base}/regles/tarot/extra`)).status, 404);
+  assert.equal((await fetch(`${base}/scene/..%2fserver.js`)).status, 404);
+});
+
+test('règles en vidéo : le scénario d’un jeu est servi en JSON, joué avec le vrai moteur', async () => {
+  const r = await fetch(`${base}/api/demos/tarot`);
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-type'), /application\/json/);
+  const demo = await r.json();
+  assert.equal(demo.id, 'tarot');
+  assert.equal(demo.me, 'p0');
+  assert.ok(demo.chapters.length >= 4);
+  const shot = demo.chapters[0].shots[0];
+  assert.ok(shot.caption && shot.view && Array.isArray(shot.view.players));
+  // la vue est celle d'UN joueur : sa main, pas celle des autres
+  assert.ok(Array.isArray(shot.view.hand));
+  assert.ok(shot.view.players.every((p) => !('hand' in p)));
+
+  assert.equal((await fetch(`${base}/api/demos/inconnu`)).status, 404);
+  assert.equal((await fetch(`${base}/api/demos/__proto__`)).status, 404);
+  assert.equal((await fetch(`${base}/api/demos/constructor`)).status, 404);
+});
+
 test('vocal : entrée, relais de signalisation ciblé, micro coupé, départ', async () => {
   const rtc = await fetch(`${base}/api/rtc`).then((r) => r.json());
   assert.ok(Array.isArray(rtc.iceServers) && rtc.iceServers.length > 0);

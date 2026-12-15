@@ -11,6 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const GAMES = require('./games');
+const DEMOS = require('./games/demos');
 const { GameError } = require('./games/common');
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -308,8 +309,9 @@ function cookie(req, name) {
 }
 
 function serveStatic(req, res, pathname) {
-  // Les routes non-fichier renvoient l'app (SPA) : /, /s/CODE
-  const file = pathname === '/' || pathname.startsWith('/s/') ? '/index.html' : pathname;
+  // Les routes non-fichier renvoient l'app (SPA) : /, /s/CODE, /regles/JEU (règles en vidéo), /scene/JEU (décor seul)
+  const spa = pathname === '/' || /^\/(s|regles|scene)\/[A-Za-z0-9]{1,16}\/?$/.test(pathname) || pathname === '/regles';
+  const file = spa ? '/index.html' : pathname;
   const full = path.normalize(path.join(PUBLIC_DIR, file));
   if (!full.startsWith(PUBLIC_DIR + path.sep)) {
     res.writeHead(403).end();
@@ -560,6 +562,14 @@ async function route(req, res) {
   const ip = clientIp(req);
 
   if (pathname === '/api/games' && req.method === 'GET') return json(res, 200, catalog());
+  // Règles en vidéo : le scénario d'un jeu, rejoué par le client dans l'interface du jeu
+  const dm = pathname.match(/^\/api\/demos\/([a-z]{1,16})$/);
+  if (dm && req.method === 'GET') {
+    const demo = DEMOS.get(dm[1]);
+    if (!demo) return json(res, 404, { error: 'pas de démonstration pour ce jeu' });
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
+    return res.end(demo);
+  }
   if (pathname === '/api/rtc' && req.method === 'GET') {
     return json(res, 200, { iceServers: ICE_SERVERS, ...(ICE_RELAY_ONLY && { iceTransportPolicy: 'relay' }) });
   }

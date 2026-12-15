@@ -1,7 +1,7 @@
 // PALETTE
 // Des peintres pixel complètent leur fresque. Chaque manche, on remplit des pots de 4 pigments tirés du sac.
 // À son tour, on prend tous les pigments d'une couleur dans un pot (le reste part au centre) ou au centre
-// (le premier à se servir au centre prend le PINCEAU : il jouera en premier la manche suivante, mais −1 au sol).
+// (le premier à se servir au centre prend le PINCEAU : il jouera en premier la manche suivante, mais -1 au sol).
 // On les range sur une ligne de préparation (capacité 1 à 5, une seule couleur) ; le surplus tombe au sol (malus).
 // Fin de manche : chaque ligne complète envoie un pigment sur la fresque 5×5 et marque des points d'adjacence.
 // La partie s'arrête à la fin de la manche où quelqu'un a complété une ligne horizontale de sa fresque.
@@ -34,7 +34,7 @@ const meta = {
     'À TON TOUR : PRENDS TOUS LES PIGMENTS D’UNE COULEUR DANS UN POT (LE RESTE VA AU CENTRE) OU AU CENTRE.',
     'LE PREMIER QUI SE SERT AU CENTRE PREND LE PINCEAU : IL COMMENCE LA MANCHE SUIVANTE MAIS IL OCCUPE UNE CASE DE SON SOL.',
     'RANGE-LES SUR UNE LIGNE DE PRÉPARATION (1 À 5 CASES), UNE SEULE COULEUR PAR LIGNE, ET PAS UNE COULEUR DÉJÀ PEINTE SUR CETTE LIGNE DE LA FRESQUE.',
-    'LE SURPLUS TOMBE AU SOL : −1 −1 −2 −2 −2 −3 −3. TU PEUX AUSSI TOUT JETER AU SOL.',
+    'LE SURPLUS TOMBE AU SOL : -1 -1 -2 -2 -2 -3 -3. TU PEUX AUSSI TOUT JETER AU SOL.',
     'QUAND POTS ET CENTRE SONT VIDES : CHAQUE LIGNE COMPLÈTE PEINT 1 CASE DE LA FRESQUE, LE RESTE DE LA LIGNE EST JETÉ.',
     'CASE ISOLÉE = 1 PT. SINON : CASES ALIGNÉES EN LIGNE (SI 2+) + CASES ALIGNÉES EN COLONNE (SI 2+).',
     'FIN À LA MANCHE OÙ UNE LIGNE DE FRESQUE EST COMPLÈTE. BONUS : LIGNE +2, COLONNE +7, COULEUR ×5 +10.',

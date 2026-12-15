@@ -4,6 +4,20 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 
 ## [Unreleased]
 
+### ✨ Fonctionnel
+- **Un univers par jeu** — refonte graphique complète : chacun des 13 jeux a son thème en pixel art détaillé (savane du Tarot africain, banquise de Minimax, trois-mâts de Mutinerie, château de Complot…), avec ses cadres, ses textures, ses cartes, dés et jetons illustrés.
+- **Décors animés** — un paysage à plusieurs plans de parallaxe derrière chaque jeu, qui vit (créatures, météo, lumières) et réagit à la partie : la nuit tombe sur la savane, la tempête monte avec les refus, l'eau s'assombrit avec la profondeur. Il suit la souris et le défilement. `/scene/<jeu>` l'affiche seul.
+- **Règles en vidéo** — chaque jeu s'apprend en regardant de courtes séquences commentées, rejouées dans sa vraie interface : chapitres par étape, caméra sur la zone utile, pointeur qui montre où cliquer, lecture plan par plan, et un mémo en texte. Accessibles depuis l'accueil (**?**), le salon et la partie.
+- **Effets et animations** — particules thématiques (bulles, étincelles, pièces, flocons, pétales…), ondes de choc, textes qui s'envolent, cartes distribuées une à une, dés qui roulent, nouveaux sons.
+- **Avatars** — de petits personnages remplacent les pictogrammes, costumés selon le jeu (tricorne à bord, casque d'astronaute en orbite, béret à l'atelier…).
+- **Accueil et salon** — tuiles illustrées par le décor de chaque jeu, qui s'animent au survol ; bandeau animé au-dessus de la table.
+
+### 🔧 Technique
+- **Tout est dessiné par le code** — boîte à outils pixel art (`pix.js` : tramage, formes, sprites, paysages, textures, cadres), moteur de décors (`scene.js`), thèmes générés exposés au CSS (`theme.js`), effets (`fx.js`). Aucun fichier image.
+- **Scénarios de règles joués par le vrai moteur** — `games/demos/<jeu>.js`, servis par `GET /api/demos/<jeu>` : une vidéo ne peut pas montrer un coup interdit. Les tests rejouent tous les scénarios.
+- **Styles cloisonnés par jeu** — Dés menteurs et Mutinerie partageaient un préfixe de classes et se marchaient dessus ; chaque jeu a désormais le sien.
+- **Fluidité** — le décor baisse seul sa cadence sur une machine lente, et se fige si le système demande de réduire les animations.
+
 ## [1.1.0] - 2026-12-14 — 10 nouveaux jeux & serveur durci
 
 ### ✨ Fonctionnel

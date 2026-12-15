@@ -5,12 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>PIXEL TABLE</title>
   <meta name="description" content="Cartes, dés, mots, bluff, coopération : des jeux de société à plusieurs, dans le navigateur, avec un simple lien.">
-  <meta name="theme-color" content="#1a1c2c">
+  <meta name="theme-color" content="#0b0d1c">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/css/rules.css">
+  <link rel="stylesheet" href="/css/tarot.css">
+  <link rel="stylesheet" href="/css/huit.css">
+  <link rel="stylesheet" href="/css/yams.css">
   <link rel="stylesheet" href="/css/minimax.css">
   <link rel="stylesheet" href="/css/surchauffe.css">
   <link rel="stylesheet" href="/css/oracles.css">
@@ -22,20 +26,18 @@
   <link rel="stylesheet" href="/css/neon.css">
   <link rel="stylesheet" href="/css/palette.css">
 </head>
-<body>
+<body data-theme="home">
   <canvas id="bg" aria-hidden="true"></canvas>
-  <canvas id="fx" aria-hidden="true"></canvas>
-  <div class="crt" aria-hidden="true"></div>
 
   <main id="app">
     <!-- ACCUEIL -->
     <section id="home" class="view" hidden>
       <div class="home-inner">
-        <h1 class="logo">PIXEL<span>TABLE</span></h1>
+        <h1 class="logo" aria-label="Pixel Table"><span class="logo-a">PIXEL</span><span class="logo-b">TABLE</span></h1>
         <p class="tagline">DES JEUX DE SOCIÉTÉ ENTRE POTES.<br>UN LIEN, ET TOUT LE MONDE S'ASSOIT.</p>
 
         <div id="home-games" class="tiles home-tiles"></div>
-        <p class="muted tiny">CLIQUE SUR UN JEU POUR OUVRIR UN SALON. TU POURRAS EN CHANGER ENSUITE.</p>
+        <p class="home-hint tiny">CLIQUE SUR UN JEU POUR OUVRIR UN SALON · <b>?</b> POUR SES RÈGLES EN VIDÉO</p>
 
         <form id="join-form" class="join-form">
           <input id="join-code" class="input" placeholder="CODE" maxlength="6" autocomplete="off" spellcheck="false" aria-label="Code du salon">
@@ -59,7 +61,15 @@
       </header>
 
       <div class="layout">
-        <div id="table" class="panel table"></div>
+        <div id="table" class="panel table">
+          <!-- bandeau : le décor du jeu en miniature, animé -->
+          <div id="banner" class="banner" hidden>
+            <canvas class="banner-cv" aria-hidden="true"></canvas>
+            <div class="banner-txt"><b class="banner-name"></b><span class="banner-sub"></span></div>
+            <button id="how" class="btn btn-small btn-yellow banner-how" type="button">RÈGLES ▶</button>
+          </div>
+          <div id="stage"></div>
+        </div>
 
         <aside class="side">
           <div class="panel">
@@ -75,6 +85,7 @@
           </div>
           <div class="panel">
             <h2 id="rules-title">RÈGLES</h2>
+            <button id="rules-video" class="btn btn-small btn-yellow rules-video" type="button">▶ RÈGLES EN VIDÉO</button>
             <ul id="rules" class="rules-list"></ul>
           </div>
           <button id="stop" class="btn btn-small btn-red" hidden>ABANDONNER LA PARTIE</button>
@@ -85,13 +96,27 @@
     <!-- SALON PERDU -->
     <section id="lost" class="view" hidden>
       <div class="home-inner">
-        <h1 class="logo small">GAME<span>OVER</span></h1>
+        <h1 class="logo small" aria-label="Game over"><span class="logo-a">GAME</span><span class="logo-b">OVER</span></h1>
         <p class="tagline">CE SALON N'EXISTE PAS<br>OU A EXPIRÉ.</p>
         <button id="lost-create" class="btn btn-big btn-green">NOUVEAU SALON</button>
         <a href="/" class="btn btn-dark">ACCUEIL</a>
       </div>
     </section>
+
   </main>
+
+  <!-- VITRINE : le décor seul (/scene/<jeu>) -->
+  <div id="vitrine-hud" class="vitrine-hud" hidden>
+    <a href="/" data-home class="btn btn-small btn-dark">← ACCUEIL</a>
+    <b id="vitrine-name"></b>
+    <span class="tiny">← → POUR CHANGER DE DÉCOR</span>
+  </div>
+
+  <!-- RÈGLES EN VIDÉO (lecteur plein écran) -->
+  <div id="rules-view" class="rules-view" hidden></div>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="crt" aria-hidden="true"></div>
 
   <dialog id="name-dialog" class="dialog">
     <form method="dialog" id="name-form">

@@ -1,96 +1,321 @@
-/* COMPLOT — intrigues à la cour */
+/* COMPLOT — la salle du conseil d'un château, la nuit : boiseries sombres à filets d'or, murs de pierre,
+   velours pourpre damassé, parchemins, cire à cacheter, pièces d'or. Cadres, textures, portraits des cinq
+   personnages, dos armorié, pièces et sceaux sont générés dans public/js/complot.js (defineTheme). */
 
-/* ---------- Cartes personnage ---------- */
-.cp-card { flex-direction: column; gap: 4px; padding: 4px; text-align: center; }
-.cp-card img { width: 36px; height: 36px; image-rendering: pixelated; }
-.cp-card .cp-name { font-size: 6px; line-height: 1.3; color: var(--bg); }
-.cp-card.small img { width: 18px; height: 18px; }
-.cp-card.role-tresorier { background: #fff3d4; }
-.cp-card.role-empoisonneuse { background: #d4f5c4; }
-.cp-card.role-corsaire { background: #ffd9cc; }
-.cp-card.role-alchimiste { background: #d2f9fb; }
-.cp-card.role-garde { background: #dde6ee; }
+[data-theme="complot"] {
+  --t-bg: #07071a;
+  --t-panel: #1e1a2e;
+  --t-panel-2: #2a1a1e;
+  --t-panel-3: #3e2430;
+  --t-line: #6a4a2a;
+  --t-edge: #c8902c;
+  --t-ink: #f2e6cf;
+  --t-mute: #c4b2a8;
+  --t-dim: #806e78;
+  --t-accent: #ffd27a;
+  --t-accent-2: #e8484e;
+  --t-title-shadow: #7a1636;
+  --t-good: #9ad08a;
+  --t-bad: #ff7a6a;
+  --t-felt: #4a1636;
+  --t-felt-edge: #16131f;
+  --t-felt-ink: #f4dcd0;
+  --t-shadow: rgba(4, 2, 10, .55);
+  --paper: #f0e2bc;
+  --paper-2: #b09a6a;
+  --paper-hi: #fff6dc;
+  --card-ink: #2a1a10;
+  --card-back-edge: #c8902c;
+}
+[data-theme="complot"] .btn-green { --c: #6a4a24; --l: #a07a40; --d: #3a2410; }
+[data-theme="complot"] .btn-blue { --c: #4a2a6a; --l: #7a52a0; --d: #26143a; }
+[data-theme="complot"] .btn-red { --c: #9a1e30; --l: #d84a5a; --d: #5a0e1a; }
+[data-theme="complot"] .btn-yellow { --c: #e0b050; --l: #fff0b8; --d: #8a5a18; --t: #2a1a10; }
+[data-theme="complot"] .btn-dark { --c: #2e2a40; --l: #4e4864; --d: #16131f; }
 
-.cp-big { --w: 118px; --h: 168px; gap: 6px; padding: 8px 6px; justify-content: flex-start; }
-.cp-big img { width: 54px; height: 54px; margin-top: 4px; }
-.cp-big .cp-name { font-size: 9px; color: var(--purple); }
-.cp-power { font-size: 6px; line-height: 1.6; color: var(--bg); }
-.cp-counter { color: var(--teal); }
+/* ---------- cartes : une image par personnage, affichée à sa taille naturelle ---------- */
+.cp-card {
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 -3px 0 0 var(--black), 0 3px 0 0 var(--black), -3px 0 0 0 var(--black), 3px 0 0 0 var(--black),
+    0 9px 0 0 rgba(0, 0, 0, .4);
+}
+.cp-card.small, .cp-back.small { box-shadow: 0 -2px 0 0 var(--black), 0 2px 0 0 var(--black), -2px 0 0 0 var(--black), 2px 0 0 0 var(--black), 0 5px 0 0 rgba(0, 0, 0, .35); }
+.cp-card.cp-big { --w: 114px; --h: 162px; }
+.cp-card.cp-mid { --w: 76px; --h: 108px; }
+/* dos armorié */
+[data-theme="complot"] .card.back {
+  background-color: #3a1438;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 -3px 0 0 var(--black), 0 3px 0 0 var(--black), -3px 0 0 0 var(--black), 3px 0 0 0 var(--black),
+    0 9px 0 0 rgba(0, 0, 0, .4);
+}
+[data-theme="complot"] .card.back.small { box-shadow: 0 -2px 0 0 var(--black), 0 2px 0 0 var(--black), -2px 0 0 0 var(--black), 2px 0 0 0 var(--black), 0 5px 0 0 rgba(0, 0, 0, .35); }
+[data-theme="complot"] .card.back span { background: #16131f; color: #ffd27a; box-shadow: 0 0 0 2px #c8902c, 0 0 0 4px #16131f; font-size: 10px; }
 
-.cp-lost { filter: grayscale(.85) brightness(.6); }
-.cp-lost-tag { position: absolute; top: 50%; left: -4px; right: -4px; transform: translateY(-50%) rotate(-14deg); background: var(--red); color: var(--ink); font-size: 9px; padding: 4px 0 2px; box-shadow: 0 3px 0 #000; }
-.cp-card.small.cp-lost::after { content: ''; position: absolute; inset: 45% -2px auto; height: 3px; background: var(--red); transform: rotate(-30deg); }
+/* carte perdue : brisée, un peu de travers */
+.cp-card.cp-lost { transform: rotate(-4deg) translateY(3px); }
+.cp-card.small.cp-lost { transform: rotate(-7deg) translateY(2px); }
+.cp-card.cp-break { animation: cp-break .7s steps(7); }
+@keyframes cp-break {
+  0% { transform: scale(1.25); filter: brightness(2.2); }
+  20% { transform: rotate(-9deg) scale(1.1); filter: brightness(1.4); }
+  40% { transform: rotate(7deg); }
+  60% { transform: rotate(-6deg); }
+  80% { transform: rotate(-2deg) translateY(3px); }
+}
+.cp-card.cp-swap, .cp-back.cp-swap { animation: cp-swap .5s steps(5); }
+@keyframes cp-swap { 0% { transform: scaleX(.05) translateY(-14px); filter: brightness(1.8); } 60% { transform: scaleX(1.1); } }
 
+/* main et échange : grande carte et sa légende */
+.cp-hand { gap: 18px; align-items: flex-start; }
+.cp-fig { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 124px; }
+.cp-cap { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 6px; line-height: 1.6; color: var(--t-mute); }
+.cp-cap b { font-weight: normal; font-size: 8px; color: var(--t-accent); text-shadow: 1px 1px 0 var(--black); }
+.cp-cap .cp-ctr { color: #c8b8e8; }
+.cp-cap .cp-gone { font-style: normal; color: var(--t-bad); }
+.cp-fig.lost .cp-cap b { color: var(--t-dim); text-decoration: line-through; }
 button.cp-pick { cursor: pointer; }
-button.cp-pick:hover { transform: translateY(-6px); filter: brightness(1.08); }
-button.cp-pick.sel { transform: translateY(-10px); box-shadow: 0 0 0 4px var(--yellow), 0 0 0 8px #000, 0 12px 0 0 rgba(0, 0, 0, .35); }
-button.cp-pick:focus-visible { outline: 3px dashed var(--yellow); outline-offset: 6px; }
-.cp-hand button.cp-pick { box-shadow: 0 0 0 4px var(--red), 0 0 0 8px #000; animation: winbob .8s steps(2) infinite; }
+button.cp-pick:hover { transform: translateY(-6px); filter: brightness(1.1); }
+button.cp-pick.sel { transform: translateY(-10px); box-shadow: 0 0 0 4px #ffd27a, 0 0 0 8px var(--black), 0 14px 0 0 rgba(0, 0, 0, .35); }
+button.cp-pick:focus-visible { outline: 3px dashed var(--t-accent); outline-offset: 8px; }
+.cp-mine button.cp-pick { box-shadow: 0 0 0 4px #e8484e, 0 0 0 8px var(--black); animation: cp-doom .8s steps(2) infinite; }
+@keyframes cp-doom { 50% { transform: translateY(-6px); box-shadow: 0 0 0 4px #ffd27a, 0 0 0 8px var(--black); } }
+.cp-secret { margin: 0; text-align: center; font-size: 7px; color: var(--t-dim); }
+.cp-zone .cp-seat .cp-inf-t { font-size: 8px; color: var(--t-mute); }
 
-/* ---------- Sièges ---------- */
-.cp-row { display: flex; align-items: center; gap: 10px; }
-.cp-gold { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--yellow); }
-.cp-gold img { width: 14px; height: 14px; image-rendering: pixelated; }
-.cp-gold b { font-weight: normal; }
-.cp-seat { min-width: 150px; }
-.cp-seat.cp-targeted { box-shadow: 0 0 0 3px var(--red), 0 6px 0 0 rgba(0, 0, 0, .4); }
-.cp-badge { align-self: flex-start; font-size: 7px; padding: 4px 6px 2px; background: #000; color: var(--mute); }
-.cp-badge.act { color: var(--cyan); }
-.cp-badge.hot { color: var(--yellow); animation: blink 1s steps(1) infinite; }
-.cp-badge.ok { color: var(--lime); }
-.cp-badge.dead { color: var(--red); }
+/* ---------- bourse et influences ---------- */
+.cp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cp-gold { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #ffd27a; text-shadow: 1px 1px 0 var(--black); }
+.cp-gold b { font-weight: normal; display: inline-block; min-width: 16px; }
+.cp-coins { display: inline-flex; padding-left: 12px; }
+.cp-coins i { width: 22px; height: 22px; margin-left: -14px; background: var(--cp-coin) center / 100% 100% no-repeat; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); }
+.cp-coins:empty { display: none; }
+.cp-gold b.cp-up { animation: cp-bump .7s steps(4); color: var(--t-good); }
+.cp-gold b.cp-down { animation: cp-bump .7s steps(4); color: var(--t-bad); }
+@keyframes cp-bump { 30% { transform: scale(1.9) translateY(-3px); } 60% { transform: scale(1.2); } }
+.cp-flycoin { display: block; width: 22px; height: 22px; background: var(--cp-coin) center / 100% 100% no-repeat; }
+.cp-inf { display: inline-flex; gap: 3px; }
+.cp-inf i { width: 9px; height: 12px; background: #c8384a; box-shadow: inset -3px -3px 0 0 #5a0e1a, inset 3px 3px 0 0 #f07080, 0 0 0 2px var(--black); }
+.cp-inf i.off { background: #433e52; box-shadow: inset -3px -3px 0 0 #2a2636, inset 3px 3px 0 0 #625c72, 0 0 0 2px var(--black); }
 
-/* ---------- Bandeau central ---------- */
-.cp-felt { flex-direction: column; gap: 12px; text-align: center; }
-.cp-main { font-size: 13px; line-height: 1.8; color: var(--ink); text-shadow: 2px 2px 0 #000; }
-.cp-sub { font-size: 9px; line-height: 1.8; color: #c9f2dc; max-width: 520px; }
-.cp-claim { color: var(--yellow); }
+/* ---------- sièges ---------- */
+.cp-seat { min-width: 160px; }
+.cp-cards { gap: 8px; min-height: 54px; padding: 2px 4px; }
+.cp-seat.cp-targeted { box-shadow: 0 0 0 3px #e8484e, 0 6px 0 0 rgba(0, 0, 0, .4); animation: cp-threat .7s steps(2) infinite; }
+.cp-seat.cp-targeted::after {
+  content: 'CIBLE';
+  position: absolute;
+  top: -14px;
+  right: -6px;
+  padding: 4px 6px 2px;
+  font-size: 7px;
+  color: #fff0b8;
+  background: #9a1e30;
+  box-shadow: 0 0 0 2px var(--black), 0 4px 0 0 rgba(0, 0, 0, .4);
+  transform: rotate(6deg);
+}
+@keyframes cp-threat { 50% { box-shadow: 0 0 0 3px #ffd27a, 0 6px 0 0 rgba(0, 0, 0, .4); } }
+.cp-seat.cp-king { box-shadow: 0 0 0 3px #ffd27a, 0 0 0 6px #7a4e14, 0 6px 0 0 rgba(0, 0, 0, .4); }
+.cp-badge { align-self: flex-start; font-size: 7px; padding: 4px 6px 2px; background: #0a0710; color: var(--t-mute); box-shadow: 0 0 0 2px #3a2414; }
+.cp-badge.act { color: #ffd27a; }
+.cp-badge.hot { color: #ffd27a; animation: blink 1s steps(1) infinite; }
+.cp-badge.ok { color: var(--t-good); }
+.cp-badge.dead { color: var(--t-bad); }
+.cp-badge.win { color: #0a0710; background: #ffd27a; box-shadow: 0 0 0 2px #7a4e14; }
+
+/* ---------- la table du conseil ---------- */
+.cp-head .round-label { letter-spacing: 1px; }
+.cp-count { font-size: 8px; color: var(--t-mute); }
+.cp-felt { gap: 16px 26px; min-height: 230px; padding: 24px 40px; align-items: center; }
+/* appliques murales : bras de fer et flamme qui danse */
+.cp-felt::before, .cp-felt::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  width: 27px;
+  height: 54px;
+  background: var(--cp-sconce) 0 0 / 81px 54px no-repeat;
+  animation: cp-flame .45s steps(3) infinite;
+  pointer-events: none;
+}
+.cp-felt::before { left: 6px; }
+.cp-felt::after { right: 6px; animation-delay: -.2s; }
+@keyframes cp-flame { to { background-position: -81px 0; } }
+.cp-deck { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.cp-deck .card.back {
+  box-shadow:
+    0 -3px 0 0 var(--black), -3px 0 0 0 var(--black), 3px 0 0 0 var(--black), 0 3px 0 0 var(--black),
+    0 6px 0 0 #8a5a2a, -3px 6px 0 0 var(--black), 3px 6px 0 0 var(--black),
+    0 9px 0 0 #3a1438, -3px 9px 0 0 var(--black), 3px 9px 0 0 var(--black),
+    0 12px 0 0 #8a5a2a, -3px 12px 0 0 var(--black), 3px 12px 0 0 var(--black),
+    0 15px 0 0 var(--black), 0 21px 0 0 rgba(0, 0, 0, .35);
+  --w: 76px;
+  --h: 108px;
+}
+.cp-deck small { font-size: 7px; color: var(--t-felt-ink); margin-top: 10px; text-shadow: 1px 1px 0 var(--black); }
+.cp-stage { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; flex: 1 1 320px; max-width: 640px; min-width: 0; }
+.cp-main { font-size: 13px; line-height: 1.8; color: #fff0d8; text-shadow: 2px 2px 0 var(--black), 0 -2px 0 var(--black), -2px 0 0 var(--black); }
+.cp-ph-over .cp-main { color: #ffd27a; animation: glow .6s steps(1) infinite; }
+.cp-sub { font-size: 9px; line-height: 1.9; color: var(--t-felt-ink); max-width: 540px; text-shadow: 1px 1px 0 var(--black); }
+.cp-claim { color: #ffd27a; }
+
+/* le trône : celui qui a la parole, dans un médaillon doré */
+.cp-throne { display: flex; gap: 10px; justify-content: center; }
+.cp-throne .avatar {
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+  box-sizing: content-box;
+  background: #2a0e24;
+  box-shadow: 0 0 0 3px #ffd27a, 0 0 0 6px #7a4e14, 0 0 0 9px var(--black), 0 12px 0 0 rgba(0, 0, 0, .35);
+  animation: cp-throne 1.6s steps(2) infinite;
+}
+@keyframes cp-throne { 50% { box-shadow: 0 0 0 3px #fff0b8, 0 0 0 6px #c8902c, 0 0 0 9px var(--black), 0 12px 0 0 rgba(0, 0, 0, .35); } }
+.cp-throne.win .avatar { animation: winbob .6s steps(2) infinite; }
+
+/* le décret : un parchemin déroulé sur le velours */
+.cp-decree {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px 14px;
+  color: #2a1a10;
+  background: #e9d9b0 var(--cp-parch);
+  box-shadow: 0 -3px 0 0 var(--black), 0 3px 0 0 var(--black), 0 12px 0 0 rgba(0, 0, 0, .35);
+  animation: cp-unroll .45s steps(5);
+}
+.cp-decree::before, .cp-decree::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 12px;
+  background: #b09a6a;
+  box-shadow: inset 3px 0 0 #f0e2bc, inset -3px 0 0 #7a6440, 0 0 0 3px var(--black);
+}
+.cp-decree::before { left: -12px; }
+.cp-decree::after { right: -12px; }
+/* déroulé par découpe (pas de transform : les cadres des règles en vidéo mesurent le parchemin sans erreur) */
+@keyframes cp-unroll { 0% { clip-path: inset(-12px 44% -12px 44%); } 100% { clip-path: inset(-12px -16px -12px -16px); } }
+.cp-line { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.cp-who { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 7px; color: #6a1428; max-width: 90px; }
+.cp-who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 90px; }
+.cp-who .avatar { width: 32px; height: 32px; background: #3a1438; box-shadow: 0 0 0 2px #c8902c, 0 0 0 4px var(--black); }
+.cp-who.target .avatar { box-shadow: 0 0 0 2px #e8484e, 0 0 0 4px var(--black); }
+.cp-deed { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 4px; }
+.cp-deed b { font-weight: normal; font-size: 11px; color: #2a1a10; }
+.cp-deed em { font-style: normal; font-size: 7px; color: #9a1e30; }
+.cp-arrow { width: 24px; height: 12px; background: linear-gradient(#2a1a10, #2a1a10) 0 5px / 18px 3px no-repeat, linear-gradient(135deg, transparent 50%, #2a1a10 50%) 15px 0 / 9px 6px no-repeat, linear-gradient(45deg, transparent 50%, #2a1a10 50%) 15px 6px / 9px 6px no-repeat; transform: scaleY(1); }
+.cp-claims { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; }
+/* largeur fixe : une longue légende se replie sous sa carte au lieu de glisser sous le sceau d'à côté */
+.cp-claimed { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100px; }
+.cp-claimed .cp-card { opacity: .92; }
+.cp-claimed small { position: relative; z-index: 1; max-width: 100%; font-size: 6px; text-align: center; overflow-wrap: anywhere; color: #6a1428; }
+.cp-seal {
+  position: absolute;
+  right: -6px;
+  top: 64px;
+  width: 45px;
+  height: 45px;
+  background: var(--cp-seal) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .4));
+  animation: cp-stamp .5s steps(4) .25s backwards;
+}
+@keyframes cp-stamp { 0% { transform: scale(2.4) rotate(-30deg); opacity: 0; } 60% { transform: scale(.9); opacity: 1; } }
+
+/* qui a répondu */
 .cp-waiting { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
-.cp-w { font-size: 8px; padding: 4px 6px 2px; background: rgba(0, 0, 0, .35); }
-.cp-w.ok { color: var(--lime); }
-.cp-w.wait { color: var(--yellow); }
+.cp-wlabel { font-size: 7px; color: var(--t-felt-ink); }
+.cp-w { font-size: 8px; padding: 4px 6px 2px; background: rgba(10, 7, 16, .6); box-shadow: 0 0 0 2px #3a1438; }
+.cp-w.ok { color: var(--t-good); }
+.cp-w.wait { color: #ffd27a; }
 .cp-react { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-.cp-react .btn small { display: block; font-size: 7px; margin-top: 6px; opacity: .85; }
-.cp-react small.true, .cp-tag.true { color: var(--lime); }
-.cp-react small.bluff, .cp-tag.bluff { color: var(--orange); }
-.cp-react .btn-yellow small.true { color: var(--teal); }
-.cp-react .btn-yellow small.bluff { color: var(--red); }
+.cp-react .btn small { display: block; font-size: 7px; margin-top: 6px; opacity: .9; }
+.cp-react small.true, .cp-tag.true { color: #b4f08a; }
+.cp-react small.bluff, .cp-tag.bluff { color: #ffb08a; }
+.cp-react .btn-yellow small.true { color: #1e5a2a; }
+.cp-react .btn-yellow small.bluff { color: #9a1e30; }
+.cp-accuse { animation: cp-accuse 1s steps(2) infinite; }
+@keyframes cp-accuse { 50% { filter: brightness(1.2); } }
+.cp-blockbtn { display: inline-flex; align-items: center; gap: 8px; text-align: left; }
 
-/* ---------- Choix d'action ---------- */
+/* icônes : têtes des personnages (14 × 17 × 2) et actions (14 × 14 × 2) */
+.cp-ico { display: inline-block; flex: 0 0 auto; width: 28px; height: 34px; background: center / 100% 100% no-repeat; image-rendering: pixelated; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); }
+.cp-ico[data-role] { box-shadow: 0 0 0 2px var(--black); filter: none; }
+.cp-ico[data-act] { height: 28px; }
+
+/* ---------- choix d'action ---------- */
 .cp-panel { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.cp-ask { margin: 0; font-size: 11px; color: var(--yellow); text-align: center; text-shadow: 2px 2px 0 #000; }
-.cp-actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px; width: 100%; }
-.cp-act { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; font-size: 10px; padding: 10px 12px; }
+.cp-ask { margin: 0; font-size: 11px; color: #ffd27a; text-align: center; text-shadow: 2px 2px 0 var(--black); }
+.cp-actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 4px; width: 100%; }
+.cp-act { display: flex; align-items: center; gap: 10px; text-align: left; font-size: 10px; padding: 10px 10px; }
+.cp-act-t { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .cp-act small { font-size: 7px; line-height: 1.6; opacity: .9; }
-.cp-tag { font-size: 7px; color: var(--mute); }
-.cp-cost { color: var(--yellow); font-size: 8px; }
+.cp-tag { font-size: 7px; color: var(--t-mute); }
+.cp-cost { color: #ffd27a; font-size: 8px; }
 .cp-act:disabled .cp-cost, .cp-act:disabled .cp-tag { color: inherit; }
+.cp-act:disabled .cp-ico { filter: grayscale(1) brightness(.6); }
 .cp-targets { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
 .cp-target { display: inline-flex; align-items: center; gap: 8px; }
-.cp-target .avatar { width: 20px; height: 20px; }
+.cp-target .avatar { width: 32px; height: 32px; }
+.cp-target .cp-coins { display: none; }
 
-/* ---------- Journal et aide ---------- */
+/* ---------- chronique (parchemin) et aide-mémoire (lambris) ---------- */
 .cp-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.cp-log.panel { background: #e9d9b0 var(--cp-parch); color: #2a1a10; }
+.cp-log.panel h2 { color: #7a1636; text-shadow: 1px 1px 0 #fff6dc; }
 .cp-log ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 8px; line-height: 1.7; }
-.cp-log li:first-child { color: var(--ink); }
-.cp-log li { color: var(--mute); }
-.cp-log b { font-weight: normal; color: var(--cyan); }
-.cp-log .ok { color: var(--lime); }
-.cp-log .ko { color: var(--orange); }
+.cp-log li { color: #5a4630; padding-left: 14px; position: relative; }
+.cp-log li:first-child { color: #2a1a10; }
+.cp-log li::before { content: ''; position: absolute; left: 0; top: 3px; width: 6px; height: 6px; background: #7a6440; box-shadow: 0 0 0 1px #2a1a10; }
+.cp-log li.cp-l-bolt::before { background: #6a6ae0; }
+.cp-log li.cp-l-coin::before { background: #c8902c; }
+.cp-log li.cp-l-crack::before, .cp-log li.cp-l-skull::before, .cp-log li.cp-l-dagger::before { background: #9a1e30; }
+.cp-log li.cp-l-shield::before { background: #2a3aa0; }
+.cp-log li.cp-l-flask::before { background: #2aa0a8; }
+.cp-log li.cp-l-crown::before { background: #ffd27a; }
+.cp-log b { font-weight: normal; color: #6a1428; }
+.cp-log .ok { color: #1e6a34; }
+.cp-log .ko { color: #9a1e30; }
+.cp-help.panel { background: var(--t-panel-2) var(--tex2); }
 .cp-help table { border-collapse: collapse; font-size: 7px; line-height: 1.6; width: 100%; }
-.cp-help th { color: var(--mute); font-weight: normal; text-align: left; padding: 2px 4px; }
-.cp-help td { padding: 4px; vertical-align: top; border-top: 2px solid var(--dark); }
-.cp-help-role { white-space: nowrap; color: var(--yellow); }
-.cp-help-ico img { width: 12px; height: 12px; image-rendering: pixelated; vertical-align: middle; margin-right: 4px; }
+.cp-help th { color: var(--t-mute); font-weight: normal; text-align: left; padding: 2px 4px; }
+.cp-help td { padding: 4px; vertical-align: middle; border-top: 2px solid #4a3034; }
+.cp-help-role { white-space: nowrap; color: #ffd27a; }
+.cp-help-role .cp-ico { width: 14px; height: 17px; vertical-align: middle; margin-right: 6px; box-shadow: 0 0 0 1px var(--black); }
+.cp-help-role .cp-ico[data-act] { width: 14px; height: 14px; }
 
 @media (max-width: 900px) {
   .cp-bottom { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
-  .cp-big { --w: 96px; --h: 140px; }
-  .cp-big img { width: 40px; height: 40px; }
-  .cp-big .cp-name { font-size: 7px; }
+  /* 38 pixels dessinés × 2 : net sur les écrans de téléphone */
+  .cp-card.cp-big { --w: 76px; --h: 108px; }
+  .cp-fig { width: 96px; }
+  .cp-hand { gap: 10px 6px; }
   .cp-seat { min-width: 0; }
+  .cp-coins i { width: 18px; height: 18px; margin-left: -12px; }
+  .cp-felt { padding: 18px 8px; gap: 12px; flex-direction: column; }
+  .cp-felt::before, .cp-felt::after { display: none; }
+  .cp-deck { flex-direction: row; gap: 14px; }
+  .cp-deck .card.back { --w: 38px; --h: 54px; }
+  .cp-deck small { margin-top: 0; }
+  .cp-stage { flex-basis: auto; width: 100%; }
   .cp-main { font-size: 11px; }
+  .cp-decree { padding: 10px 8px 12px; margin: 0 12px; }
   .cp-actions { grid-template-columns: minmax(0, 1fr); }
+  .cp-claims { gap: 18px; }
+  /* aide-mémoire en fiches : le personnage, puis son action et son contre côte à côte */
+  .cp-help table, .cp-help tbody { display: block; }
+  .cp-help tr { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 8px; padding: 6px 0; }
+  .cp-help tr + tr { border-top: 2px solid #4a3034; }
+  .cp-help th:first-child { display: none; }
+  .cp-help td { border-top: 0; padding: 2px 4px; }
+  .cp-help td.cp-help-role { grid-column: 1 / -1; }
 }
