@@ -244,6 +244,9 @@ button.mu-mcard:focus-visible { outline: 3px dashed var(--t-accent); outline-off
   .mu-mark { right: -6px; top: -12px; }
   .mu-tally { gap: 10px 14px; }
   .mu-seat { min-width: 0; flex: 1 1 140px; }
+  /* tricorne et jetons sous le nom : à côté, ils le masquaient */
+  .mu-seat .seat-head { flex-wrap: wrap; row-gap: 2px; }
+  .mu-seat .mu-badges:not(:empty) { flex-basis: 100%; justify-content: flex-end; }
   .mu-cards { gap: 14px; }
   .mu-role.compact { padding: 8px; }
 }

@@ -99,6 +99,7 @@ Dans la colonne des joueurs, **REJOINDRE LE VOCAL** demande l'accès au micro et
 | `public/js/scene.js` | Moteur de décors : calques et parallaxe, particules d'ambiance, fondu entre scènes, vignettes |
 | `public/js/theme.js` | Thèmes : cadres, textures et images générés par le code, exposés au CSS en variables |
 | `public/js/fx.js` | Effets : particules (étincelles, bulles, pièces, fumée…), pluies, ondes, textes flottants, flash, secousse |
+| `public/js/symbols.js` | Police de symboles 8×8 fabriquée par le code (flèches, triangles, ✓ ∞ ≤…), en complément de Press Start 2P |
 | `public/js/rules.js`, `public/css/rules.css` | Lecteur des règles en vidéo |
 | `public/js/core.js`, `cards.js` | Identité locale, sprites communs, avatars costumés selon le jeu, sons ; dos de carte et dé partagés |
 | `public/js/voice.js` | Chat audio WebRTC : micro, connexions pair à pair, indicateur « parle » |

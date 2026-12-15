@@ -318,4 +318,5 @@ button.pa-line { cursor: pointer; }
   .pa-board.mine .pa-wall::after { right: -12px; top: -14px; width: 24px; height: 21px; }
   .pa-stock { font-size: 7px; }
   .pa-recap .results td, .pa-recap .results th { padding: 5px 4px; }
+  .pa-recap .results td.pa-total { white-space: nowrap; letter-spacing: -1px; }
 }

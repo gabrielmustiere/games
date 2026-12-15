@@ -890,9 +890,9 @@ function historyHtml(v, c) {
         ${teams ? `<td class="fq-h-team team-${h.team}">${teamName(v, h.team)}</td>` : ''}
         <td class="fq-h-spec">${esc(h.left)} ↔ ${esc(h.right)}</td>
         <td class="fq-h-clue">«&nbsp;${esc(h.clue)}&nbsp;»<br><span>${esc(c.name(h.emitter))}</span></td>
-        <td>${h.target}</td><td>${h.dial}</td>
+        <td class="fq-h-n" data-l="CIBLE">${h.target}</td><td class="fq-h-n" data-l="AIGUILLE">${h.dial}</td>
         <td class="fq-h-pts pts-${h.pts}"><b>${h.pts}</b></td>
-        ${teams ? `<td>${h.pts === 4 ? '-' : h.bet == null ? '—' : h.betOk ? '+1' : '0'}</td>` : ''}
+        ${teams ? `<td class="fq-h-n" data-l="PARI">${h.pts === 4 ? '-' : h.bet == null ? '—' : h.betOk ? '+1' : '0'}</td>` : ''}
       </tr>`).join('')}</tbody>
     </table></div></div>`;
 }

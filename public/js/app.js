@@ -3,6 +3,7 @@ import {
   $, $$, me, store, upper, esc, avatar, sfx, toast, api, burstOn, confettiRain, shake,
   CROWN_URL, TROPHY_URL, SPEAKER_URL, SPEAKER_OFF_URL,
 } from './core.js';
+import './symbols.js';
 import fx from './fx.js';
 import { scene, thumbnail, cover } from './scene.js';
 import { applyTheme, ensureTheme } from './theme.js';

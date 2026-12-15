@@ -17,6 +17,8 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 - **Scénarios de règles joués par le vrai moteur** — `games/demos/<jeu>.js`, servis par `GET /api/demos/<jeu>` : une vidéo ne peut pas montrer un coup interdit. Les tests rejouent tous les scénarios.
 - **Styles cloisonnés par jeu** — Dés menteurs et Mutinerie partageaient un préfixe de classes et se marchaient dessus ; chaque jeu a désormais le sien.
 - **Fluidité** — le décor baisse seul sa cadence sur une machine lente, et se fige si le système demande de réduire les animations.
+- **Symboles en pixels** — flèches, triangles, ✓, ∞, ≤… absents de la police du site sont dessinés par le code (`symbols.js`, une petite police fabriquée dans le navigateur).
+- **Décor auto-réparé** — si le navigateur vide un calque ou une bande défilante du décor (mémoire saturée), il est redessiné.
 
 ## [1.1.0] - 2026-12-14 — 10 nouveaux jeux & serveur durci
 

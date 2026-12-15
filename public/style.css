@@ -25,7 +25,7 @@
   --yellow: #ffcd75;
   --panel: #262b44;
   --px: 3px;
-  --font: 'Press Start 2P', ui-monospace, 'Courier New', monospace;
+  --font: 'Press Start 2P', 'Pixel Symbols', ui-monospace, 'Courier New', monospace;
   --black: #0b0d18; /* encre des contours */
 
   /* thème : valeurs par défaut (accueil). Chaque jeu les redéfinit. */
@@ -623,8 +623,8 @@ canvas#fx { z-index: 50; }
 
 .status { text-align: center; font-size: 12px; color: var(--t-ink); min-height: 20px; line-height: 1.8; text-shadow: 2px 2px 0 var(--black); }
 .status.my-turn { color: var(--t-accent); animation: glow .6s steps(1) 4; }
-.status.my-turn::before { content: '▶ '; animation: nudge .6s steps(2) infinite; display: inline-block; }
-.status.my-turn::after { content: ' ◀'; animation: nudge .6s steps(2) infinite reverse; display: inline-block; }
+.status.my-turn::before { content: '▶'; margin-right: .6em; animation: nudge .6s steps(2) infinite; display: inline-block; }
+.status.my-turn::after { content: '◀'; margin-left: .6em; animation: nudge .6s steps(2) infinite reverse; display: inline-block; }
 @keyframes nudge { 50% { transform: translateX(3px); } }
 
 .my-zone { display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 3px dashed var(--t-line); }

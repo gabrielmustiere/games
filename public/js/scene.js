@@ -107,7 +107,23 @@ class View {
     this.p = {}; // paramètres lissés (scene.param)
     this.rand = rng(hashStr(id));
     this.reduced = reduceMotion;
+    this.probes = []; // un pixel témoin par calque ou bande : voir blank()
   }
+  // retient un pixel opaque du calque (ou de la bande), pour vérifier plus tard que le navigateur ne l'a pas vidé
+  watch(g, w, h) {
+    for (const [fx, fy] of [[0.5, 0.5], [0.5, 0.95], [0.2, 0.8], [0.8, 0.8], [0.5, 0.05]]) {
+      const x = Math.floor(w * fx);
+      const y = Math.floor(h * fy);
+      if (g.getImageData(x, y, 1, 1).data[3]) return void this.probes.push([g, x, y]);
+    }
+    // dessin clairsemé (nuages, câbles…) : le premier pixel opaque venu
+    const d = g.getImageData(0, 0, w, h).data;
+    for (let i = 3; i < d.length; i += 4) {
+      if (d[i]) return void this.probes.push([g, (i >> 2) % w, Math.floor((i >> 2) / w)]);
+    }
+  }
+  // un navigateur à court de mémoire peut effacer un canvas hors écran sans prévenir
+  blank() { return this.probes.some(([g, x, y]) => !g.getImageData(x, y, 1, 1).data[3]); }
   // décalage en pixels d'un calque : profondeur 0 = infini (fixe), 1 = premier plan
   par(depth) {
     return [Math.round(-this.mx * this.maxX * depth), Math.round(-this.my * this.maxY * depth)];
@@ -120,6 +136,7 @@ class View {
     g.translate(mx, my);
     draw(g, { x0: -mx, y0: -my, x1: this.W + mx, y1: this.H + my, w: this.W + 2 * mx, h: this.H + 2 * my });
     g.setTransform(1, 0, 0, 1, 0, 0);
+    this.watch(g, c.width, c.height);
     return { c, depth, mx, my };
   }
   blit(g, L, dx = 0, dy = 0) {
@@ -130,6 +147,7 @@ class View {
   strip(w, h, draw) {
     const [c, g] = mk(w, h);
     draw(g, c.width, c.height);
+    this.watch(g, c.width, c.height);
     return c;
   }
   // dessine une bande en la répétant sur toute la largeur ; x = défilement, y = position écran
@@ -266,6 +284,8 @@ class Stage {
     S.dt = reduceMotion ? 0 : dt;
     S.t += S.dt;
     S.n++;
+    // calque vidé : on redessine le décor (mouvement réduit : images rares, on vérifie à chacune sauf la première)
+    if ((reduceMotion ? S.n > 1 : S.n % 60 === 0) && S.blank()) return this.build();
     if (this.main) {
       S.mx = clamp(ptr.x, -1, 1);
       S.my = clamp(ptr.y * 0.5 + scrollF * 0.8, -1, 1);
