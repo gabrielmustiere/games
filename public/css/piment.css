@@ -79,6 +79,18 @@
   100% { box-shadow: 0 -3px 0 0 #ffcd4a, 0 3px 0 0 #ffcd4a, -3px 0 0 0 #ffcd4a, 3px 0 0 0 #ffcd4a, 0 0 0 6px rgba(232, 54, 28, .45); }
 }
 
+/* la carte qui remporte le pli : liseré d'ampoule, elle sautille */
+.pm-card.win {
+  z-index: 1;
+  box-shadow: 0 0 0 3px #ffcd4a, 0 0 0 6px var(--black), 0 12px 0 0 rgba(0, 0, 0, .35);
+  animation: winbob .6s steps(2) infinite;
+}
+.pm-card.win.pm-devil { animation: winbob .6s steps(2) infinite, pm-burn .5s steps(2) infinite; }
+.pm-card.win.enter { animation: deal .4s steps(5), winbob .6s steps(2) .4s infinite; }
+
+/* arrivée des cartes en main : invisibles avant leur tour */
+.pm-hand .pm-card.enter { animation: deal .4s steps(5) backwards; }
+
 /* cartes reçues à l'écart, cartes choisies pour l'écart */
 .pm-card.pm-recv { outline: 3px dashed #ffcd4a; outline-offset: 3px; }
 .pm-hand .pm-card.pm-sel.playable,
