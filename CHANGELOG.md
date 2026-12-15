@@ -4,6 +4,8 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15 — Refonte pixel art & règles en vidéo
+
 ### ✨ Fonctionnel
 - **Un univers par jeu** — refonte graphique complète : chacun des 13 jeux a son thème en pixel art détaillé (savane du Tarot africain, banquise de Minimax, trois-mâts de Mutinerie, château de Complot…), avec ses cadres, ses textures, ses cartes, dés et jetons illustrés.
 - **Décors animés** — un paysage à plusieurs plans de parallaxe derrière chaque jeu, qui vit (créatures, météo, lumières) et réagit à la partie : la nuit tombe sur la savane, la tempête monte avec les refus, l'eau s'assombrit avec la profondeur. Il suit la souris et le défilement. `/scene/<jeu>` l'affiche seul.
@@ -38,5 +40,6 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 - **En-têtes de sécurité** — CSP, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`.
 - **Vocal** — option `ICE_RELAY_ONLY` pour faire tout passer par un relais TURN et masquer les IP entre joueurs.
 
-[Unreleased]: https://github.com/gabrielmustiere/games/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/gabrielmustiere/games/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/gabrielmustiere/games/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/gabrielmustiere/games/compare/1d15ef2...v1.1.0
