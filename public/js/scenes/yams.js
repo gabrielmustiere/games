@@ -645,7 +645,7 @@ export default {
         if (f < 0.3 && ((p.age * 24) | 0) % 2) return;
         g.fillStyle = f > 0.72 ? p.c2 : p.c;
         g.fillRect(x, y, 1, 1);
-        if (f > 0.4) { g.fillStyle = p.c; g.fillRect(Math.round(x - p.vx * 0.07), Math.round(y - p.vy * 0.07), 1, 1); }
+        if (f > 0.4) { g.fillStyle = p.c; g.fillRect(x - Math.round(p.vx * 0.07), y - Math.round(p.vy * 0.07), 1, 1); }
       },
     });
     st.zap = S.emitter({
@@ -772,7 +772,7 @@ export default {
       for (let i = 0; i < nb; i++) {
         const s = st.search[i];
         s.ph += dt * (wild ? 4.2 : 0.5) * s.k;
-        beam(g, s.x + cxo, s.y + cyo, -Math.PI / 2 + s.tilt + Math.sin(s.ph) * 0.72, wild ? 0.085 : 0.065, H * 0.68, wild ? 0.17 : 0.1);
+        S.at(g, 0.4, () => beam(g, s.x, s.y, -Math.PI / 2 + s.tilt + Math.sin(s.ph) * 0.72, wild ? 0.085 : 0.065, H * 0.68, wild ? 0.17 : 0.1));
       }
     }
 
@@ -797,7 +797,7 @@ export default {
       const a = rot + (i / ng) * Math.PI * 2;
       const ex = Math.round(wh.x + Math.cos(a) * wh.R) + tx;
       const ey = Math.round(wh.y + Math.sin(a) * wh.R) + ty;
-      if (i % 2 === 0 || !small) P.line(g, wh.x + tx, wh.y + ty, ex, ey, '#3f3c80');
+      if (i % 2 === 0 || !small) S.at(g, 0.28, () => P.line(g, wh.x, wh.y, ex - tx, ey - ty, '#3f3c80'));
       if (i / ng > lit) continue;
       g.fillStyle = [GOLD, PINK, CYAN][i % 3];
       if (small) g.fillRect(ex, ey, 1, 1);
@@ -823,7 +823,7 @@ export default {
     for (const b of st.bulbs) {
       if (b.th > lit) continue;
       let on;
-      if (dark) on = st.blackout < 0.35 && Math.random() < 0.3; // elles se rallument en grésillant
+      if (dark) on = st.blackout < 0.35 && P.hash(S.n, b.x, b.y) < 0.3; // elles se rallument en grésillant
       else if (b.grp === 0) on = ((b.k - ph) & 3) < 2;
       else if (b.grp === 1) on = ((b.k + ph) & 1) === 0;
       else on = (((b.k >> 1) + (ph >> 2)) & 1) === 0;
@@ -837,7 +837,7 @@ export default {
       const n = Math.min(6, Math.floor(cyc / 0.28));
       const blink = cyc > 2 && Math.floor((st.jackpot > 0 ? t * 9 : cyc * 5)) % 2 === 1;
       if (n > 0 && !(blink && st.jackpot <= 0 && cyc > 3.1)) {
-        P.text(g, 'CASINO'.slice(0, n), sg.x + cxo, sg.y + cyo, blink ? (st.jackpot > 0 ? PINK : CREAM) : GOLD, { scale: sg.sc });
+        S.at(g, 0.4, () => P.text(g, 'CASINO'.slice(0, n), sg.x, sg.y, blink ? (st.jackpot > 0 ? PINK : CREAM) : GOLD, { scale: sg.sc }));
       }
       // le dé du fronton : une face toutes les trois secondes, ou celle du dernier lancer
       st.faceT += dt;
@@ -865,7 +865,7 @@ export default {
       if (c.v > 0 && c.x > W + 40) { c.x = -40 - Math.random() * W * 0.5; c.k = (Math.random() * 4) | 0; }
       if (c.v < 0 && c.x < -40) { c.x = W + 40 + Math.random() * W * 0.5; c.k = (Math.random() * 4) | 0; }
       const img = st.carImgs[c.k][c.v > 0 ? 0 : 1];
-      const x = Math.round(c.x) + cxo;
+      const x = S.snap(c.x) + cxo;
       const y = quayTop - (c.v > 0 ? 3 : 1) - img.height + cyo;
       g.drawImage(img, x, y);
       g.globalAlpha = 0.22; // phares
@@ -879,7 +879,7 @@ export default {
       if (f.x > W + 10) f.x = -10;
       if (f.x < -10) f.x = W + 10;
       const img = f.img[Math.floor(t * 3 + f.ph) % 2];
-      g.drawImage(img, Math.round(f.x) + cxo, quayTop - img.height + cyo);
+      g.drawImage(img, S.snap(f.x) + cxo, quayTop - img.height + cyo);
     }
     st.motes.step(dt);
     st.motes.draw(g, 0.45);
@@ -899,7 +899,7 @@ export default {
     const [bx, by] = S.par(0.7);
     const bt = st.boat;
     const yy = Math.round(water + H * 0.1 + Math.sin(t * 1.3)) + by;
-    const yx = Math.round(bt.x + Math.sin(t * 0.2) * 6) + bx;
+    const yx = S.snap(bt.x + Math.sin(t * 0.2) * 6) + bx;
     g.drawImage(st.yacht, yx, yy - st.yacht.height);
     g.fillStyle = (Math.floor(t * 3) & 1) ? GOLD : AMBER;
     g.fillRect(yx + 2, yy + 1, 9, 1);

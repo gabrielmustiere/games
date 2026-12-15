@@ -603,13 +603,14 @@ export default {
       b.t -= dt;
       if (b.t <= 0) st.bolt = null;
       else if (Math.floor(b.t * 30) % 3) {
-        const [ox, oy] = S.par(0.2);
-        for (let i = 0; i + 1 < b.pts.length; i++) {
-          P.line(g, b.pts[i][0] + ox, b.pts[i][1] + oy, b.pts[i + 1][0] + ox, b.pts[i + 1][1] + oy, '#e8e8ff', big ? 2 : 1);
-          P.line(g, b.pts[i][0] + ox + 1, b.pts[i][1] + oy, b.pts[i + 1][0] + ox + 1, b.pts[i + 1][1] + oy, '#8a8ae0');
-        }
-        const f = b.pts[b.fork];
-        P.line(g, f[0] + ox, f[1] + oy, f[0] + ox + W * 0.06, f[1] + oy + H * 0.1, '#b8b8f0');
+        S.at(g, 0.2, () => {
+          for (let i = 0; i + 1 < b.pts.length; i++) {
+            P.line(g, b.pts[i][0], b.pts[i][1], b.pts[i + 1][0], b.pts[i + 1][1], '#e8e8ff', big ? 2 : 1);
+            P.line(g, b.pts[i][0] + 1, b.pts[i][1], b.pts[i + 1][0] + 1, b.pts[i + 1][1], '#8a8ae0');
+          }
+          const f = b.pts[b.fork];
+          P.line(g, f[0], f[1], f[0] + W * 0.06, f[1] + H * 0.1, '#b8b8f0');
+        });
       }
     }
     // éclairs de chaleur quand la partie se tend
@@ -627,7 +628,7 @@ export default {
       if (t > w.next) { w.on = !w.on; w.next = t + 2 + Math.random() * (w.on ? 14 : 8); }
       let on = w.on || party || w.rose;
       if (st.wink > 0 && Math.floor(st.wink * 8) % 2 && !w.rose) on = !on;
-      if (blaze > 0 && Math.random() < 0.2) on = true;
+      if (blaze > 0 && P.hash(S.n, w.x, w.y) < 0.2) on = true;
       if (!on) continue;
       const col = w.rose ? (Math.sin(t * 1.3) > 0 ? '#c8304e' : '#7a3aa0') : w.hot && Math.sin(t * 7 + w.x) > 0.6 ? WIN.hot : WIN.on;
       g.fillStyle = col;
@@ -669,7 +670,7 @@ export default {
           const a = st.rings[i];
           if (a <= 0 || a > 1.6) continue;
           g.globalAlpha = 1 - a / 1.6;
-          P.ring(g, cs.bell.x + cox, cs.bell.y + coy, Math.round(3 + a * (big ? 40 : 20)), '#ffd27a');
+          S.at(g, 0.28, () => P.ring(g, cs.bell.x, cs.bell.y, Math.round(3 + a * (big ? 40 : 20)), '#ffd27a'));
           g.globalAlpha = 1;
         }
       } else st.rings.length = 0;
@@ -689,10 +690,10 @@ export default {
       const a = t * b.sp + b.ph;
       const x = keep.x + Math.cos(a) * b.rx + cox;
       const y = keep.y - st.hk * 0.08 + Math.sin(a * 2) * b.ry + coy;
-      g.drawImage(st.bat[Math.floor(t * 8 + b.ph) % 2], Math.round(x), Math.round(y));
+      g.drawImage(st.bat[Math.floor(t * 8 + b.ph) % 2], S.snap(x), S.snap(y));
     }
     // fête : gerbes d'étincelles dorées sur les tours ; or : quelques paillettes
-    if ((party || st.coins > 0) && dt > 0) {
+    if ((party || st.coins > 0) && S.tic) {
       const n = party ? 3 : 1;
       for (let k = 0; k < n; k++) {
         const tp = cs.tops[(Math.random() * cs.tops.length) | 0];
@@ -723,7 +724,7 @@ export default {
       c.vy *= 1 - dt * 0.6;
       if (c.x > W + 20 || c.x < -40 || c.y < -10) { st.crows.splice(i, 1); continue; }
       const img = (c.vx < 0 ? st.crowImgL : st.crowImg)[Math.floor(t * 7 + c.ph) % 3];
-      g.drawImage(img, Math.round(c.x) + bx, Math.round(c.y) + by);
+      g.drawImage(img, S.snap(c.x) + bx, S.snap(c.y) + by);
     }
 
     // les douves : reflet ondulant, scintillement de lune
@@ -753,9 +754,9 @@ export default {
       g.globalAlpha = P.clamp(st.venom / 1.5) * 0.9;
       S.scroll(g, st.venomStrip, t * 6, wy - st.venomStrip.height * 0.3, 0.28);
       g.globalAlpha = 1;
-      if (Math.random() < 0.6) {
+      if (P.hash(S.n, 1) < 0.6) {
         g.fillStyle = VENOM[2];
-        g.fillRect(st.cx + (Math.random() - 0.5) * st.cw * 1.4 + wox, wy + 2 + Math.random() * (lb - wy - 4) + woy, 1, 1);
+        g.fillRect(Math.round(st.cx + (P.hash(S.n, 2) - 0.5) * st.cw * 1.4) + wox, Math.round(wy + 2 + P.hash(S.n, 3) * (lb - wy - 4)) + woy, 1, 1);
       }
     }
 
@@ -799,7 +800,7 @@ export default {
     }
     if (party) {
       g.globalAlpha = 0.18 + Math.sin(t * 6) * 0.06;
-      g.drawImage(st.glowW, st.cx + cox - (st.glowW.width >> 1), st.ply - st.hk * 0.3 + coy - (st.glowW.height >> 1));
+      g.drawImage(st.glowW, st.cx + cox - (st.glowW.width >> 1), Math.round(st.ply - st.hk * 0.3) + coy - (st.glowW.height >> 1));
       g.globalAlpha = 1;
     }
   },

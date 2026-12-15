@@ -245,7 +245,10 @@ function bubble(g, x, y, s, col = '#c8f6ff') {
     g.fillStyle = '#ffffff'; g.fillRect(x, y, 1, 1);
     return;
   }
-  P.ring(g, x, y, s, col);
+  g.save();
+  g.translate(x, y);
+  P.ring(g, 0, 0, s, col);
+  g.restore();
   g.fillStyle = '#ffffff';
   g.fillRect(x - Math.floor(s / 2), y - Math.floor(s / 2), 1, 1);
 }
@@ -649,7 +652,7 @@ export default {
     if (wh.x < -wh.img.width - 20) wh.x = W + 30;
     const [wx, wy] = S.par(0.12);
     g.globalAlpha = 1 - d * 0.65;
-    g.drawImage(wh.img, Math.round(wh.x) + wx, Math.round(wh.y + Math.sin(t * 0.3) * 2) + wy);
+    g.drawImage(wh.img, S.snap(wh.x) + wx, S.snap(wh.y + Math.sin(t * 0.3) * 2) + wy);
     g.globalAlpha = 1;
     S.blit(g, st.far);
     fog(d * 0.5);
@@ -671,20 +674,20 @@ export default {
     ray.x += ray.v * dt;
     if (ray.x > W + 40) { ray.x = -40; ray.v = 5 + Math.random() * 3; ray.y = H * (0.42 + Math.random() * 0.14); }
     const [mx, my] = S.par(0.45);
-    g.drawImage(st.rayR[Math.floor(t * 2.2) % 4], Math.round(ray.x) + mx, Math.round(ray.y + Math.sin(t * 0.8) * 3) + my);
+    g.drawImage(st.rayR[Math.floor(t * 2.2) % 4], S.snap(ray.x) + mx, S.snap(ray.y + Math.sin(t * 0.8) * 3) + my);
     if (deepA > 0.2) {
       const an = st.angler;
       an.x += dt * 1.6;
       if (an.x > W + 20) an.x = -24;
       g.globalAlpha = smooth01(0.45, 0.85, d);
-      g.drawImage(an.img, Math.round(an.x) + mx, Math.round(an.y + Math.sin(t * 0.6) * 2) + my);
+      g.drawImage(an.img, S.snap(an.x) + mx, S.snap(an.y + Math.sin(t * 0.6) * 2) + my);
       g.globalAlpha = 1;
     }
     const jf = (j) => Math.floor(t * 3 + j.ph * 2) % 4;
     for (const j of st.jellies) {
       j.y -= j.v * dt * (jf(j) === 1 ? 2.2 : 0.6);
       if (j.y < -20) { j.y = H * 0.9; j.x = W * (0.1 + Math.random() * 0.8); }
-      g.drawImage(st.jelly[jf(j)], Math.round(j.x + Math.sin(t * 0.5 + j.ph) * 3) + mx, Math.round(j.y) + my);
+      g.drawImage(st.jelly[jf(j)], S.snap(j.x + Math.sin(t * 0.5 + j.ph) * 3) + mx, S.snap(j.y) + my);
     }
     const fr = Math.floor(t * 6) % 2;
     for (const s of st.schools) {
@@ -693,7 +696,7 @@ export default {
       if (s.vx < 0 && s.x < -50) s.x = W + 50;
       const set = s.vx > 0 ? st.fishKinds[s.kind].R : st.fishKinds[s.kind].L;
       for (const f of s.fish) {
-        g.drawImage(set[(fr + (f.ph > 3 ? 1 : 0)) % 2], Math.round(s.x + f.dx + Math.sin(t * 1.7 + f.ph) * 2) + mx, Math.round(s.y + f.dy + Math.sin(t * 1.3 + f.ph) * 1.5) + my);
+        g.drawImage(set[(fr + (f.ph > 3 ? 1 : 0)) % 2], S.snap(s.x + f.dx + Math.sin(t * 1.7 + f.ph) * 2) + mx, S.snap(s.y + f.dy + Math.sin(t * 1.3 + f.ph) * 1.5) + my);
       }
     }
     fog(d * 0.4);
@@ -703,7 +706,7 @@ export default {
     st.bubbles.step(dt);
     for (const p of st.bubbles.list) {
       const [bx, by] = S.par(0.6);
-      bubble(g, Math.round(p.x) + bx, Math.round(p.y) + by, p.s);
+      bubble(g, S.snap(p.x) + bx, S.snap(p.y) + by, p.s);
     }
     const [kx, ky] = S.par(0.85);
     for (const k of st.kelp) {
@@ -725,12 +728,12 @@ export default {
     const tilt = pitch > 0.45 ? 2 : pitch < -0.45 ? 0 : 1;
     const sub = st.sub;
     const [sx, sy] = S.par(0.5);
-    st.subX = Math.round(W * 0.5 - sub.w / 2 + Math.sin(t * 0.37) * W * 0.03);
-    st.subY = Math.round(H * 0.36 - sub.h / 2 + Math.sin(t * 1.1) * 1.6 + dive);
+    st.subX = S.snap(W * 0.5 - sub.w / 2 + Math.sin(t * 0.37) * W * 0.03);
+    st.subY = S.snap(H * 0.36 - sub.h / 2 + Math.sin(t * 1.1) * 1.6 + dive);
     const X = st.subX + sx;
     const Y = st.subY + sy - 2;
     st.wake.step(dt);
-    for (const p of st.wake.list) bubble(g, Math.round(p.x) + sx, Math.round(p.y) + sy, p.s);
+    for (const p of st.wake.list) bubble(g, S.snap(p.x) + sx, S.snap(p.y) + sy, p.s);
     // faisceau du projecteur
     g.globalAlpha = 0.18 + d * 0.62;
     g.drawImage(st.beam.c, X + sub.lamp[0], Y + 2 + sub.lamp[1] - st.beam.oy + (tilt - 1));
@@ -770,15 +773,15 @@ export default {
       const k = smooth01(0.3, 0.85, d);
       g.globalAlpha = k;
       for (const j of st.jellies) {
-        const x = Math.round(j.x + Math.sin(t * 0.5 + j.ph) * 3) + mx;
-        const y = Math.round(j.y) + my;
+        const x = S.snap(j.x + Math.sin(t * 0.5 + j.ph) * 3) + mx;
+        const y = S.snap(j.y) + my;
         g.drawImage(st.halo, x - 4, y - 6);
         g.drawImage(st.jellyGlow[jf(j)], x, y);
       }
       if (deepA > 0.2) {
         const an = st.angler;
-        const lx = Math.round(an.x) + mx + 3;
-        const ly = Math.round(an.y + Math.sin(t * 0.6) * 2) + my + 1;
+        const lx = S.snap(an.x) + mx + 3;
+        const ly = S.snap(an.y + Math.sin(t * 0.6) * 2) + my + 1;
         g.globalAlpha = smooth01(0.45, 0.85, d) * (0.7 + 0.3 * Math.sin(t * 3));
         g.drawImage(st.haloG, lx - 5, ly - 5);
         g.fillStyle = '#e8ffc0';
@@ -794,7 +797,7 @@ export default {
       const on = Math.sin(t * 2.5 + p.ph);
       if (on < -0.4) continue;
       g.fillStyle = glowing ? PC[p.k] : on > 0.6 ? '#ffffff' : '#cfefff';
-      g.fillRect(Math.round(p.x) + ppx, Math.round(p.y) + ppy, 1, 1);
+      g.fillRect(S.snap(p.x) + ppx, S.snap(p.y) + ppy, 1, 1);
     }
 
     // --- grosses bulles (plongée, alerte, victoire)
@@ -823,8 +826,10 @@ export default {
       if (q.r < 2) continue;
       const k = 1 - q.r / q.max;
       g.globalAlpha = Math.min(1, k * 1.4);
-      P.ring(g, scx, scy, q.r, C.sonar);
-      if (q.r > 6) P.ring(g, scx, scy, q.r - 3, '#2a8a6a');
+      S.shift(g, scx, scy, () => {
+        P.ring(g, 0, 0, q.r, C.sonar);
+        if (q.r > 6) P.ring(g, 0, 0, q.r - 3, '#2a8a6a');
+      });
       g.globalAlpha = 1;
     }
 

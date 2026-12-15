@@ -1001,8 +1001,8 @@ export default {
     if (sh.x > W + 10) sh.x = -st.airship.w - 20;
     {
       const [ox, oy] = S.par(0.06);
-      const x = Math.round(sh.x) + ox;
-      const y = Math.round(sh.y + Math.sin(t * 0.6) * 1.5) + oy;
+      const x = S.snap(sh.x) + ox;
+      const y = S.snap(sh.y + Math.sin(t * 0.6) * 1.5) + oy;
       const A = st.airship;
       g.drawImage(A.c, x, y);
       const sc = A.screen;
@@ -1014,8 +1014,10 @@ export default {
       g.clip();
       const col = party ? NEONS[Math.floor(t * 6) % NEONS.length] : TUBE.rose;
       const off = Math.floor((t * 8) % (tw + 6));
-      P.text(g, msg, x + sc.x + sc.w - off, y + sc.y, col);
-      P.text(g, msg, x + sc.x + sc.w - off + tw + 6, y + sc.y, col);
+      S.shift(g, x + sc.x, y + sc.y, () => {
+        P.text(g, msg, sc.w - off, 0, col);
+        P.text(g, msg, sc.w - off + tw + 6, 0, col);
+      });
       g.restore();
       if (Math.floor(t * 1.5) % 2) { g.fillStyle = '#ff3c4f'; g.fillRect(x + 1, y + 4, 1, 1); }
     }
@@ -1025,8 +1027,8 @@ export default {
     {
       const [ox, oy] = S.par(0.04);
       g.fillStyle = Math.floor(t * 2) % 2 ? '#ffffff' : '#ff3c4f';
-      g.fillRect(Math.round(pl.x) + ox, pl.y + oy, 1, 1);
-      if (Math.floor(t * 2.6) % 3 === 0) { g.fillStyle = '#7adfff'; g.fillRect(Math.round(pl.x) + ox - 3, pl.y + oy, 1, 1); }
+      g.fillRect(S.snap(pl.x) + ox, pl.y + oy, 1, 1);
+      if (Math.floor(t * 2.6) % 3 === 0) { g.fillStyle = '#7adfff'; g.fillRect(S.snap(pl.x) + ox - 3, pl.y + oy, 1, 1); }
     }
     S.scroll(g, st.cloudsLo, t * (3 + storm * 6) + 90, H * 0.19, 0.05);
 
@@ -1249,7 +1251,7 @@ export default {
         if (car.v > 0 && car.x > W + 40) { car.x = -img.w - 10 - Math.random() * W * 0.6; car.img = st.fleet[(Math.random() * st.fleet.length) | 0]; }
         if (car.v < 0 && car.x < -img.w - 40) { car.x = W + 10 + Math.random() * W * 0.6; car.img = st.fleet[(Math.random() * st.fleet.length) | 0]; }
         const face = car.v > 0 ? 1 : -1;
-        const x = Math.round(car.x) + nx;
+        const x = S.snap(car.x) + nx;
         const y = ly - img.h + ny;
         g.globalAlpha = 0.45;
         g.drawImage(face > 0 ? img.ref.r : img.ref.l, x, ly + ny);
@@ -1270,7 +1272,7 @@ export default {
       if (p.x < -12) p.x = W + 12;
       const f = p.fr[Math.floor(t * 4 + p.ph) % 2];
       const img = p.v > 0 ? f.r : f.l;
-      const x = Math.round(p.x) + nx;
+      const x = S.snap(p.x) + nx;
       const y = st.street + Math.round((st.curb - st.street) * 0.6) - img.height + ny;
       g.drawImage(img, x, y);
       g.globalAlpha = 0.22;
@@ -1294,8 +1296,8 @@ export default {
       rp.t += dt;
       if (rp.t > 0.6) { st.ripples.splice(i, 1); continue; }
       const rr = Math.round(rp.t * (big ? 8 : 5));
-      const x = Math.round(rp.x) + nx;
-      const y = Math.round(rp.y) + ny;
+      const x = S.snap(rp.x) + nx;
+      const y = S.snap(rp.y) + ny;
       g.fillRect(x - rr, y, 1, 1);
       g.fillRect(x + rr, y, 1, 1);
       if (rr > 1) { g.fillRect(x - (rr >> 1), y - 1, rr, 1); g.fillRect(x - (rr >> 1), y + 1, rr, 1); }

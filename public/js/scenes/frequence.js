@@ -513,7 +513,7 @@ export default {
         const i = Math.round(car.x) - st.roadX0;
         const y = st.road[Math.max(0, Math.min(st.road.length - 1, i))];
         if (y == null) continue;
-        const x = Math.round(car.x) + ox;
+        const x = S.snap(car.x) + ox;
         if (car.v > 0) {
           g.fillStyle = '#fff3c4'; g.fillRect(x, y + oy, 1, 1);
           g.fillStyle = '#ffcd75'; g.fillRect(x + 1, y + oy, 1, 1);
@@ -529,7 +529,7 @@ export default {
       const [ox, oy] = S.par(0.5);
       const cx = st.px + ox;
       const cy = st.mast + 1 + oy;
-      if (!noisy || Math.random() < 0.3) {
+      if (!noisy || P.hash(S.n, 1) < 0.3) {
         const maxR = Math.max(W, H) * (0.2 + 0.55 * sig);
         const gap = 30 - sig * 12;
         const speed = 12 + sig * 22;
@@ -559,7 +559,7 @@ export default {
       for (const l of st.lamps) {
         let on = (blink + (l.ph > 0 ? 1 : 0)) % 2 === 0;
         if (st.lock > 0) on = Math.floor(t * 8) % 2 === 0;
-        if (noisy) on = Math.random() < 0.5;
+        if (noisy) on = P.hash(S.n, l.x, l.y) < 0.5;
         const x = l.x + ox;
         const y = l.y + oy;
         if (on) {
@@ -574,7 +574,7 @@ export default {
       const sy = st.cab.sign.y - sgn.height + 3 + oy;
       let lit = sig > 0.15 && !(Math.sin(t * 13) > 0.97);
       if (st.lock > 0) lit = Math.floor(t * 10) % 2 === 0;
-      if (noisy) lit = Math.random() < 0.4;
+      if (noisy) lit = P.hash(S.n, 2) < 0.4;
       if (lit) {
         g.globalAlpha = 0.22; g.fillStyle = '#ff3b3b'; g.fillRect(sx - 3, sy - 3, sgn.width + 6, 15); g.globalAlpha = 1;
       }
@@ -612,16 +612,12 @@ export default {
       st.noise -= dt;
       const n = Math.round(W * H * 0.012);
       const cols = ['#94b0c2', '#566c86', '#f4f4f4', '#333c57'];
+      const rn = P.rng(S.n + 1); // même friture pendant tout un pas
       for (let i = 0; i < n; i++) {
         g.fillStyle = cols[i & 3];
-        g.fillRect((Math.random() * W) | 0, (Math.random() * H) | 0, 1 + (i % 5 === 0 ? 1 : 0), 1);
+        g.fillRect((rn() * W) | 0, (rn() * H) | 0, 1 + (i % 5 === 0 ? 1 : 0), 1);
       }
-      for (let i = 0; i < 3; i++) {
-        const y = (Math.random() * H) | 0;
-        const hh = 1 + ((Math.random() * 4) | 0);
-        const dx = ((Math.random() * 10) | 0) - 5;
-        g.drawImage(g.canvas, 0, y, W, hh, dx, y, W, hh);
-      }
+      for (let i = 0; i < 3; i++) S.smear(g, rn.int(0, H - 5), rn.int(1, 4), rn.int(-5, 4));
     }
   },
 };

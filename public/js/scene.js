@@ -1,10 +1,15 @@
-/* PIXEL TABLE — moteur de décors : une scène pixel art animée par jeu, en basse résolution agrandie sans lissage.
-   Parallaxe (souris, défilement, balancement au repos), particules d'ambiance, fondu tramé entre deux scènes.
+/* PIXEL TABLE — moteur de décors : une scène pixel art animée par jeu, dessinée en gros pixels.
+   Parallaxe (souris, défilement), particules d'ambiance, fondu tramé entre deux scènes.
+
+   Les dessins sont en basse résolution, mais composés à celle de l'écran : un calque glisse d'un pixel d'écran à la fois,
+   pas d'un gros pixel. Les décalages de S.par() sont donc fractionnaires : ne jamais arrondir APRÈS les avoir ajoutés
+   (Math.round(x) + ox, et non Math.round(x + ox)), et passer par S.at() pour les primitives de pix.js, qui arrondissent.
 
    Une scène est un module de public/js/scenes/<id>.js :
      export default {
        init(S)                  -> état : construit les calques (S.layer, S.strip) et les émetteurs (S.emitter)
-       frame(g, S, st)          : dessine une image complète (S.t = secondes, S.dt, S.mx / S.my = parallaxe, S.p = paramètres)
+       frame(g, S, st)          : dessine une image complète (S.t = secondes, S.dt, S.mx / S.my = parallaxe, S.p = paramètres,
+                                  S.n = compteur à 30 pas par seconde, pour les clignotements et les tirages au sort ; S.tic = nouveau pas)
        pulse(S, st, kind, data) : (facultatif) réagit à un événement du jeu
      };
    Unités : pixels basse résolution ; vitesses en pixels par seconde. */
@@ -78,11 +83,12 @@ class Emitter {
     }
   }
   draw(g, depth = 0) {
-    const [ox, oy] = this.S.par(depth);
+    const S = this.S;
+    const [ox, oy] = S.par(depth);
     for (const p of this.list) {
-      const x = Math.round(p.x) + ox;
-      const y = Math.round(p.y) + oy;
-      if (this.drawFn) this.drawFn(g, p, x, y, this.S);
+      const x = S.snap(p.x) + ox;
+      const y = S.snap(p.y) + oy;
+      if (this.drawFn) this.drawFn(g, p, x, y, S);
       else { g.fillStyle = p.c; g.fillRect(x, y, p.s, p.s); }
     }
   }
@@ -95,7 +101,7 @@ class View {
   constructor(W, H, PX, id) {
     this.W = W;
     this.H = H;
-    this.PX = PX;
+    this.PX = PX; // pixels d'écran par pixel de décor
     this.id = id;
     this.maxX = Math.max(2, Math.round(W * 0.05)); // décalage maximal d'un calque de profondeur 1
     this.maxY = Math.max(2, Math.round(H * 0.045));
@@ -103,7 +109,8 @@ class View {
     this.my = 0;
     this.t = 0;
     this.dt = 0;
-    this.n = 0; // numéro d'image
+    this.n = 0; // pas de 1/30 s, quelle que soit la cadence d'affichage
+    this.tic = false; // vrai sur la première image de chaque pas : pour ce qui se produit « à chaque pas »
     this.p = {}; // paramètres lissés (scene.param)
     this.rand = rng(hashStr(id));
     this.reduced = reduceMotion;
@@ -124,9 +131,32 @@ class View {
   }
   // un navigateur à court de mémoire peut effacer un canvas hors écran sans prévenir
   blank() { return this.probes.some(([g, x, y]) => !g.getImageData(x, y, 1, 1).data[3]); }
-  // décalage en pixels d'un calque : profondeur 0 = infini (fixe), 1 = premier plan
+  // arrondi au pixel d'écran (une fraction de pixel de décor)
+  snap(v) { return Math.round(v * this.PX) / this.PX; }
+  // décalage d'un calque : profondeur 0 = infini (fixe), 1 = premier plan
   par(depth) {
-    return [Math.round(-this.mx * this.maxX * depth), Math.round(-this.my * this.maxY * depth)];
+    return [this.snap(-this.mx * this.maxX * depth), this.snap(-this.my * this.maxY * depth)];
+  }
+  // dessine dans un repère décalé : draw() y travaille en coordonnées entières, les primitives de pix.js restent calées
+  shift(g, x, y, draw) {
+    g.save();
+    g.translate(x, y);
+    draw();
+    g.restore();
+  }
+  // idem, dans le repère d'un calque
+  at(g, depth, draw) { this.shift(g, ...this.par(depth), draw); }
+  // décale une tranche horizontale de l'image déjà dessinée (friture, interférences)
+  smear(g, y, h, dx) {
+    const c = g.canvas;
+    const T = g.getTransform();
+    const top = Math.round(y * T.d + T.f);
+    const hh = Math.round(h * T.d);
+    if (top < 0 || top + hh > c.height) return;
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(c, 0, top, c.width, hh, Math.round(dx * T.a), top, c.width, hh);
+    g.restore();
   }
   // calque fixe plus grand que l'écran. draw(g, b) dessine en coordonnées écran ; b = { x0, y0, x1, y1 } bornes à couvrir
   layer(depth, draw) {
@@ -141,7 +171,7 @@ class View {
   }
   blit(g, L, dx = 0, dy = 0) {
     const [ox, oy] = this.par(L.depth);
-    g.drawImage(L.c, -L.mx + ox + Math.round(dx), -L.my + oy + Math.round(dy));
+    g.drawImage(L.c, -L.mx + ox + this.snap(dx), -L.my + oy + this.snap(dy));
   }
   // bande répétable horizontalement (nuages, vagues…) : draw(g, w, h)
   strip(w, h, draw) {
@@ -154,7 +184,7 @@ class View {
   scroll(g, tile, x, y, depth = 0) {
     const [ox, oy] = this.par(depth);
     const tw = tile.width;
-    let sx = Math.round(-x + ox) % tw;
+    let sx = (ox - this.snap(x)) % tw;
     if (sx > 0) sx -= tw;
     for (; sx < this.W; sx += tw) g.drawImage(tile, sx, Math.round(y) + oy);
   }
@@ -165,7 +195,7 @@ class View {
 // Scène : un canvas, une scène, une boucle
 // ---------------------------------------------------------------------------
 const stages = new Set();
-const ptr = { x: 0, y: 0, tx: 0, ty: 0, last: -1e9 };
+const ptr = { x: 0, y: 0, tx: 0, ty: 0 }; // position lissée et cible, dans [-1, 1]
 let scrollF = 0;
 
 // motifs de fondu tramé (16 niveaux)
@@ -184,15 +214,17 @@ function dissolvePatterns(g) {
 }
 
 class Stage {
+  // px : pixels de canvas par pixel de décor
   // virtual : [largeur, hauteur] d'une scène plus grande que le canvas, dont on ne montre qu'une fenêtre
   // centrée sur le point d'intérêt de la scène (module.focus = [fx, fy], fractions de l'écran)
-  constructor(canvas, { main = false, fps = 30, virtual = null } = {}) {
+  constructor(canvas, { main = false, fps = 60, virtual = null, px = 1 } = {}) {
     this.canvas = canvas;
-    this.g = canvas.getContext('2d', { willReadFrequently: true });
+    this.g = canvas.getContext('2d');
     this.main = main;
     this.fps = fps;
+    this.top = fps; // cadence visée quand la machine suit
+    this.px = px;
     this.virtual = virtual;
-    this.buf = null;
     this.id = null;
     this.want = null;
     this.mod = null;
@@ -205,33 +237,34 @@ class Stage {
     this.last = 0;
     this.running = true;
     this.dirty = true;
-    this.auto = 0; // balancement automatique (vignettes)
+    this.blend = main ? 1 : 0; // une vignette part du décor centré (sa couverture fixe), puis rejoint la parallaxe de la page
+    this.frames = 0;
+    this.cost = 0; // coût moyen d'une image (ms)
+    this.lag = 0; // écart moyen entre deux images affichées (ms)
     if (main) this.fit();
     stages.add(this);
   }
+  // canvas à la taille de son bloc, 1 pixel de canvas = 1 pixel CSS. Renvoie vrai si elle a changé.
   fit() {
-    const PX = pixelSize();
-    const W = Math.ceil(innerWidth / PX);
-    const H = Math.ceil(innerHeight / PX);
-    if (this.canvas.width !== W || this.canvas.height !== H) {
-      this.canvas.width = W;
-      this.canvas.height = H;
-    }
-    this.PX = PX;
+    if (this.main) this.px = pixelSize();
+    const w = Math.max(8, Math.round(this.canvas.clientWidth || (this.main ? innerWidth : 0)));
+    const h = Math.max(8, Math.round(this.canvas.clientHeight || (this.main ? innerHeight : 0)));
+    if (this.canvas.width === w && this.canvas.height === h) return false;
+    this.canvas.width = w;
+    this.canvas.height = h;
+    return true;
   }
+  // taille visible, en pixels de décor
+  get size() { return [Math.ceil(this.canvas.width / this.px), Math.ceil(this.canvas.height / this.px)]; }
   build() {
     if (!this.mod) return;
-    let { width: W, height: H } = this.canvas;
+    let [W, H] = this.size;
     if (this.virtual) {
       W = Math.max(W, Math.round(this.virtual[0]));
       H = Math.max(H, Math.round(this.virtual[1]));
-      if (!this.buf || this.buf.c.width !== W || this.buf.c.height !== H) {
-        const [c, g] = mk(W, H);
-        this.buf = { c, g };
-      }
-    } else this.buf = null;
+    }
     const old = this.S;
-    this.S = new View(W, H, this.PX || 3, this.id);
+    this.S = new View(W, H, this.px, this.id);
     if (old && old.id === this.id) { this.S.t = old.t; this.S.p = old.p; this.S.mx = old.mx; this.S.my = old.my; }
     else for (const [k, v] of Object.entries(this.params)) this.S.p[k] = v;
     try {
@@ -256,6 +289,9 @@ class Stage {
       this.fade = 0;
       this.fadeLvl = 0;
     }
+    this.fps = this.top; // nouveau décor : on lui redonne sa chance à pleine cadence
+    this.cost = 0;
+    this.lag = 0;
     this.id = id;
     this.mod = mod;
     this.params = {};
@@ -276,28 +312,45 @@ class Stage {
     if (!this.mod || !this.S) return;
     if (reduceMotion && !this.dirty) return;
     if (!this.running && !this.dirty) return;
-    const step = 1000 / this.fps;
-    if (now - this.last < step - 2 && !this.dirty) return;
-    const dt = Math.min(0.1, this.last ? (now - this.last) / 1000 : 1 / this.fps);
+    // à pleine cadence, on suit l'écran (un sur deux au-delà de 110 Hz) ; sinon, marge pour les arrondis de l'horloge
+    const step = this.fps >= 60 ? 9 : 1000 / this.fps - 2;
+    const gap = now - this.last;
+    if (gap < step && !this.dirty) return;
+    const dt = Math.min(0.1, this.last ? gap / 1000 : 1 / this.fps);
     this.last = now;
     const S = this.S;
     S.dt = reduceMotion ? 0 : dt;
     S.t += S.dt;
-    S.n++;
+    const n = Math.floor(S.t * 30);
+    S.tic = n !== S.n;
+    S.n = n;
+    this.frames++;
     // calque vidé : on redessine le décor (mouvement réduit : images rares, on vérifie à chacune sauf la première)
-    if ((reduceMotion ? S.n > 1 : S.n % 60 === 0) && S.blank()) return this.build();
-    if (this.main) {
-      S.mx = clamp(ptr.x, -1, 1);
-      S.my = clamp(ptr.y * 0.5 + scrollF * 0.8, -1, 1);
-    } else if (this.auto) {
-      S.mx = Math.sin(S.t * 0.8) * 0.7;
-      S.my = Math.sin(S.t * 0.5) * 0.4;
+    if ((reduceMotion ? this.frames > 1 : this.frames % 120 === 0) && S.blank()) return this.build();
+    if (!reduceMotion) {
+      // toutes les scènes partagent la même parallaxe : une vignette bouge d'un bloc avec le décor de la page
+      this.blend = Math.min(1, this.blend + dt / 0.6);
+      const k = this.blend * this.blend * (3 - 2 * this.blend);
+      S.mx = ptr.x * k;
+      S.my = (ptr.y + scrollF) * 0.5 * k;
     }
     for (const k of Object.keys(this.params)) {
       const cur = S.p[k] ?? this.params[k];
       S.p[k] = reduceMotion ? this.params[k] : cur + (this.params[k] - cur) * Math.min(1, dt * 2.5);
     }
-    const g = this.buf ? this.buf.g : this.g;
+    const g = this.g;
+    const px = this.px;
+    const { width: cw, height: ch } = this.canvas;
+    let sx = 0;
+    let sy = 0;
+    if (this.virtual) {
+      // fenêtre centrée sur le point d'intérêt, sans sortir de la scène
+      const [fx, fy] = this.mod.focus || [0.5, 0.4];
+      const [vw, vh] = this.size;
+      sx = Math.round(clamp(fx * S.W - vw / 2, 0, S.W - vw));
+      sy = Math.round(clamp(fy * S.H - vh / 2, 0, S.H - vh));
+    }
+    g.setTransform(px, 0, 0, px, -sx * px, -sy * px);
     g.imageSmoothingEnabled = false;
     const t0 = performance.now();
     try {
@@ -306,21 +359,16 @@ class Stage {
       console.error(`décor « ${this.id} » : frame`, e);
       this.mod = FALLBACK;
     }
-    // machine lente : on baisse la cadence du décor plutôt que de ralentir le jeu (30 → 20 → 12 images / s)
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    // machine lente : on baisse la cadence du décor plutôt que de ralentir le jeu (60 → 30 → 20 → 12 images / s)
     if (this.main) {
-      this.cost = this.cost == null ? 0 : this.cost * 0.95 + (performance.now() - t0) * 0.05;
-      if (S.n % 90 === 0) this.fps = this.cost > 14 ? 12 : this.cost > 7 ? 20 : 30;
-    }
-    if (this.buf) {
-      // fenêtre centrée sur le point d'intérêt, sans sortir de la scène
-      const [fx, fy] = this.mod.focus || [0.5, 0.4];
-      const cw = this.canvas.width;
-      const ch = this.canvas.height;
-      const sx = Math.round(clamp(fx * S.W - cw / 2, 0, S.W - cw));
-      const sy = Math.round(clamp(fy * S.H - ch / 2, 0, S.H - ch));
-      this.g.imageSmoothingEnabled = false;
-      this.g.drawImage(this.buf.c, -sx, -sy);
-      return void (this.dirty = false);
+      this.cost = this.cost * 0.95 + (performance.now() - t0) * 0.05;
+      if (gap < 250) this.lag = this.lag * 0.95 + gap * 0.05;
+      if (this.frames % 90 === 0) {
+        // l'écran ne suit plus (rendu trop lourd hors script) : 30 images / s régulières jusqu'au prochain décor
+        const late = this.fps < 60 || this.lag > 22;
+        this.fps = this.cost > 24 ? 12 : this.cost > 14 ? 20 : this.cost > 7 || late ? 30 : 60;
+      }
     }
     if (this.prev) {
       this.fade += dt / 0.7;
@@ -328,13 +376,15 @@ class Stage {
       if (lvl > this.fadeLvl) {
         const pg = this.prev.g;
         pg.globalCompositeOperation = 'destination-out';
+        pg.setTransform(px, 0, 0, px, 0, 0);
         pg.fillStyle = dissolvePatterns(g)[lvl - 1];
         pg.fillRect(0, 0, this.prev.c.width, this.prev.c.height);
+        pg.setTransform(1, 0, 0, 1, 0, 0);
         pg.globalCompositeOperation = 'source-over';
         this.fadeLvl = lvl;
       }
       if (lvl >= 16) this.prev = null;
-      else g.drawImage(this.prev.c, 0, 0, this.canvas.width, this.canvas.height);
+      else g.drawImage(this.prev.c, 0, 0, cw, ch);
     }
     this.dirty = false;
   }
@@ -342,25 +392,27 @@ class Stage {
 }
 
 let cssKey = '';
+let loopAt = 0;
+// rapproche v de sa cible, puis l'y pose : pas de derniers pixels qui s'égrènent
+const approach = (v, to, k) => (Math.abs(to - v) < 0.004 ? to : v + (to - v) * k);
 function loop(now) {
-  // parallaxe : la souris, ou un lent balancement quand elle ne bouge plus (ou sur écran tactile)
-  const idle = now - ptr.last > 6000;
-  const t = now / 1000;
-  const tx = idle ? Math.sin(t * 0.21) * 0.55 : ptr.tx;
-  const ty = idle ? Math.sin(t * 0.13) * 0.4 : ptr.ty;
-  const k = idle ? 0.02 : 0.09;
-  ptr.x += (tx - ptr.x) * k;
-  ptr.y += (ty - ptr.y) * k;
-  const max = document.documentElement.scrollHeight - innerHeight;
-  scrollF += ((max > 4 ? clamp(scrollY / max) : 0) - scrollF) * 0.15;
+  // même vitesse de lissage quelle que soit la fréquence de l'écran
+  const k = 1 - Math.exp(-Math.min(0.1, (now - loopAt) / 1000) / 0.14);
+  loopAt = now;
   if (!reduceMotion) {
-    // exposé au CSS pour la parallaxe des éléments de page (par pas, pour limiter les recalculs de style)
-    const key = `${Math.round(ptr.x * 40)}:${Math.round(ptr.y * 40)}`;
+    ptr.x = approach(ptr.x, ptr.tx, k);
+    ptr.y = approach(ptr.y, ptr.ty, k);
+    // rapporté à la hauteur de l'écran, pas de la page : le décor ne bouge pas quand le contenu s'allonge
+    scrollF = approach(scrollF, clamp(scrollY / innerHeight), k);
+    // exposé au CSS pour les éléments de page, en pixels entiers comme les calques du décor
+    const x = Math.round(ptr.x * -10);
+    const y = Math.round(ptr.y * -6);
+    const key = `${x}:${y}`;
     if (key !== cssKey) {
       cssKey = key;
       const rs = document.documentElement.style;
-      rs.setProperty('--mx', (Math.round(ptr.x * 40) / 40).toFixed(3));
-      rs.setProperty('--my', (Math.round(ptr.y * 40) / 40).toFixed(3));
+      rs.setProperty('--par-x', `${x}px`);
+      rs.setProperty('--par-y', `${y}px`);
     }
   }
   for (const s of stages) s.tick(now);
@@ -371,7 +423,6 @@ addEventListener('pointermove', (e) => {
   if (e.pointerType === 'touch') return;
   ptr.tx = (e.clientX / innerWidth) * 2 - 1;
   ptr.ty = (e.clientY / innerHeight) * 2 - 1;
-  ptr.last = performance.now();
 }, { passive: true });
 
 // ---------------------------------------------------------------------------
@@ -383,10 +434,7 @@ let resizeTimer = null;
 addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    if (!mainStage) return;
-    const { width, height } = mainStage.canvas;
-    mainStage.fit();
-    if (mainStage.canvas.width !== width || mainStage.canvas.height !== height) mainStage.build();
+    if (mainStage?.fit()) mainStage.build();
   }, 120);
 });
 requestAnimationFrame(loop);
@@ -404,29 +452,22 @@ export const scene = {
 };
 
 // Vignette animée : la même scène dans un petit canvas (bandeau de la table, tuile survolée, règles).
-//   fit : le canvas prend la taille de son bloc (1 pixel de décor = `px` pixels CSS), suivie au redimensionnement
+//   fit : le canvas prend la taille de son bloc, suivie au redimensionnement ; sinon, sa taille est en pixels de décor
+//   px : pixels d'écran par pixel de décor
 //   virtual : [w, h] taille de la scène complète, dont le canvas montre la partie intéressante (module.focus)
 // Renvoie { play(on), destroy() }.
-export function thumbnail(canvas, id, { fps = 12, fit = false, virtual = null, px = 3 } = {}) {
-  const size = () => {
-    if (!fit) return false;
-    const w = Math.max(8, Math.round(canvas.clientWidth / px));
-    const h = Math.max(8, Math.round(canvas.clientHeight / px));
-    if (canvas.width === w && canvas.height === h) return false;
-    canvas.width = w;
-    canvas.height = h;
-    return true;
-  };
-  size();
-  const virt = () => (typeof virtual === 'function' ? virtual(canvas.width, canvas.height) : virtual);
-  const s = new Stage(canvas, { fps, virtual: virt() });
-  s.PX = px;
+export function thumbnail(canvas, id, { fps = 60, fit = false, virtual = null, px = 3 } = {}) {
+  const s = new Stage(canvas, { fps, px });
+  if (fit) s.fit();
+  else { canvas.width *= px; canvas.height *= px; }
+  const virt = () => (typeof virtual === 'function' ? virtual(...s.size) : virtual);
+  s.virtual = virt();
   s.running = false;
   s.set(id);
-  const onResize = () => { if (size()) { s.virtual = virt(); s.build(); } };
+  const onResize = () => { if (s.fit()) { s.virtual = virt(); s.build(); } };
   if (fit) addEventListener('resize', onResize);
   return {
-    play(on) { s.running = !!on && !reduceMotion; s.auto = on ? 1 : 0; s.dirty = true; },
+    play(on) { s.running = !!on && !reduceMotion; s.dirty = true; },
     refit: onResize,
     destroy() { s.destroy(); removeEventListener('resize', onResize); },
   };
@@ -441,7 +482,6 @@ export function cover(id, w = 80, h = 48, virtual = [176, 110]) {
       const [c] = mk(w, h);
       const s = new Stage(c, { virtual });
       stages.delete(s); // hors boucle : une seule image
-      s.PX = 3;
       s.set(id).then(() => {
         if (s.S) s.S.t = 3;
         s.dirty = true;

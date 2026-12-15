@@ -692,7 +692,7 @@ export default {
       b.y += b.vy * dt;
       b.vy *= 1 - dt * 0.5;
       if (b.x > W + 12 || b.x < -40 || b.y < -8) { st.birds.splice(i, 1); continue; }
-      g.drawImage(st.bird[Math.floor(t * 6 + b.ph) % 3], Math.round(b.x) + bx, Math.round(b.y) + by);
+      g.drawImage(st.bird[Math.floor(t * 6 + b.ph) % 3], S.snap(b.x) + bx, S.snap(b.y) + by);
     }
 
     S.blit(g, st.mid);
@@ -719,7 +719,7 @@ export default {
       let c = st.glows.get(key);
       if (!c) { c = glow(rad, color); st.glows.set(key, c); }
       g.globalAlpha = a;
-      g.drawImage(c, Math.round(x) - rad, Math.round(y) - rad);
+      g.drawImage(c, S.snap(x) - rad, S.snap(y) - rad);
       g.globalAlpha = 1;
     };
     const d8 = st.sign;
@@ -727,7 +727,7 @@ export default {
     const col8 = f8 > 0 ? NEON[st.suit] : hue || '#ff4f7b';
     if (f8 > 0 || party || flick(t, 3)) {
       halo(col8, d8.R * 2, d8.cx + nx, d8.cy + nyo, Math.min(1, 0.55 + f8 * 0.45));
-      eight(g, d8.cx + nx, d8.cy + nyo, d8.R, col8, f8 > 0.4 ? '#ffffff' : '#ffd0dc');
+      S.at(g, 0.55, () => eight(g, d8.cx, d8.cy, d8.R, col8, f8 > 0.4 ? '#ffffff' : '#ffd0dc'));
     }
     if (f8 > 0) {
       const len = d8.R * (1.4 + (1 - f8) * 2);
@@ -735,7 +735,7 @@ export default {
         const ang = (a * Math.PI) / 4 + t * 2;
         const ca = Math.cos(ang);
         const sa = Math.sin(ang);
-        P.line(g, d8.cx + nx + ca * (d8.R + 3), d8.cy + nyo + sa * (d8.R + 3), d8.cx + nx + ca * (d8.R + 3 + len), d8.cy + nyo + sa * (d8.R + 3 + len), a % 2 ? '#fff3d4' : col8);
+        S.at(g, 0.55, () => P.line(g, d8.cx + ca * (d8.R + 3), d8.cy + sa * (d8.R + 3), d8.cx + ca * (d8.R + 3 + len), d8.cy + sa * (d8.R + 3 + len), a % 2 ? '#fff3d4' : col8));
       }
       st.flash8 = Math.max(0, f8 - dt * 0.8);
     }
@@ -750,7 +750,7 @@ export default {
     const op = d8.open;
     if (st.blink > 0 ? Math.floor(t * 10) % 2 === 0 : t % 2.4 < 1.8) {
       halo(hue || '#4ff0e0', Math.round(op.w * 0.6), op.cx + nx, op.cy + nyo, 0.4);
-      P.text(g, 'OPEN', op.x + nx, op.y + nyo, hue || '#4ff0e0', { scale: op.sc });
+      S.at(g, 0.55, () => P.text(g, 'OPEN', op.x, op.y, hue || '#4ff0e0', { scale: op.sc }));
     }
     if (st.blink > 0) st.blink -= dt;
     if (st.warn > 0) st.warn = Math.max(0, st.warn - dt);
@@ -759,7 +759,7 @@ export default {
     halo(hue || '#ffe14f', Math.round(dn.w * 0.55), dn.x + dn.w / 2 + nx, dn.y + dn.sc * 2.5 + nyo, 0.3);
     for (let i = 0; i < 5; i++) {
       if (i === 2 && !nOk) continue;
-      P.text(g, 'DINER'[i], dn.x + i * 4 * dn.sc + nx, dn.y + nyo, hue || '#ffe14f', { scale: dn.sc });
+      S.at(g, 0.55, () => P.text(g, 'DINER'[i], dn.x + i * 4 * dn.sc, dn.y, hue || '#ffe14f', { scale: dn.sc }));
     }
 
     // la nationale
@@ -787,9 +787,9 @@ export default {
           car.x = car.v > 0 ? -car.img.w - 8 - Math.random() * W * 0.7 : W + 8 + Math.random() * W * 0.7;
         }
         const face = car.v === 0 ? st.dir : Math.sign(car.v);
-        const x = Math.round(car.x) + nx;
+        const x = S.snap(car.x) + nx;
         drawCar(car.img, x, laneY[lane] + 1 + nyo, face, turning || Math.abs(car.v) < car.sp * 0.5);
-        if (st.skid > 0 && dt > 0 && Math.random() < 0.5) { // demi-tour : les pneus fument
+        if (st.skid > 0 && S.tic && Math.random() < 0.5) { // demi-tour : les pneus fument
           st.puffs.add(1, (p) => { p.x = car.x + car.img.w / 2; p.y = laneY[lane]; p.vx = (Math.random() - 0.5) * 16; p.vy = -3 - Math.random() * 7; p.life = p.max = 0.4 + Math.random() * 0.4; p.c = Math.random() < 0.5 ? '#c8d8e4' : '#8fa8c2'; });
         }
       }
@@ -798,7 +798,7 @@ export default {
       const k = st.rush;
       k.x += k.v * dt;
       const face = Math.sign(k.v);
-      const x = Math.round(k.x) + nx;
+      const x = S.snap(k.x) + nx;
       const y = laneY[1] + 2 + nyo;
       drawCar(k.img, x, y, face, false);
       if (k.cop) {
@@ -808,13 +808,13 @@ export default {
         g.fillRect(x + (k.img.w >> 1) - 1, y - k.img.h - 1, big ? 3 : 2, big ? 2 : 1);
       } else {
         // « +N » peint sur la remorque, klaxon devant la cabine
-        P.text(g, `+${k.n}`, x + Math.round(k.img.w * (face > 0 ? 0.32 : 0.68)), y - k.img.h + (big ? 2 : 1), '#d9456b', { align: 'center', scale: big ? 2 : 1 });
+        S.shift(g, x, y, () => P.text(g, `+${k.n}`, Math.round(k.img.w * (face > 0 ? 0.32 : 0.68)), -k.img.h + (big ? 2 : 1), '#d9456b', { align: 'center', scale: big ? 2 : 1 }));
         if (Math.floor(t * 12) % 2) {
           g.fillStyle = '#fff3d4';
           for (let i = 1; i <= 3; i++) g.fillRect(face > 0 ? x + k.img.w + 1 + i * 3 : x - 2 - i * 3, y - Math.round(k.img.h * 0.55) - i, 1, i * 2 + 1);
         }
       }
-      if (dt > 0) {
+      if (S.tic) {
         st.puffs.add(2, (p) => { p.x = k.x + (face > 0 ? 2 : k.img.w - 2); p.y = laneY[1]; p.vx = -face * (10 + Math.random() * 22); p.vy = -4 - Math.random() * 10; p.life = p.max = 0.5 + Math.random() * 0.5; p.c = Math.random() < 0.5 ? '#e08a52' : '#7a3344'; });
       }
       if (k.x > W + 70 || k.x < -k.img.w - 70) st.rush = null;
@@ -829,7 +829,7 @@ export default {
       w.x += w.v * dt;
       if (w.x > W + 12) w.x = -12 - Math.random() * W * 0.5;
       const img = st.weedImg[Math.floor(t * w.v * 0.22 + w.ph) % 2];
-      g.drawImage(img, Math.round(w.x) + wx, Math.round(w.y - Math.abs(Math.sin(t * w.hf + w.ph)) * w.hop) + wy - img.height);
+      g.drawImage(img, S.snap(w.x) + wx, S.snap(w.y - Math.abs(Math.sin(t * w.hf + w.ph)) * w.hop) + wy - img.height);
     }
     st.dust.step(dt);
     st.dust.draw(g, 0.9);

@@ -231,8 +231,8 @@ export default {
       if (gi.x < -30) gi.x = W + 30;
       const img = st.giraffes[(fr + Math.floor(gi.ph)) % 2];
       const y = st.hz + 14 + Math.round(gi.ph) - img.height;
-      if (gi.s > 0) g.drawImage(img, Math.round(gi.x) + px, y + py);
-      else { g.save(); g.translate(Math.round(gi.x) + px + img.width, y + py); g.scale(-1, 1); g.drawImage(img, 0, 0); g.restore(); }
+      if (gi.s > 0) g.drawImage(img, S.snap(gi.x) + px, y + py);
+      else { g.save(); g.translate(S.snap(gi.x) + px + img.width, y + py); g.scale(-1, 1); g.drawImage(img, 0, 0); g.restore(); }
     }
     // oiseaux
     if (st.flock > 0 && st.birds.length < 60) {
@@ -250,7 +250,7 @@ export default {
       b.y += b.vy * S.dt;
       b.vy *= 1 - S.dt * 0.5;
       if (b.x > W + 12 || b.x < -60 || b.y < -8) { st.birds.splice(i, 1); continue; }
-      g.drawImage(st.bird[Math.floor(t * 6 + b.ph) % 3], Math.round(b.x) + bx, Math.round(b.y) + by);
+      g.drawImage(st.bird[Math.floor(t * 6 + b.ph) % 3], S.snap(b.x) + bx, S.snap(b.y) + by);
     }
     S.blit(g, st.near);
     st.dust.step(S.dt);

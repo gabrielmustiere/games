@@ -529,9 +529,9 @@ export default {
       { x: fx0 - 1, y: Math.round(H * 0.66) + Math.round(ws * 0.9) - 5, d: 1.25, ph: 1, h: 4 },
       { x: W - fx0 - 1, y: Math.round(H * 0.72) + Math.round(ws * 0.9) - 5, d: 1.25, ph: 2, h: 5 },
     ];
-    st.candleBody = (g, c, ox, oy) => {
-      P.rect(g, c.x - 1 + ox, c.y + 1 + oy, 3, c.h, NIGHT[5]);
-      P.px(g, c.x + 1 + ox, c.y + 2 + oy, ST[3]);
+    st.candleBody = (g, c) => {
+      P.rect(g, c.x - 1, c.y + 1, 3, c.h, NIGHT[5]);
+      P.px(g, c.x + 1, c.y + 2, ST[3]);
     };
 
     // --- brume : bande tramée répétable ---
@@ -568,7 +568,7 @@ export default {
         p.gold = r() < goldP;
         p.ph = r() * 6;
       },
-      tick: (p) => { p.vx += Math.sin(p.age * 2 + p.ph) * 0.05; },
+      tick: (p, dt) => { p.vx += Math.sin(p.age * 2 + p.ph) * dt * 1.5; },
       draw: (g, p, x, y) => {
         const dim = p.life < 1 || p.age < 0.4;
         if (p.life < 0.5 && Math.floor(p.life * 10) % 2) return;
@@ -685,7 +685,7 @@ export default {
       if (q.life <= 0) { st.meteors.splice(i, 1); continue; }
       for (let k = 0; k < 7; k++) {
         g.fillStyle = k === 0 ? NIGHT[6] : k < 3 ? q.c : NIGHT[2];
-        g.fillRect(Math.round(q.x - q.vx * k * 0.012) + sx, Math.round(q.y - q.vy * k * 0.012) + sy, 1, 1);
+        g.fillRect(S.snap(q.x - q.vx * k * 0.012) + sx, S.snap(q.y - q.vy * k * 0.012) + sy, 1, 1);
       }
     }
     // --- soleil et lune ---
@@ -730,7 +730,7 @@ export default {
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       if (b.x > W + 10) { st.birds.splice(i, 1); continue; }
-      g.drawImage(st.crow[Math.floor(t * 5 + b.ph) % 2], Math.round(b.x) + bx, Math.round(b.y) + by);
+      g.drawImage(st.crow[Math.floor(t * 5 + b.ph) % 2], S.snap(b.x) + bx, S.snap(b.y) + by);
     }
     // --- l'observatoire ---
     S.blit(g, st.aura);
@@ -755,8 +755,10 @@ export default {
       if (w.age > 1.1) { st.waves.splice(i, 1); continue; }
       const rad = Math.round(st.R * 1.15 + w.age * st.R * 2.6);
       if (w.age > 0.7 && Math.floor(w.age * 20) % 2) continue;
-      P.ring(g, st.cx + px, st.cy + py, rad, w.c);
-      if (w.age < 0.5) P.ring(g, st.cx + px, st.cy + py, Math.max(1, rad - 3), NIGHT[6]);
+      S.at(g, 0.45, () => {
+        P.ring(g, st.cx, st.cy, rad, w.c);
+        if (w.age < 0.5) P.ring(g, st.cx, st.cy, Math.max(1, rad - 3), NIGHT[6]);
+      });
     }
     // pierres flottantes
     for (const s of st.stones) {
@@ -805,8 +807,7 @@ export default {
     // premier plan
     S.blit(g, st.fore);
     for (const c of st.foreCandles) {
-      const [ox, oy] = S.par(c.d);
-      st.candleBody(g, c, ox, oy);
+      S.at(g, c.d, () => st.candleBody(g, c));
       flame(c);
     }
     S.scroll(g, st.mistFront, -t * 5, H - st.mistFront.height * 0.8, 1.1);

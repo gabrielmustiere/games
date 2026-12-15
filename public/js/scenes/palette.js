@@ -727,14 +727,14 @@ export default {
     const bt = st.boat;
     bt.x += dt * 1.6;
     if (bt.x > W + 12) bt.x = -12;
-    g.drawImage(bt.img, Math.round(bt.x) + sx, bt.y - bt.img.height + 2 + sy + (Math.sin(t * 1.4) > 0.6 ? 1 : 0));
+    g.drawImage(bt.img, S.snap(bt.x) + sx, bt.y - bt.img.height + 2 + sy + (Math.sin(t * 1.4) > 0.6 ? 1 : 0));
     // goélands
     const [gx, gyy] = S.par(0.12);
     for (const q of st.gulls) {
       q.x += q.v * dt;
       if (q.x > W + 10) q.x = -10;
       if (q.x < -10) q.x = W + 10;
-      g.drawImage(st.gull[Math.floor(t * 2 + q.v) % 2 ? 1 : 0], Math.round(q.x) + gx, Math.round(q.y + Math.sin(t * 0.6 + q.v) * 2) + gyy);
+      g.drawImage(st.gull[Math.floor(t * 2 + q.v) % 2 ? 1 : 0], S.snap(q.x) + gx, S.snap(q.y + Math.sin(t * 0.6 + q.v) * 2) + gyy);
     }
     S.blit(g, st.town);
     S.blit(g, st.parapet);
@@ -801,39 +801,41 @@ export default {
     const cheer = st.cheer > 0;
     if (st.cheer > 0) st.cheer -= dt;
     const hop = (walking && Math.floor(t * 6) % 2) || (cheer && Math.floor(t * 5) % 2) ? 1 : 0;
-    const px0 = Math.round(pt.x) + wx;
-    const py0 = Math.round(pt.y) - ph + wy - hop;
-    g.drawImage(pt.img, px0, py0);
-    // le bras et le pinceau
-    const shx = px0 + (big ? 8 : 4);
-    const shy = py0 + (big ? 7 : 4);
-    const reach = big ? 6 : 4;
-    let hx;
-    let hy;
-    if (cheer || finished) { hx = shx + 1; hy = shy - reach; } else {
-      const ax = tx + wx - shx;
-      const ay = ty + wy - shy;
-      const al = Math.max(1, Math.hypot(ax, ay));
-      const k = Math.min(1, reach / al);
-      const wig = walking ? 0 : 1;
-      hx = Math.round(shx + ax * k + Math.sin(t * 7) * 1.2 * wig);
-      hy = Math.round(shy + ay * k + Math.cos(t * 5) * wig);
-    }
-    P.line(g, shx, shy, hx, hy, PAINTER_C.w, big ? 2 : 1);
-    P.px(g, hx, hy, PAINTER_C.s);
-    const tipC = st.colors[last];
-    P.px(g, hx + 1, hy - 1, WOOD[2]);
-    P.px(g, hx + 2, hy - 2, st.glow > 0 && Math.floor(t * 10) % 2 ? '#ffffff' : tipC);
-    if (cheer) { P.line(g, px0 + 1, shy, px0 - 1, shy - reach, PAINTER_C.w, big ? 2 : 1); P.px(g, px0 - 1, shy - reach, PAINTER_C.s); }
-    pt.hx = hx - wx + 2;
-    pt.hy = hy - wy - 2;
-    if (st.glow > 0) {
-      st.glow -= dt;
-      g.fillStyle = '#fff6c0';
-      const s = Math.floor(t * 8) % 2 ? 3 : 2;
-      g.fillRect(hx + 2 - s, hy - 2, s * 2 + 1, 1);
-      g.fillRect(hx + 2, hy - 2 - s, 1, s * 2 + 1);
-    }
+    S.at(g, st.WD, () => {
+      const px0 = Math.round(pt.x);
+      const py0 = Math.round(pt.y) - ph - hop;
+      g.drawImage(pt.img, px0, py0);
+      // le bras et le pinceau
+      const shx = px0 + (big ? 8 : 4);
+      const shy = py0 + (big ? 7 : 4);
+      const reach = big ? 6 : 4;
+      let hx;
+      let hy;
+      if (cheer || finished) { hx = shx + 1; hy = shy - reach; } else {
+        const ax = tx - shx;
+        const ay = ty - shy;
+        const al = Math.max(1, Math.hypot(ax, ay));
+        const k = Math.min(1, reach / al);
+        const wig = walking ? 0 : 1;
+        hx = Math.round(shx + ax * k + Math.sin(t * 7) * 1.2 * wig);
+        hy = Math.round(shy + ay * k + Math.cos(t * 5) * wig);
+      }
+      P.line(g, shx, shy, hx, hy, PAINTER_C.w, big ? 2 : 1);
+      P.px(g, hx, hy, PAINTER_C.s);
+      const tipC = st.colors[last];
+      P.px(g, hx + 1, hy - 1, WOOD[2]);
+      P.px(g, hx + 2, hy - 2, st.glow > 0 && Math.floor(t * 10) % 2 ? '#ffffff' : tipC);
+      if (cheer) { P.line(g, px0 + 1, shy, px0 - 1, shy - reach, PAINTER_C.w, big ? 2 : 1); P.px(g, px0 - 1, shy - reach, PAINTER_C.s); }
+      pt.hx = hx + 2;
+      pt.hy = hy - 2;
+      if (st.glow > 0) {
+        st.glow -= dt;
+        g.fillStyle = '#fff6c0';
+        const s = Math.floor(t * 8) % 2 ? 3 : 2;
+        g.fillRect(hx + 2 - s, hy - 2, s * 2 + 1, 1);
+        g.fillRect(hx + 2, hy - 2 - s, 1, s * 2 + 1);
+      }
+    });
 
     // ----- pigeons sur le chaperon (ils s'envolent aux fins de manche)
     if (st.pigeonsAway > 0) st.pigeonsAway -= dt;
@@ -857,7 +859,7 @@ export default {
       q.y += (q.arc ? Math.sin(t * 3 + q.ph) * 6 : q.vy) * dt;
       if (!q.arc) q.vy *= 1 - dt * 0.4;
       if (q.x > W + 12 || q.x < -50 || q.y < -8) { st.birds.splice(k, 1); continue; }
-      g.drawImage(st.fly[Math.floor(t * 8 + q.ph) % 3], Math.round(q.x) + wx, Math.round(q.y) + wy);
+      g.drawImage(st.fly[Math.floor(t * 8 + q.ph) % 3], S.snap(q.x) + wx, S.snap(q.y) + wy);
     }
 
     // ----- la cour : sol, chat, carreau qui tombe
@@ -886,7 +888,7 @@ export default {
         st.fall = null;
       } else {
         g.fillStyle = PIG[f.c];
-        g.fillRect(Math.round(f.x) + gx2, Math.round(f.y) + gy2, f.w, big ? 2 : 1);
+        g.fillRect(S.snap(f.x) + gx2, S.snap(f.y) + gy2, f.w, big ? 2 : 1);
       }
     }
     st.drops.step(dt);

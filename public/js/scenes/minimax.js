@@ -99,7 +99,7 @@ function strips(pal, HM, step) {
 function curtain(S, st, c, gain) {
   const { W, H } = S;
   const { y0, h0, b0, y1, h1, b1, buf, bandH, sc } = st;
-  const [ox, oy] = S.par(c.depth);
+  const [ox, oy] = S.par(c.depth).map(Math.round); // l'aurore s'écrit colonne par colonne, en pixels de décor
   const T = st.clock;
   const flare = st.flare;
   const inv = 1 / sc;
@@ -355,7 +355,7 @@ export default {
 
     // --- le ciel : dégradé tramé, voie lactée, étoiles. Gardé en mémoire : l'aurore se compose par-dessus à chaque image
     const bandH = Math.min(H, hz + 8);
-    const [, sg] = P.mk(W, bandH);
+    const [sc, sg] = P.mk(W, bandH);
     P.vgrad(sg, 0, 0, W, bandH, SKY);
     P.veil(sg, 0, 0, W, Math.round(H * 0.5), '#131f55', (x, y) => {
       const d = Math.abs((y - H * 0.2) + (x - W * 0.5) * 0.3) / (H * 0.14);
@@ -364,6 +364,8 @@ export default {
     P.stars(sg, 0, 0, W, Math.round(H * 0.56), Math.round((W * H) / 280), 17, ['#f4fcff', '#9fc9e8', '#8fd0ea', '#c8b8ff'], 0.05);
     st.sky = new Uint32Array(sg.getImageData(0, 0, W, bandH).data.buffer);
     st.img = sg.createImageData(W, bandH);
+    st.band = sc; // où l'image composée est posée avant d'être agrandie
+    st.bandG = sg;
     st.buf = new Uint32Array(st.img.data.buffer);
     st.bandH = bandH;
     st.cur = CURTAINS.map((c) => {
@@ -585,7 +587,8 @@ export default {
     // --- ciel et aurore
     st.buf.set(st.sky);
     for (const c of st.cur) curtain(S, st, c, gain);
-    g.putImageData(st.img, 0, 0);
+    st.bandG.putImageData(st.img, 0, 0);
+    g.drawImage(st.band, 0, 0);
     for (const s of st.twinkles) {
       const v = Math.sin(t * s.f + s.ph);
       if (v < 0.4) continue;
@@ -625,7 +628,7 @@ export default {
         p.vy += 34 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
         if (p.life <= 0 || p.y > hz + 2) { st.aval.splice(i, 1); continue; }
         g.fillStyle = p.s > 1 ? '#f4fcff' : '#c8ecf8';
-        g.fillRect(Math.round(p.x) + ax, Math.round(p.y) + ay, p.s, p.s);
+        g.fillRect(S.snap(p.x) + ax, S.snap(p.y) + ay, p.s, p.s);
       }
     }
 
@@ -645,7 +648,7 @@ export default {
         b.x -= b.v * dt;
         if (b.x < -b.img.width - 6) b.x = W + 6 + Math.random() * 30;
         const [px, py] = S.par(b.depth);
-        g.drawImage(b.img, Math.round(b.x) + px, b.y - b.h + Math.round(Math.sin(t * 0.7 + b.ph) * 0.9) + py);
+        g.drawImage(b.img, S.snap(b.x) + px, b.y - b.h + Math.round(Math.sin(t * 0.7 + b.ph) * 0.9) + py);
       }
     };
     bergs(st.bergsFar);
@@ -673,7 +676,7 @@ export default {
       if (m.x < m.lo) { m.x = m.lo; m.dir = 1; }
       if (m.x > m.hi) { m.x = m.hi; m.dir = -1; }
       const hop = m.dir && Math.floor(t * 5 + m.ph) % 2 ? 1 : 0;
-      g.drawImage(m.dir < 0 ? st.miniL : st.miniR, Math.round(m.x) + cx - 1, st.coastTop - 4 - hop + cy);
+      g.drawImage(m.dir < 0 ? st.miniL : st.miniR, S.snap(m.x) + cx - 1, st.coastTop - 4 - hop + cy);
     }
 
     // --- baleine ou orque de passage
@@ -709,7 +712,7 @@ export default {
         const up = k < 0.15 ? k / 0.15 : k < 0.8 ? 1 : 1 - (k - 0.8) / 0.2;
         const vis = Math.round(img.height * up);
         bs.x += H * 0.05 * dt;
-        fx = Math.round(bs.x) + wx;
+        fx = S.snap(bs.x) + wx;
         if (vis > 0) {
           g.drawImage(img, 0, 0, img.width, vis, fx, wl - vis, img.width, vis);
           g.fillStyle = '#f4fcff';

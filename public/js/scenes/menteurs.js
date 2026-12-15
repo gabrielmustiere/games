@@ -562,12 +562,12 @@ export default {
     if (st.flare > 0.02) {
       const [ox, oy] = S.par(0.03);
       const sx = st.sun.x + ox;
-      const sy = st.sun.y + oy + dusk * st.sun.r * 3.2;
+      const sy = S.snap(st.sun.y + oy + dusk * st.sun.r * 3.2);
       g.globalAlpha = Math.min(1, st.flare);
       for (let a = 0; a < 12; a++) {
         const ang = (a / 12) * Math.PI * 2 + t * 0.6;
         const len = st.sun.r * (2.2 + (a % 2) * 1.4) * (0.6 + st.flare * 0.6);
-        P.line(g, sx + Math.cos(ang) * (st.sun.r + 2), sy + Math.sin(ang) * (st.sun.r + 2), sx + Math.cos(ang) * len, sy + Math.sin(ang) * len, a % 2 ? '#ffe3a2' : '#fff8e0');
+        S.shift(g, sx, sy, () => P.line(g, Math.cos(ang) * (st.sun.r + 2), Math.sin(ang) * (st.sun.r + 2), Math.cos(ang) * len, Math.sin(ang) * len, a % 2 ? '#ffe3a2' : '#fff8e0'));
       }
       g.globalAlpha = 1;
       st.flare = Math.max(0, st.flare - dt * 0.45);
@@ -644,7 +644,7 @@ export default {
       b.vy *= 1 - dt * 0.6;
       if (b.x > W + 12 || b.x < -70 || b.y < -8) { st.birds.splice(i, 1); continue; }
       const [bx, by] = S.par(b.d);
-      g.drawImage(st.bird[Math.floor(t * 8 + b.ph) % 3], Math.round(b.x) + bx, Math.round(b.y) + by);
+      g.drawImage(st.bird[Math.floor(t * 8 + b.ph) % 3], S.snap(b.x) + bx, S.snap(b.y) + by);
     }
     S.blit(g, st.meadow);
     // les lamas : certains broutent, d'autres traversent l'alpage
@@ -663,7 +663,7 @@ export default {
         const ground = st.meadowY ? st.meadowY(l.x) : H * 0.83;
         const jump = st.hop > 0 ? Math.round(Math.abs(Math.sin(t * 14 + l.ph)) * 3 * st.hop) : 0;
         const bob = !l.walk && Math.sin(t * 0.9 + l.ph) > 0.85 ? 1 : 0; // un coup de tête
-        g.drawImage(img, Math.round(l.x - img.width / 2) + ox, Math.round(ground + 2 + l.lane * 3 - img.height) - jump + bob + oy);
+        g.drawImage(img, S.snap(l.x - img.width / 2) + ox, Math.round(ground + 2 + l.lane * 3 - img.height) - jump + bob + oy);
       }
     }
     S.blit(g, st.near);

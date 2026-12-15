@@ -566,8 +566,8 @@ export default {
       const v = 14 * s.z * speedK;
       s.x -= v * dt;
       if (s.x < -2) { s.x += W + 4 + Math.random() * 20; s.y = Math.random() * H; }
-      const x = Math.round(s.x) + sx0;
-      const y = Math.round(s.y) + sy0;
+      const x = S.snap(s.x) + sx0;
+      const y = S.snap(s.y) + sy0;
       const len = Math.max(1, Math.min(W * 0.5, Math.round(v * 0.045)));
       g.fillStyle = s.c;
       g.fillRect(x, y, len, 1);
@@ -591,7 +591,7 @@ export default {
       for (let i = 22; i >= 0; i--) {
         if (i > 9 && i % 2) continue; // la queue se dissout
         g.fillStyle = i < 2 ? '#ffffff' : i < 6 ? '#bfefff' : i < 13 ? '#41a6f6' : '#2b3f9a';
-        g.fillRect(Math.round(c.x - c.vx * il * i) + cx0, Math.round(c.y - c.vy * il * i) + cy0, i < 2 ? 2 : 1, i < 2 ? 2 : 1);
+        g.fillRect(S.snap(c.x - c.vx * il * i) + cx0, S.snap(c.y - c.vy * il * i) + cy0, i < 2 ? 2 : 1, i < 2 ? 2 : 1);
       }
       if (c.y > H * 0.8 || c.x < -40) st.comet = null;
     }
@@ -607,8 +607,8 @@ export default {
       q.x += (q.v - warp * 70) * dt; // en hyperespace, on les laisse sur place
       if (q.x > W + 24) q.x = -20;
       if (q.x < -24) q.x = W + 20;
-      const x = Math.round(q.x) + rx0;
-      const y = Math.round(q.y + Math.sin(t * 1.1 + q.k * 2) * 1.5) + ry0;
+      const x = S.snap(q.x) + rx0;
+      const y = S.snap(q.y + Math.sin(t * 1.1 + q.k * 2) * 1.5) + ry0;
       g.drawImage(st.rivalImg[q.k], x, y);
       const fl = 2 + ((S.n + q.k) % 3);
       g.fillStyle = '#ef7d57';
@@ -619,8 +619,8 @@ export default {
     const sa = st.sat;
     sa.x -= (3.5 + speedK * 0.8) * dt;
     if (sa.x < -30) { sa.x = W + 30 + Math.random() * W * 0.8; sa.y = H * (0.05 + Math.random() * 0.26); }
-    g.drawImage(st.satImg, Math.round(sa.x) + rx0, Math.round(sa.y) + ry0);
-    if (Math.sin(t * 5) > 0.3) { g.fillStyle = '#ff3c4a'; g.fillRect(Math.round(sa.x) + rx0 + 10, Math.round(sa.y) + ry0 + 1, 1, 1); }
+    g.drawImage(st.satImg, S.snap(sa.x) + rx0, S.snap(sa.y) + ry0);
+    if (Math.sin(t * 5) > 0.3) { g.fillStyle = '#ff3c4a'; g.fillRect(S.snap(sa.x) + rx0 + 10, S.snap(sa.y) + ry0 + 1, 1, 1); }
     st.fwP.step(dt);
     st.fwP.draw(g, 0.2);
 
@@ -637,7 +637,7 @@ export default {
       if (k.x < -k.img.width - 30) { k.x = W + 30 + Math.random() * W * 0.5; k.y = k.lo + Math.random() * (k.hi - k.lo); }
       if (k.near) continue;
       const [ox, oy] = S.par(0.45);
-      g.drawImage(k.img, Math.round(k.x) + ox, Math.round(k.y) + oy);
+      g.drawImage(k.img, S.snap(k.x) + ox, S.snap(k.y) + oy);
     }
 
     // --- la fusée héros ---
@@ -677,7 +677,7 @@ export default {
           if ((f < 1 || st.shield < 0.5) && (i + S.n) % 3) continue;
           const a = (i / n) * 6.2832;
           g.fillStyle = cols[(i + (S.n >> 1)) % 4 === 0 ? 1 : 0];
-          g.fillRect(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), 1, 1);
+          g.fillRect(Math.round(Math.cos(a) * rx) + cx, Math.round(Math.sin(a) * ry) + cy, 1, 1);
         }
       }
     }
@@ -689,19 +689,21 @@ export default {
       if (k >= 1) { st.booms.splice(i, 1); continue; }
       const [ox, oy] = S.par(b.depth);
       const rad = b.r * (1 - (1 - k) * (1 - k));
-      const x = Math.round(b.x) + ox;
-      const y = Math.round(b.y) + oy;
-      if (k < 0.7) P.disc(g, x, y, rad, k < 0.5 ? '#e0304a' : '#6b2a3a');
-      if (k < 0.5) P.disc(g, x, y, rad * 0.72, '#ffb53c');
-      if (k < 0.3) P.disc(g, x, y, rad * 0.45, '#fff3d4');
-      P.ring(g, x, y, Math.round(b.r * 1.5 * k) + 1, k < 0.6 ? '#ffe9a8' : '#8a5a6a');
+      const x = S.snap(b.x) + ox;
+      const y = S.snap(b.y) + oy;
+      S.shift(g, x, y, () => {
+        if (k < 0.7) P.disc(g, 0, 0, rad, k < 0.5 ? '#e0304a' : '#6b2a3a');
+        if (k < 0.5) P.disc(g, 0, 0, rad * 0.72, '#ffb53c');
+        if (k < 0.3) P.disc(g, 0, 0, rad * 0.45, '#fff3d4');
+        P.ring(g, 0, 0, Math.round(b.r * 1.5 * k) + 1, k < 0.6 ? '#ffe9a8' : '#8a5a6a');
+      });
     }
     st.debris.step(dt);
     st.debris.draw(g, 0.6);
 
     // --- premier plan : gros astéroïdes, poussières, givre, verrière ---
     const [nx0, ny0] = S.par(0.9);
-    for (const k of st.rocks) if (k.near) g.drawImage(k.img, Math.round(k.x) + nx0, Math.round(k.y) + ny0);
+    for (const k of st.rocks) if (k.near) g.drawImage(k.img, S.snap(k.x) + nx0, S.snap(k.y) + ny0);
     st.dust.rate = 2 + heat * 10 + Math.min(1, st.turbo) * 30 + warp * 40;
     st.dust.step(dt);
     st.dust.draw(g, 1);

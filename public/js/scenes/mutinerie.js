@@ -213,6 +213,29 @@ function buildShip(L, Hm, billow) {
   };
 }
 
+// Fait pivoter un sprite autour de (px, py), en pixels de décor : tourné à la résolution de l'écran, il perdrait son grain.
+// Le résultat, centré sur le pivot, sert tant que ni l'image ni l'angle ne changent.
+function turner() {
+  let c = null;
+  let g;
+  let last;
+  let at;
+  return (img, px, py, ang) => {
+    const R = Math.ceil(Math.hypot(Math.max(px, img.width - px), Math.max(py, img.height - py))) + 1;
+    if (!c || c.width < R * 2) { [c, g] = P.mk(R * 2, R * 2); last = null; }
+    if (last === img && at === ang) return c;
+    last = img;
+    at = ang;
+    const m = c.width >> 1;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, c.width, c.height);
+    g.translate(m, m);
+    g.rotate(ang);
+    g.drawImage(img, -px, -py);
+    return c;
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Houle : bande répétable (crêtes, écume, reflets)
 // ---------------------------------------------------------------------------
@@ -450,6 +473,8 @@ export default {
     st.glow = glowSprite(Math.max(8, Math.round(H * 0.045)), GOLD, 0.7);
     st.glowS = glowSprite(5, GOLD, 0.8);
     st.gullS = GULL.map((f) => P.spr(f, GULL_C));
+    st.turnShip = turner();
+    st.turnDolphin = turner();
     st.dolphin = P.outline(P.spr(DOLPHIN, DOLPHIN_C), '#0d2f45');
     st.farShip = P.spr(FAR_SHIP, { k: '#3e3a5e' });
     st.farX = r.range(0, W);
@@ -603,11 +628,8 @@ export default {
         const [ox, oy] = S.par(0.4);
         const x = d.x + d.a * 20;
         const y = st.yMid + 2 - Math.sin(d.a * Math.PI) * Math.max(6, H * 0.04);
-        g.save();
-        g.translate(Math.round(x) + ox, Math.round(y) + oy);
-        g.rotate((d.a - 0.5) * 1.3);
-        g.drawImage(st.dolphin, -7, -3);
-        g.restore();
+        const im = st.turnDolphin(st.dolphin, 7, 3, Math.round((d.a - 0.5) * 26) / 20);
+        g.drawImage(im, S.snap(x) + ox - (im.width >> 1), S.snap(y) + oy - (im.height >> 1));
       }
     }
     // --- le trois-mâts : roulis et tangage
@@ -619,17 +641,14 @@ export default {
     const sy = st.yW + soy + Math.round(Math.sin(t * 1.3) * (1 + storm * 2.5));
     const cs = Math.cos(ang);
     const sn = Math.sin(ang);
-    const tp = (p) => [Math.round(sx + (p[0] - ship.pv[0]) * cs - (p[1] - ship.pv[1]) * sn), Math.round(sy + (p[0] - ship.pv[0]) * sn + (p[1] - ship.pv[1]) * cs)];
+    const tp = (p) => [sx + Math.round((p[0] - ship.pv[0]) * cs - (p[1] - ship.pv[1]) * sn), sy + Math.round((p[0] - ship.pv[0]) * sn + (p[1] - ship.pv[1]) * cs)];
     // reflet sombre sous la coque
     g.globalAlpha = 0.35;
     g.fillStyle = '#06182a';
     g.fillRect(sx - Math.round(st.L * 0.45), sy, Math.round(st.L * 0.9), 3);
     g.globalAlpha = 1;
-    g.save();
-    g.translate(sx, sy);
-    g.rotate(ang);
-    g.drawImage(ship.c, -ship.pv[0], -ship.pv[1]);
-    g.restore();
+    const hull = st.turnShip(ship.c, ship.pv[0], ship.pv[1], ang);
+    g.drawImage(hull, sx - (hull.width >> 1), sy - (hull.height >> 1));
     st.bow = tp(ship.prow);
     st.deckPos = tp(ship.deck);
     // pavillon du grand mât (bleu de la compagnie, ou pavillon noir) : on l'amène puis on hisse l'autre
@@ -706,13 +725,13 @@ export default {
       st.burn -= dt;
       st.smokeAt = st.deckPos;
       if (Math.random() < dt * 14) st.smoke.add(1);
-      if (Math.random() < 0.6) { g.fillStyle = Math.random() < 0.5 ? '#ef9d3a' : '#ffcd75'; g.fillRect(st.deckPos[0] + Math.round((Math.random() - 0.5) * 6), st.deckPos[1] - Math.round(Math.random() * 3), 1, 2); }
+      if (P.hash(S.n, 1) < 0.6) { g.fillStyle = P.hash(S.n, 2) < 0.5 ? '#ef9d3a' : '#ffcd75'; g.fillRect(st.deckPos[0] + Math.round((P.hash(S.n, 3) - 0.5) * 6), st.deckPos[1] - Math.round(P.hash(S.n, 4) * 3), 1, 2); }
     }
     st.smoke.step(dt);
     st.smoke.draw(g, 0);
     // houle devant la coque, embruns
     S.scroll(g, st.waves.near[rough], t * (9 + storm * 12), st.yNear + Math.round(Math.sin(t * 1.4 + 1) * swell), 0.6);
-    st.crestY = st.yFront + Math.round(S.par(1)[1]);
+    st.crestY = st.yFront + S.par(1)[1];
     st.spray.rate = 3 + storm * 30;
     st.spray.step(dt);
     st.spray.draw(g, 0);
@@ -735,7 +754,7 @@ export default {
         b.y += (b.vy + Math.sin(t * 1.5 + b.ph) * 3) * dt;
         b.vy *= 1 - dt * 0.4;
         if (b.x > W + 12 || b.x < -14 || b.y < -10) { st.gulls.splice(i, 1); continue; }
-        g.drawImage(st.gullS[Math.floor(t * 5 + b.ph) % 3], Math.round(b.x) + ox, Math.round(b.y) + oy);
+        g.drawImage(st.gullS[Math.floor(t * 5 + b.ph) % 3], S.snap(b.x) + ox, S.snap(b.y) + oy);
       }
     }
     // fusées et étincelles
@@ -800,9 +819,9 @@ export default {
       const ay = st.anchor[1] + oy;
       const sw = Math.sin(t * 1.3) * (0.12 + storm * 0.25);
       const len = Math.max(4, Math.round(H * 0.035));
-      const lx = Math.round(ax + Math.sin(sw) * len);
-      const ly = Math.round(ay + Math.cos(sw) * len);
-      P.line(g, ax, ay, lx, ly, '#2a1a10');
+      const lx = ax + Math.round(Math.sin(sw) * len);
+      const ly = ay + Math.round(Math.cos(sw) * len);
+      S.shift(g, ax, ay, () => P.line(g, 0, 0, lx - ax, ly - ay, '#2a1a10'));
       g.globalAlpha = Math.min(1, flick + 0.1);
       g.drawImage(st.glow, lx - (st.glow.width >> 1), ly + 5 - (st.glow.height >> 1));
       g.globalAlpha = 1;
