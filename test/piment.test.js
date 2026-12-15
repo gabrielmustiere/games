@@ -284,3 +284,96 @@ test('piment : actions inconnues ou hors partie refusées', () => {
   refused(() => pm.act(s, 'a', { type: 'boom' }), /INCONNUE/);
   refused(() => pm.act(s, 'a', { type: 'play', card: s.players[0].hand[0] }), /PAS LE MOMENT/);
 });
+
+// Simulation : parties complètes au hasard, coups des joueurs et des absents mêlés
+const CARD = /^[SHDCP]\d{1,2}$/;
+const PRIVATE = new Set(['hand', 'given', 'received', 'playable', 'devil']);
+
+function cardsIn(value, skipTop = false, out = []) {
+  if (typeof value === 'string') {
+    if (CARD.test(value)) out.push(value);
+  } else if (Array.isArray(value)) {
+    for (const v of value) cardsIn(v, false, out);
+  } else if (value && typeof value === 'object') {
+    for (const [k, v] of Object.entries(value)) if (!(skipTop && PRIVATE.has(k))) cardsIn(v, false, out);
+  }
+  return out;
+}
+
+function checkSecrets(s, events) {
+  const secretOf = new Map(s.players.map((p) => [p.id, new Set([...p.hand, ...(p.given || [])])]));
+  const secret = new Set([...secretOf.values()].flatMap((x) => [...x]));
+  for (const e of events) {
+    if (e.type === 'roll') continue; // le Piment du diable est annoncé à tous
+    for (const c of cardsIn(e)) assert.ok(!secret.has(c), `événement ${e.type} : ${c} est cachée`);
+  }
+  for (const pid of [...secretOf.keys(), 'spectateur']) {
+    const v = pm.view(s, pid);
+    for (const c of cardsIn(v, true)) assert.ok(!secret.has(c), `vue de ${pid} : ${c} est cachée`);
+    const mine = secretOf.get(pid) || new Set();
+    for (const k of ['hand', 'given', 'received', 'playable']) {
+      for (const c of cardsIn(v[k])) {
+        assert.ok(mine.has(c) || (k === 'received' && s.players.find((p) => p.id === pid).hand.includes(c)), `vue de ${pid} : ${k} contient ${c}`);
+      }
+    }
+    if (!secretOf.has(pid)) {
+      assert.equal(v.hand, null);
+      assert.equal(v.given, null);
+      assert.equal(v.received, null);
+    }
+  }
+}
+
+function randomStep(s, rng) {
+  const ids = s.players.map((p) => p.id);
+  const anyone = () => ids[rng(ids.length)];
+  const viaAuto = (target) => pm.act(s, anyone(), { type: 'auto', target }, rng, offline);
+  if (s.phase === 'pass') {
+    const waiting = s.players.filter((p) => !p.given);
+    const p = waiting[rng(waiting.length)];
+    if (rng(4) === 0) return viaAuto(p.id);
+    const hand = [...p.hand];
+    const cards = [];
+    for (let k = 0; k < pm.view(s, p.id).passCount; k++) cards.push(hand.splice(rng(hand.length), 1)[0]);
+    return pm.act(s, p.id, { type: 'pass', cards }, rng, online);
+  }
+  const dealer = s.players[s.dealer].id;
+  if (s.phase === 'roll') return rng(4) === 0 ? viaAuto(dealer) : pm.act(s, dealer, { type: 'roll' }, rng, online);
+  if (s.phase === 'play') {
+    if (rng(4) === 0) return viaAuto(s.turn);
+    const legal = pm.view(s, s.turn).playable;
+    return pm.act(s, s.turn, { type: 'play', card: legal[rng(legal.length)] }, rng, online);
+  }
+  return pm.act(s, anyone(), { type: 'next' }, rng, online);
+}
+
+test('piment : simulation de 3 à 8 joueurs, deux modes de fin, sans blocage ni fuite', () => {
+  for (let n = 3; n <= 8; n++) {
+    for (const fin of [0, 1]) {
+      for (let seed = 1; seed <= 5; seed++) {
+        const rng = seeded(seed * 101 + n * 7 + fin);
+        const s = pm.create(seats(...IDS.slice(0, n)), { fin, limite: 300 }, rng);
+        let steps = 0;
+        let mancheEnds = 0;
+        while (!pm.isOver(s)) {
+          assert.ok(++steps < 5000, `partie bloquée (${n} joueurs, graine ${seed})`);
+          const events = randomStep(s, rng);
+          checkSecrets(s, events);
+          if (events.some((e) => e.type === 'mancheEnd')) {
+            mancheEnds++;
+            assert.equal(s.results.reduce((t, r) => t + r.points, 0), 250, 'une manche distribue 250 points');
+            assert.equal(s.results.filter((r) => r.devil).length, 1, 'un seul porteur du Piment du diable');
+          }
+        }
+        assert.equal(mancheEnds, s.manche);
+        if (fin === 0) assert.equal(s.manche, n);
+        else {
+          assert.ok(s.players.some((p) => p.score >= 300));
+          assert.ok(s.manche === 1 || s.results.every((r) => r.score - r.points < 300), 'la limite n’était pas atteinte avant');
+        }
+        const best = Math.min(...s.players.map((p) => p.score));
+        assert.deepEqual(s.winners, s.players.filter((p) => p.score === best).map((p) => p.id));
+      }
+    }
+  }
+});
