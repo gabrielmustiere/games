@@ -81,10 +81,21 @@
 
 /* cartes reçues à l'écart, cartes choisies pour l'écart */
 .pm-card.pm-recv { outline: 3px dashed #ffcd4a; outline-offset: 3px; }
-button.pm-card.pm-sel,
-button.pm-card.pm-sel:hover { transform: translateY(-20px); filter: brightness(1.1); outline: 3px solid #ff7a3a; outline-offset: 3px; }
+.pm-hand .pm-card.pm-sel.playable,
+.pm-hand .pm-card.pm-sel.playable:hover { transform: translateY(-20px); filter: brightness(1.1); outline: 3px solid #ff7a3a; outline-offset: 3px; }
 
-.pm-back { background-color: #6a3a22; }
+[data-theme="piment"] .card.back { background-color: #6a1c10; background-size: 100% 100%; }
+.pm-back { background-image: var(--pm-back); }
+
+/* main compacte (téléphone, grosse main) : 10 cartes de 27 px par rangée */
+.pm-hand.pm-compact { gap: 4px 0; }
+.pm-hand.pm-compact .pm-card { --w: 27px; --h: 40px; margin: 2px 1px; }
+.pm-hand.pm-compact .pm-card-first { margin-left: 4px; }
+.pm-hand.pm-compact .pm-card .pm-card-num { font-size: 9px; left: 3px; top: 3px; }
+.pm-hand.pm-compact button.pm-card.playable { transform: translateY(-5px); }
+.pm-hand.pm-compact button.pm-card.playable:hover { transform: translateY(-8px); }
+.pm-hand.pm-compact .pm-card.pm-sel.playable { transform: translateY(-10px); outline-width: 2px; outline-offset: 1px; }
+.pm-hand.pm-compact .pm-card.pm-recv { outline-width: 2px; outline-offset: 1px; }
 
 /* ---------- icônes, dé ---------- */
 .pm-ico {
@@ -149,4 +160,11 @@ button.pm-card.pm-sel:hover { transform: translateY(-20px); filter: brightness(1
   background: var(--t-panel-2);
   box-shadow: inset 0 0 0 3px var(--t-line);
 }
+.pm-score tr.pm-best td:last-child { color: var(--t-good); }
 .pm-score-title { color: var(--t-accent); font-size: 12px; text-shadow: 2px 2px 0 var(--black); }
+
+@media (max-width: 560px) {
+  .pm-seat .seat-stats { flex-wrap: wrap; gap: 4px 10px; }
+  .pm-seat .seat-cards.fan .card + .card { margin-left: -24px; }
+  .pm-head { min-height: 0; }
+}

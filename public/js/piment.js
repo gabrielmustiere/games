@@ -12,6 +12,8 @@ const suitOf = (c) => c[0];
 const rankOf = (c) => Number(c.slice(1));
 const cardName = (c) => (suitOf(c) === 'P' ? `PIMENT ${rankOf(c)}` : `${rankOf(c)} DE ${SUIT_NAMES[suitOf(c)]}`);
 const cls = (list) => list.filter(Boolean).join(' ');
+// sur téléphone, une grosse main passe en cartes compactes pour tenir sur deux rangées
+const NARROW = matchMedia('(max-width: 560px)');
 
 const TONE = {
   S: { main: '#2e2846', light: '#6a6290', dark: '#14101e', paper: '#f7ecd2' },
@@ -54,21 +56,37 @@ const chili = (hot = false) => P.spr(CHILI, {
   g: '#3a9a3a', G: '#8ae070', r: hot ? '#ff5a1a' : '#e8361c', R: hot ? '#ffe08a' : '#ff9a5a', d: '#8a1408',
 });
 
+// petite flamme de l'échelle de piquant (1 flamme par tranche de 5)
+const FLAME = P.spr(['.a.', 'aba', 'abb', '.b.'], { a: '#ffcd4a', b: '#ff7a1a' });
+
+function pimentFace(n) {
+  const [c, g] = P.mk(31, 45);
+  const r = P.rng(900 + n * 17);
+  P.vgrad(g, 0, 0, 31, 45, [[0, '#741812'], [1, '#3a0808']]);
+  for (let i = 0; i < 50; i++) P.px(g, r.int(2, 28), r.int(2, 42), r.chance(0.5) ? '#82200f' : '#4a0c08');
+  P.disc(g, 15, 21, 10, '#7e2412');
+  P.disc(g, 15, 21, 7, '#9a3416');
+  P.box(g, 1, 1, 29, 43, '#ff9a5a');
+  P.box(g, 2, 2, 27, 41, '#2a0606');
+  g.drawImage(P.outline(chili(n > 15), INK), 9, 12);
+  for (let k = 0; k < Math.ceil(n / 5); k++) g.drawImage(FLAME, 4 + k * 4, 38);
+  g.drawImage(icon('P'), 21, 36);
+  return c;
+}
+
 function face(id) {
   const s = suitOf(id);
+  if (s === 'P') return pimentFace(rankOf(id));
   const T = TONE[s];
   const [c, g] = P.mk(31, 45);
   const r = P.rng(700 + rankOf(id) * 13 + s.charCodeAt(0));
   P.rect(g, 0, 0, 31, 45, T.paper);
-  for (let i = 0; i < 60; i++) P.px(g, r.int(1, 29), r.int(1, 43), P.shade(T.paper, s === 'P' ? 0.08 : -0.05));
-  P.box(g, 1, 1, 29, 43, s === 'P' ? '#ff9a5a' : T.main);
-  if (s === 'P') {
-    g.drawImage(P.outline(chili(), INK), 9, 12);
-  } else {
-    const big = P.scaled(icon(s), 2);
-    g.drawImage(P.outline(big, T.paper), 8, 16);
-  }
-  g.drawImage(icon(s), 21, 36);
+  for (let i = 0; i < 60; i++) P.px(g, r.int(1, 29), r.int(1, 43), P.shade(T.paper, -0.05));
+  P.box(g, 1, 1, 29, 43, T.main);
+  P.box(g, 3, 3, 25, 39, P.shade(T.paper, -0.1));
+  g.drawImage(P.outline(P.scaled(icon(s), 2), T.paper), 8, 16);
+  g.drawImage(icon(s), 21, 5);
+  g.drawImage(icon(s), 21, 34);
   return c;
 }
 
@@ -76,13 +94,39 @@ function smallFace(id) {
   const s = suitOf(id);
   const T = TONE[s];
   const [c, g] = P.mk(16, 23);
-  P.rect(g, 0, 0, 16, 23, T.paper);
-  P.box(g, 1, 1, 14, 21, s === 'P' ? '#ff9a5a' : T.main);
+  if (s === 'P') {
+    P.vgrad(g, 0, 0, 16, 23, [[0, '#741812'], [1, '#3a0808']]);
+    P.box(g, 1, 1, 14, 21, '#ff9a5a');
+  } else {
+    P.rect(g, 0, 0, 16, 23, T.paper);
+    P.box(g, 1, 1, 14, 21, T.main);
+  }
   g.drawImage(icon(s), 7, 13);
   return c;
 }
 
+// dos : toile rouge brique à losanges, médaillon au piment
+function backFace(w, h) {
+  const [c, g] = P.mk(w, h);
+  P.rect(g, 0, 0, w, h, '#6a1c10');
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if ((x + y) % 6 === 0 || (x - y + 600) % 6 === 0) P.px(g, x, y, '#521208');
+  P.box(g, 0, 0, w, h, '#ffcd4a');
+  P.box(g, 1, 1, w - 2, h - 2, '#8a2a14');
+  const cx = w >> 1;
+  const cy = h >> 1;
+  if (w >= 24) {
+    P.disc(g, cx, cy, 9, '#3a0808');
+    P.ring(g, cx, cy, 9, '#ffcd4a');
+    g.drawImage(P.outline(chili(), INK), cx - 7, cy - 9);
+  } else {
+    P.disc(g, cx, cy, 4, '#3a0808');
+    g.drawImage(icon('P'), cx - 3, cy - 3);
+  }
+  return c;
+}
+
 defineTheme('piment', (t) => {
+  const { tex } = t.P;
   const css = [];
   for (const s of 'SHDC') {
     for (let n = 1; n <= 10; n++) {
@@ -94,10 +138,43 @@ defineTheme('piment', (t) => {
     css.push(`.pm-card[data-card="P${n}"]{background-image:${t.img(face('P' + n), 2)}}`);
     css.push(`.pm-card.small[data-card="P${n}"]{background-image:${t.img(smallFace('P' + n), 2)}}`);
   }
-  const vars = {};
+  const vars = {
+    '--pm-chili': t.img(P.outline(chili(true), INK), 3),
+    '--pm-back': t.img(backFace(16, 23), 2),
+  };
   for (const s of 'SHDCP') vars[`--pm-ico-${s}`] = t.img(P.outline(icon(s), INK), 3);
-  vars['--pm-chili'] = t.img(P.outline(chili(true), INK), 3);
-  return { vars, css: css.join('\n') };
+
+  // carton kraft des étals, cagettes de bois, toile de jute de la table
+  const kraft = tex.blotch(48, 48, { colors: ['#3a2418', '#33201a', '#42291c'], seed: 9, scale: 0.1, amount: 0.8 });
+  const kg = kraft.getContext('2d');
+  const rr = P.rng(4);
+  for (let i = 0; i < 14; i++) P.rect(kg, rr.int(0, 40), rr.int(0, 47), rr.int(3, 8), 1, rr.chance(0.5) ? '#4a3020' : '#2c1a12');
+  const crate = tex.planks(32, 32, { colors: ['#5a3420', '#4a2a1a', '#6a3e26'], plank: 8, seed: 4 });
+  const jute = tex.weave(16, 16, { colors: ['#4a3220', '#3e2a1a', '#56391f'], size: 4 });
+  const bulb = (g, x, y) => {
+    P.rect(g, x + 1, y, 2, 1, '#2a1408');
+    P.disc(g, x + 2, y + 3, 2, '#ffcd4a');
+    P.px(g, x + 1, y + 2, '#fff6c8');
+  };
+  return {
+    // cagette de bois clair, clous de laiton
+    frame: t.frame([INK, ['#f0c890', '#8a5a2a'], ['#c8904a', '#6a3a1a'], ['#8a5a2a', '#4a2410'], INK], { round: 2, stud: '#ffe08a' }),
+    frame2: t.frame([INK, ['#a8703a', '#5a3018'], INK], { round: 1 }),
+    // bloc actif : guirlande allumée
+    frame3: t.frame([INK, ['#fff3c0', '#ff7a3a'], ['#ffcd4a', '#c8321a']], { round: 1 }),
+    // table du marché : bord de bois sombre, ampoules aux coins
+    'felt-frame': t.frame([INK, ['#a8703a', '#4a2410'], ['#6a3a1a', '#2a1408'], INK, '#ffcd4a', '#3a2010'], {
+      corner: (g, S, B) => {
+        for (const [x, y] of [[0, 0], [S - B, 0], [0, S - B], [S - B, S - B]]) bulb(g, x + 1, y + 1);
+      },
+    }),
+    tex: kraft,
+    tex2: crate,
+    felt: jute,
+    'card-back': t.img(backFace(31, 45), 2),
+    vars,
+    css: css.join('\n'),
+  };
 });
 
 // ---------------------------------------------------------------------------
@@ -176,7 +253,7 @@ function status(v, c, left) {
 function scoreBox(v, c) {
   if (!v.results) return '';
   const best = Math.min(...v.results.map((r) => r.score));
-  const rows = v.results.map((r) => `<tr class="${r.score === best ? 'ok' : ''}">
+  const rows = v.results.map((r) => `<tr class="${r.score === best ? 'pm-best' : ''}">
     <td class="r-name">${c.chip(r.pid, { you: false })}</td>
     <td>${r.points}${r.devil ? ' <i class="pm-chili" title="Piment du diable"></i>' : ''}</td>
     <td>${r.score}</td></tr>`).join('');
@@ -198,8 +275,11 @@ let lastTurnKey = null;
 let seenPlays = new Set();
 let dealtManche = null;
 let rollingUntil = 0;
+let lastRender = null;
+NARROW.addEventListener('change', () => { if (lastRender) render(...lastRender); });
 
 function render(root, c) {
+  lastRender = [root, c];
   const v = c.view;
   const meP = v.players.find((p) => p.id === c.me);
   const i = v.players.findIndex((p) => p.id === c.me);
@@ -239,9 +319,10 @@ function render(root, c) {
   let bar = '';
   if (meP && v.hand) {
     const fresh = dealtManche !== null && dealtManche !== v.manche;
-    hand = `<div class="hand pm-hand ${v.hand.length > 12 ? 'pm-many' : ''} ${choosing ? 'pm-choosing' : ''}">${v.hand.map((h, k) => {
+    const compact = NARROW.matches && v.hand.length > 10;
+    hand = `<div class="hand pm-hand ${compact ? 'pm-compact' : ''}">${v.hand.map((h, k) => {
       const first = k > 0 && suitOf(v.hand[k - 1]) !== suitOf(h);
-      const o = { tag: 'button', first, enter: fresh, delay: fresh ? k * 40 : 0, devil: h === v.devil, recv: received.has(h) };
+      const o = { tag: 'button', first, small: compact, enter: fresh, delay: fresh ? k * 40 : 0, devil: h === v.devil, recv: received.has(h) };
       if (choosing) return pmCard(h, { ...o, playable: true, sel: selected.has(h) });
       return pmCard(h, { ...o, playable: myTurn && playable.has(h), dim: myTurn && !playable.has(h) });
     }).join('')}</div>`;
@@ -372,6 +453,7 @@ function reset() {
   seenPlays = new Set();
   dealtManche = null;
   rollingUntil = 0;
+  lastRender = null;
 }
 
 const tile = () => pmCard('P20', { small: true }) + pmCard('D7', { small: true, devil: true }) + pmCard('S10', { small: true });

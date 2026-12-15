@@ -237,6 +237,15 @@ const COSTUMES = {
     px(g, 5, 7, '#f4f4f4');
     px(g, 3, 8, c); px(g, 12, 8, c);
   },
+  piment(g, r) { // foulard noué de marchand et tablier
+    const c = r.pick(['#d83a2a', '#ef7d57', '#38b764']);
+    rect(g, 4, 3, 8, 2, c);
+    rect(g, 5, 2, 6, 1, c);
+    px(g, 6, 3, '#f4f4f4'); px(g, 9, 4, '#f4f4f4'); px(g, 11, 3, '#f4f4f4');
+    px(g, 12, 4, c); px(g, 13, 5, darker(c, 0.3)); px(g, 12, 6, darker(c, 0.3));
+    rect(g, 5, 13, 6, 3, '#f4e8d0');
+    px(g, 5, 12, '#f4e8d0'); px(g, 10, 12, '#f4e8d0');
+  },
   palette(g, r) { // béret et tache de peinture
     const c = r.pick(['#10121f', '#b13e53', '#29366f']);
     rect(g, 4, 2, 9, 2, c);
