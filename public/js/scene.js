@@ -17,7 +17,7 @@ import { mk, rng, clamp } from './pix.js';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KNOWN = new Set(['home', 'tarot', 'huit', 'yams', 'minimax', 'surchauffe', 'oracles', 'menteurs', 'frequence',
-  'abysses', 'complot', 'mutinerie', 'neon', 'palette']);
+  'abysses', 'complot', 'mutinerie', 'neon', 'palette', 'piment']);
 
 // taille d'un pixel de décor, en pixels CSS
 export const pixelSize = () => (innerWidth >= 2200 ? 4 : 3);

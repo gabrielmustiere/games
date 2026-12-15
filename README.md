@@ -58,6 +58,7 @@ Partout, un joueur hors ligne ne bloque pas la partie : un bouton permet de le f
 | Mutinerie | Un trois-mâts en pleine mer : la tempête monte avec les refus |
 | Néon | La ville des néons, une nuit de pluie |
 | Palette | L'atelier du fresquiste, un matin d'été dans le Sud |
+| Piment | Un marché de nuit : étals sous les guirlandes, piments qui sèchent, et le grill qui s'embrase quand tombe le Piment du diable |
 
 Le décor réagit à la partie (un pli gagné fait s'envoler les oiseaux de la savane, un sabotage fait tonner l'orage…) et suit la souris, le défilement, ou se balance doucement sur téléphone. `/scene/<jeu>` affiche un décor seul, en plein écran (flèches ← → pour passer de l'un à l'autre). Sur une machine lente, le décor baisse tout seul sa cadence ; avec « réduire les animations » activé dans le système, il devient une image fixe et les animations d'interface sont coupées.
 
