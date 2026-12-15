@@ -4,6 +4,17 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-15 — Parallaxe fluide
+
+### ✨ Fonctionnel
+- **Décors sans saccades** — les plans glissent pixel par pixel à 60 images/s au lieu de sauter par paliers de 3 px, et restent immobiles quand la souris ne bouge plus. Le balancement automatique au repos est supprimé (sur mobile, la parallaxe ne suit donc plus que le défilement).
+- **Bandeau, tuiles survolées, logo et tapis** — ils suivent la même parallaxe que le fond au lieu d'osciller chacun de leur côté.
+- **Décor stable** — il ne glisse plus quand la page s'allonge en cours de partie.
+
+### 🔧 Technique
+- **Moteur de décors** — calques composés à la résolution de l'écran, lissage indépendant de la fréquence de l'écran, cadence à 60 images/s qui retombe à 30, 20 ou 12 sur une machine lente.
+- **13 scènes adaptées** — néons, éclairs, enseignes, explosions et friture restent collés à leur plan, et les clignotements gardent leur vitesse.
+
 ## [1.2.0] - 2026-12-15 — Refonte pixel art & règles en vidéo
 
 ### ✨ Fonctionnel
@@ -40,6 +51,7 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 - **En-têtes de sécurité** — CSP, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`.
 - **Vocal** — option `ICE_RELAY_ONLY` pour faire tout passer par un relais TURN et masquer les IP entre joueurs.
 
-[Unreleased]: https://github.com/gabrielmustiere/games/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/gabrielmustiere/games/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/gabrielmustiere/games/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/gabrielmustiere/games/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/gabrielmustiere/games/compare/1d15ef2...v1.1.0
