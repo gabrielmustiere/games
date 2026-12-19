@@ -8,7 +8,7 @@ Tout se voit et se règle dans le bac à sable : `npm start`, puis `/dev/sandbox
 
 1. **Lisibilité d'abord.** L'état de la partie se comprend en deux secondes. L'information vit dans le DOM, la scène l'illustre.
 2. **Une seule lumière.** Clé chaude (la lampe de la table), contre-jour froid (la lune), ambiance nuit. Pas d'autre ombre portée.
-3. **Une seule palette.** 29 couleurs, appliquées à toute l'image ; `npm run check:ui` le vérifie pixel par pixel.
+3. **Une seule palette.** 30 couleurs, appliquées à toute l'image ; `npm run check:ui` le vérifie pixel par pixel.
 4. **Une seule taille de pixel.** `--px` sert à la scène et à l'interface.
 5. **Le rendu ne décide rien.** Il lit l'état du serveur. Aucun hasard dans un résultat : `engine/rng.js` ne sert qu'à l'habillage.
 
@@ -27,9 +27,9 @@ Source unique : `public/engine/palette.js`. On nomme une couleur, on n'écrit ja
 | *Extension :* papier dans l'ombre | `papier0` #a98f6e · `papier1` #dcc79d |
 | *Extension :* peaux | `peau0` #7d4a35 · `peau1` #c98d64 · `peau2` #f2c79c |
 | *Extension :* sous la lune | `verre` #a9d8e6 · `ardoise` #5d6f9e |
-| *Extension :* couleurs de jeu | `violet` #7a4f9a · `feuille` #8fc15a · `orange` #df7a3a |
+| *Extension :* couleurs de jeu | `violet` #7a4f9a · `feuille` #8fc15a · `orange` #df7a3a · `rose` #e56a9c (réservée : un fondu n'y mène pas) |
 
-**La lumière ne multiplie jamais une couleur.** Chaque couleur a deux rampes de 7 marches, l'une chaude, l'autre froide ; l'éclairage choisit la marche. La marche 4 est la couleur telle qu'on la nomme. Il reste 3 places avant la limite de 32.
+**La lumière ne multiplie jamais une couleur.** Chaque couleur a deux rampes de 7 marches, l'une chaude, l'autre froide ; l'éclairage choisit la marche. La marche 4 est la couleur telle qu'on la nomme. Il reste 2 places avant la limite de 32.
 
 Une couleur de jeu (famille, guilde, pigment) est toujours doublée d'un symbole ou d'un texte.
 

@@ -20,6 +20,7 @@ const COLORS = [
   ['verre', '#a9d8e6'], // vitres, reflets de lune
   ['ardoise', '#5d6f9e'], // matières éclairées par la lune
   ['violet', '#7a4f9a'], ['feuille', '#8fc15a'], ['orange', '#df7a3a'], // couleurs de jeu
+  ['rose', '#e56a9c'], // tube de Néon, réservée (voir PURE)
 ];
 
 export const HEX = COLORS.map(([, hex]) => hex);
@@ -67,6 +68,7 @@ const WARM = {
   violet: 'nuit0 nuit1 nuit2 vin1 violet violet verre',
   feuille: 'nuit0 feutre0 feutre1 feutre2 feuille lueur creme',
   orange: 'nuit0 vin0 vin2 rouge orange laiton lueur',
+  rose: 'nuit0 vin0 vin1 vin2 rose peau2 creme',
 };
 // Sous la lune : tout glisse vers le bleu, sans perdre la valeur de la matière
 const COOL_DARK = 'nuit0 nuit0 nuit0 nuit1 nuit1 nuit2 nuit3';
@@ -103,13 +105,14 @@ export function oklab([r, g, b]) {
   const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
   return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
 }
-const LABS = RGB.map(oklab);
+const LABS = RGB.map(oklab); const PURE = new Set([C.rose]); const NEAR = 0.01; // couleurs réservées : un fondu n'y mène pas, sauf s'il en vient
 export function nearest(color) {
   const [L, a, b] = oklab(color);
   let best = 0; let bd = Infinity;
   for (let i = 0; i < LABS.length; i++) {
+    const reserved = PURE.has(i);
     const d = (L - LABS[i][0]) ** 2 + ((a - LABS[i][1]) ** 2 + (b - LABS[i][2]) ** 2) * 1.6;
-    if (d < bd) { bd = d; best = i; }
+    if (d < bd && (!reserved || d < NEAR)) { bd = d; best = i; }
   }
   return best;
 }

@@ -90,7 +90,7 @@
   .dock:not(.cote) > .commandes:not(:has(.panneau)) { position: absolute; right: 6px; bottom: 112px; flex-direction: column; align-items: stretch; max-width: 32%; }
   .commandes .btn.grand { min-height: 46px; font-size: 1.0625rem; }
   .dock.cote .rang-main { position: fixed; right: 0; bottom: 0; width: max-content; }
-  .dock.cote .moi { position: static; display: flex; justify-content: center; gap: var(--u); padding: 2px var(--u); border: 0; }
+  .dock.cote .moi { max-width: none; align-items: center; position: static; display: flex; justify-content: center; gap: var(--u); padding: 2px var(--u); border: 0; }
 }
 
 /* messages : sous la barre, jamais sur le bandeau de manche */
