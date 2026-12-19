@@ -2,6 +2,7 @@
    1,9 autour du centre ; la salle les montre agrandis, la table de jeu à leur taille. `b` : engine/build.js */
 import { C } from '../engine/palette.js';
 import { rng } from '../engine/rng.js';
+import { drawCup } from '../engine/props/cup.js';
 
 const Q = Math.PI / 4; // face à la caméra
 /** Point du plateau vu de la caméra : u vers la droite, v vers le bas de l'écran */
@@ -14,7 +15,7 @@ const back = (b, u, v, r, fond = 'vin1', y = 0) => at(b, u, v, { r, y }, () => {
 const coins = (b, u, v, n, kind = 'laiton') => at(b, u, v, {}, () => { for (let i = 0; i < n; i++) b.cyl((i % 2) * 0.04, i * 0.1, 0, 0.27, 0.27, 0.09, 10, i % 2 ? C.bois3 : C[kind], { top: C[kind] }); });
 const candle = (b, u, v, h = 0.7, wax = 'creme', flame = 'lueur') => at(b, u, v, {}, () => { b.cyl(0, 0, 0, 0.3, 0.26, 0.08, 8, C.laiton); b.cyl(0, 0.08, 0, 0.14, 0.12, h, 6, C[wax]); b.glow(1, () => b.cyl(0, h + 0.12, 0, 0.11, 0, 0.34, 4, C[flame])); });
 const die = (b, u, v, r, pips = 5) => at(b, u, v, { r }, () => { b.box(0, 0, 0, 0.56, 0.56, 0.56, { top: C.creme, side: C.papier1 }); const P = { 1: [[0, 0]], 3: [[-1, -1], [0, 0], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[pips]; for (const [x, z] of P) b.box(x * 0.15, 0.56, z * 0.15, 0.1, 0.01, 0.1, C.bois0); });
-const cup = (b, u, v, kind = 'bois2', down = true) => at(b, u, v, {}, () => { if (down) { b.cyl(0, 0, 0, 0.52, 0.4, 0.9, 12, C[kind], { top: C.bois1 }); b.cyl(0, 0.06, 0, 0.55, 0.54, 0.12, 12, C.laiton, { open: true }); } else { b.cyl(0, 0, 0, 0.38, 0.5, 0.9, 12, C[kind], { top: C.bois0 }); b.cyl(0, 0.72, 0, 0.5, 0.53, 0.14, 12, C.laiton, { open: true }); } });
+const cup = (b, u, v, kind = 'bois2', down = true) => at(b, u, v, {}, () => drawCup(b, { kind, down }));
 
 export const DRESS = {
   tarot: { felt: 'bordeaux', tapis: 'bordeaux', cotes: 28, props(b) {

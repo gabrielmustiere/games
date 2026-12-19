@@ -17,7 +17,7 @@ export class Match {
     this.hud = el('div', { class: 'partie' });
     this.layer = el('div', { class: 'etiquettes' });
     this.hud.append(this.layer); root.append(this.hud);
-    this.want = { top: 56, bottom: 0 }; this.anchors = new Map(); this.bubbles = new Map();
+    this.want = { top: 56, right: 0, bottom: 0 }; this.anchors = new Map(); this.bubbles = new Map();
     const self = this;
     this.c = {
       place, hud: this.hud, demo: !!demo, sfx: demo ? silent : sfx, toast: demo ? demo.toast : toast,
@@ -35,7 +35,7 @@ export class Match {
   get me() { return this.demo ? this.demo.me() : me.pid; }
   player(pid) { return this.state?.players.find((p) => p.id === pid); }
   /** Place prise par l'interface du jeu, plus celle qui entoure le cadre (lecteur de règles) */
-  inset() { const r = this.hud.getBoundingClientRect(); if (!r.width) return; document.body.style.setProperty('--messages-haut', `${r.top + this.want.top}px`); this.place.setInsets({ left: r.left, right: innerWidth - r.right, top: r.top + this.want.top, bottom: innerHeight - r.bottom + this.want.bottom }); }
+  inset() { const r = this.hud.getBoundingClientRect(); if (!r.width) return; this.hud.style.setProperty('--cote', `${this.want.right}px`); document.body.style.setProperty('--messages-haut', `${r.top + this.want.top}px`); this.place.setInsets({ left: r.left, right: innerWidth - r.right + this.want.right, top: r.top + this.want.top, bottom: innerHeight - r.bottom + this.want.bottom }); }
 
   update(state, events = [], { first = false } = {}) {
     this.state = state; const m = state.match;

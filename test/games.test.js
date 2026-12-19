@@ -265,17 +265,17 @@ test('yams : bonus à 63', () => {
 
 test('yams : 3 lancers max, dés gardés, tour suivant', () => {
   const s = yams.create(seats('a', 'b'));
-  refused(() => yams.act(s, 'a', { type: 'score', cat: 'chance' }), /LANCE/);
-  refused(() => yams.act(s, 'b', { type: 'roll' }), /TOUR/);
+  refused(() => yams.act(s, 'a', { type: 'score', cat: 'chance' }), /lance/i);
+  refused(() => yams.act(s, 'b', { type: 'roll' }), /tour/i);
   const rng = seeded(7);
   yams.act(s, 'a', { type: 'roll' }, rng);
   const kept = s.dice[0];
   yams.act(s, 'a', { type: 'roll', keep: [true, false, false, false, false] }, rng);
   assert.equal(s.dice[0], kept);
   yams.act(s, 'a', { type: 'roll' }, rng);
-  refused(() => yams.act(s, 'a', { type: 'roll' }), /PLUS DE LANCER/);
+  refused(() => yams.act(s, 'a', { type: 'roll' }), /plus de lancer/i);
   yams.act(s, 'a', { type: 'score', cat: 'chance' });
-  refused(() => yams.act(s, 'a', { type: 'roll' }), /TOUR/);
+  refused(() => yams.act(s, 'a', { type: 'roll' }), /tour/i);
   assert.equal(s.turn, 1);
   assert.equal(s.rollsLeft, 3);
 });

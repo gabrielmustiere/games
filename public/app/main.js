@@ -3,7 +3,7 @@
 import { installSkin } from '../ui/skin.js';
 import { el, button, confirmDialog } from '../ui/components.js';
 import { Engine, hasWebGL } from '../engine/engine.js';
-import { READY, isReady } from '../games/registry.js';
+import { loadGame, isReady } from '../games/registry.js';
 import { Match } from './match.js';
 import { openRules } from './rules.js';
 import { Hall } from './hall.js';
@@ -21,7 +21,7 @@ installSkin();
 const ui = $('#ui'); const stage = $('#stage');
 let engine; let hall; let games = [];
 let leave = () => {}; // quitte l'écran en cours
-let seq = 0; // numéro du dernier état affiché
+let seq = 0; let state = null; // dernier état affiché
 let visit = 0; // chaque changement d'écran annule les attentes du précédent
 
 const fail = (e) => { sfx.error(); toast(e.message); };
@@ -110,7 +110,7 @@ async function enterRoom(id, { place = null, fresh = false } = {}) {
     $('.outils', bar).replaceChildren(...[s.match && button('Règles', () => rules(s.match.game), { kind: 'nuit' }), s.match ? button('Salon', people, { kind: 'nuit' }) : button('Réglages', () => openSettings(engine), { kind: 'nuit' })].filter(Boolean));
   }
   async function onState(s, events, first) {
-    room.state = s; seq = s.seq;
+    room.state = state = s; seq = s.seq;
     for (const e of events) { if (e.type === 'start' && e.by !== me.pid) { toast(`${nameOf(e.by)} lance la partie`); sfx.coin(); } if (e.type === 'stop') { toast(`${nameOf(e.by)} arrête la partie`); sfx.leave(); } }
     const g = s.match ? s.match.game : s.game;
     // jeu pas encore porté : l'ancienne page prend le relais le temps de la partie
@@ -124,7 +124,7 @@ async function enterRoom(id, { place = null, fresh = false } = {}) {
       if (!room.game) {
         if (room.loading) return; // l'état le plus récent sera pris à l'arrivée du module
         room.loading = true;
-        let module; try { module = await READY[g](); } catch { room.loading = false; fail(new Error('Le jeu n’a pas pu se charger. Recharge la page.')); return; }
+        let module; try { module = await loadGame(g); } catch { room.loading = false; fail(new Error('Le jeu n’a pas pu se charger. Recharge la page.')); return; }
         room.loading = false;
         const now = room.state; if (dead || !now.match) { if (!dead) onState(now, [], false); return; }
         await room.place.setGame(g); if (dead) return;
@@ -205,7 +205,7 @@ addEventListener('keydown', (e) => {
   engine = new Engine(stage, { onQuality: (t) => { if (t === 'lite') toast('Image allégée pour rester fluide'); }, onLost: () => toast('L’affichage se relance…', 4000) });
   applyMotion(engine);
   window.__engineStats = () => engine.stats();
-  window.pixeltable = { engine, get hall() { return hall; }, get seq() { return seq; } }; // pour les contrôles automatiques
+  window.pixeltable = { engine, get hall() { return hall; }, get seq() { return seq; }, get state() { return state; } }; // pour les contrôles automatiques
   const r = await fetch('/api/games').then((x) => x.json()).catch(() => null);
   if (!r) { ui.replaceChildren(el('section', { class: 'panneau perdu', role: 'alert' }, el('h1', { text: 'La salle est fermée' }), el('p', { text: 'Le serveur ne répond pas. Vérifie ta connexion, puis réessaie.' }), button('Réessayer', () => location.reload(), { kind: 'laiton' }))); return; }
   games = r;

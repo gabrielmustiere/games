@@ -123,4 +123,5 @@ Exemple complet : `public/games/tarot/`. Le cadre commun (places, étiquettes, b
 6. Ce qui se lit sur la table existe aussi en texte (`.pli-texte`), visible sur téléphone couché.
 7. Règles en vidéo : légendes en casse normale et sélecteurs de la nouvelle interface dans `games/demos/<jeu>.js`. `c.anchor(nom, point)` rend un objet de la scène désignable (`[data-a="nom"]`).
 8. Passer les textes et erreurs de `games/<jeu>.js` en casse normale, sans toucher aux règles.
-9. Ajouter le jeu à `READY` dans `games/registry.js`, puis un contrôle de partie complète sur le modèle de `tools/check-tarot.mjs`.
+9. Ajouter le jeu à `READY` dans `games/registry.js`, puis décrire ses coups et ses captures dans `tools/games/<jeu>.mjs` : `npm run check:game -- <jeu>` et `npm run shots:game -- <jeu>` font le reste.
+10. Styles propres au jeu : `games/<jeu>/<jeu>.css`, annoncé par `export const css`. Un panneau à droite se déclare avec `c.inset({ right })` ; le bandeau et le bas de l'écran se recentrent seuls.

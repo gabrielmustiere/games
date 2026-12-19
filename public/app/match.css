@@ -25,10 +25,10 @@
 .front { color: var(--c-lueur); font-weight: 700; }
 .donneur { font-size: .8125rem; color: var(--c-verre); }
 
-.manche { position: absolute; top: calc(var(--u) * .5); left: 50%; transform: translateX(-50%); display: flex; align-items: baseline; gap: 4px calc(var(--u) * 2); padding: 0 var(--u); white-space: nowrap; font-size: 1rem; }
+.manche { position: absolute; top: calc(var(--u) * .5); left: calc((100% - var(--cote, 0px)) / 2); transform: translateX(-50%); display: flex; align-items: baseline; gap: 4px calc(var(--u) * 2); padding: 0 var(--u); white-space: nowrap; font-size: 1rem; }
 .manche .titre { font-size: 1.25rem; color: var(--c-lueur); }
 .manche .annonces { color: var(--c-papier1); }
-.dock { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)); pointer-events: none !important; padding-bottom: env(safe-area-inset-bottom); }
+.dock { position: absolute; left: 0; right: var(--cote, 0px); bottom: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)); pointer-events: none !important; padding-bottom: env(safe-area-inset-bottom); }
 .dock > * { pointer-events: auto; }
 .statut { text-wrap: balance; font-size: 1.125rem; font-weight: 700; text-align: center; padding: 2px calc(var(--u) * 2); background: var(--c-nuit0); color: var(--c-papier1); max-width: 94%; }
 .statut.a-toi { background: var(--c-laiton); color: var(--c-nuit0); }
@@ -52,7 +52,7 @@
 .results .perd .ecart { color: var(--c-orange); }
 .results .juste .ecart { color: var(--c-feuille); }
 .visage { width: calc(var(--px) * 14); height: calc(var(--px) * 14); image-rendering: pixelated; flex: none; }
-.fin { position: absolute; z-index: 6; inset: 0; margin: auto; width: max-content; max-width: 94%; height: max-content; max-height: 92%; overflow-y: auto; display: grid; gap: calc(var(--u) * 1.5); justify-items: center; outline: none; animation: surgit .2s steps(3); }
+.fin { position: absolute; z-index: 6; inset: 0 var(--cote, 0px) 0 0; margin: auto; width: max-content; max-width: 94%; height: max-content; max-height: 92%; overflow-y: auto; display: grid; gap: calc(var(--u) * 1.5); justify-items: center; outline: none; animation: surgit .2s steps(3); }
 .gagnants { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 2); justify-content: center; }
 .gagnants figure { margin: 0; text-align: center; font-weight: 700; }
 .gagnants .visage { width: calc(var(--px) * 24); height: calc(var(--px) * 24); outline: var(--px) solid var(--c-laiton); outline-offset: var(--px); margin: calc(var(--px) * 3); }

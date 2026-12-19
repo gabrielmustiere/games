@@ -2,7 +2,7 @@
 
 À lire en premier pour reprendre le chantier sans contexte. Direction artistique et mode d'emploi du moteur : `ART_DIRECTION.md`.
 
-**Phase en cours : 3.** Les PR s'empilent : socle (n° 2) → coque → Tarot. Après le Tarot, attendre le « ok » de Gabriel avant de porter les autres jeux.
+**Phase en cours : 3.** Les PR s'empilent : socle (n° 2) → coque (n° 3) → Tarot (n° 4) → Yams → … Tarot validé par Gabriel (« reprends »), les autres jeux s'enchaînent, une PR par jeu.
 
 Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps réel, ni au modèle de données. Chaque phase se termine par un arrêt et un « go » de Gabriel.
 
@@ -19,14 +19,18 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
   - `public/app/` (aiguillage dans `main.js`), `public/games/registry.js` et `dressings.js` ;
   - champ `look` côté serveur, accordé par Gabriel : `stream?look=`, `rename { look }`, `players[].look` ;
   - noms, accroches, options et règles des 13 jeux en casse normale.
-- **Phase 3, Tarot africain (jeu pilote)** — en attente du « ok » de Gabriel :
+- **Phase 3, Tarot africain (jeu pilote)** — validé :
   - cadre commun `app/match.js`, jeu `games/tarot/`, règles en vidéo `app/rules.js` ;
   - scénario réécrit en casse normale, avec les repères de la nouvelle interface.
+- **Phase 3, Yams** :
+  - piste, réglette des dés gardés, gobelet, carnets sur la table ; tous les carnets à droite sur grand écran, mes cases sous la table sur téléphone ;
+  - tant que les dés roulent, ni les dés de l'interface ni les points possibles ne trahissent le résultat ;
+  - feuille de style chargée avec le jeu (`export const css`), outils de contrôle et de captures communs à tous les jeux.
 
 ## Reste à faire
 
 - **Phase 3** — une PR par écran ou par jeu, dans cet ordre :
-  1. Yams, Abysses, 8 américain, Minimax, Surchauffe, Dés menteurs, Néon, Palette, Complot, Mutinerie, Oracles, Fréquence.
+  1. Abysses, 8 américain, Minimax, Surchauffe, Dés menteurs, Néon, Palette, Complot, Mutinerie, Oracles, Fréquence.
   2. Polish et suppression complète de l'ancien style.
 
 ## Décisions prises
@@ -45,7 +49,7 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
 ## Points ouverts
 
 - **Textes en capitales** : restent à réécrire, jeu par jeu, les messages d'erreur de `games/*.js` et les légendes des démos.
-- **Règles en vidéo** : les démos des 12 jeux restants visent les sélecteurs de l'ancienne interface ; à réécrire avec chaque jeu. Le cadrage (`focus`, `zoom`) ne sert plus.
+- **Règles en vidéo** : les démos des 11 jeux restants visent les sélecteurs de l'ancienne interface ; à réécrire avec chaque jeu. Le cadrage (`focus`, `zoom`) ne sert plus.
 - **Tarot, joueur absent** : comme avant la refonte, rien ne permet de jouer à sa place ; la partie attend ou s'abandonne. Le changer toucherait aux règles.
 - `test/symbols.test.js` vérifie Press Start 2P : à supprimer avec l'ancien style.
 
@@ -73,10 +77,15 @@ L'accueil actuel varie de 43 à 49 fps sur mobile bridé selon les passages. Le 
 |---|---|---|---|---|---|
 | Partie | 220 Ko, dont 12 pour le jeu | 8 Ko | 60 | 60 | 2,5 ms desktop, 2,2 ms mobile |
 
+| Yams (phase 3) | JS gzip | CSS gzip | fps desktop | fps mobile ÷4 | Image, GPU compris |
+|---|---|---|---|---|---|
+| Partie | 219 Ko | 10 Ko | 60 | 60 | 2,1 ms desktop, 2 ms mobile |
+
 ## Commandes
 
-- `npm run check:tarot` : partie complète à deux navigateurs (souris, clavier, mouvement réduit), revanche, spectateur, abandon, règles en vidéo.
-- `node tools/tarot-shots.mjs dossier tous` : captures d'une vraie partie à 4.
+- `npm run check:game -- yams` : partie complète à deux navigateurs (souris, clavier, mouvement réduit), revanche, spectateur, abandon, règles en vidéo. Ce qui est propre au jeu est dans `tools/games/<jeu>.mjs`.
+- `npm run shots:game -- yams tous --docs` : captures d'une vraie partie à 4, rangées dans `docs/refonte/`.
+- `npm run shots:rules -- yams chapitre plan --docs` : captures des règles en vidéo.
 
 - `npm run check:app` : parcours complet à deux joueurs, de la salle à l'ancienne page et retour.
 - `npm run shots:app -- dossier formats` : captures des écrans hors jeu.

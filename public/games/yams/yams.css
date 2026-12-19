@@ -1,0 +1,71 @@
+/* YAMS — carnets de marque, cases et dés. --mode dit à index.js quelle place laisser à la table. */
+.yams { --mode: debout; --ligne: clamp(22px, 4.3cqh, 44px); }
+.jet { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--u) calc(var(--u) * 2); }
+.des { display: flex; gap: 4px; }
+.de { display: grid; place-items: center; width: calc(var(--px) * 18); height: calc(var(--px) * 18); min-width: 44px; min-height: 44px; padding: 0; border: 0; background: var(--c-nuit0); }
+.de img { width: calc(var(--px) * 14); height: calc(var(--px) * 14); image-rendering: pixelated; }
+button.de { cursor: pointer; }
+button.de:hover { background: var(--c-bois2); }
+.de[aria-pressed="true"], .de.garde { background: var(--c-laiton); box-shadow: 0 var(--px) 0 var(--c-bois3); }
+.de.vierge img { opacity: .45; }
+.lancer { display: flex; gap: var(--px); }
+.lancers { display: inline-flex; align-items: center; gap: 3px; }
+.lancers span { margin-right: 4px; }
+.perle.vide { filter: brightness(.3) saturate(.4); }
+
+.case { display: flex; align-items: center; justify-content: space-between; gap: var(--u); width: 100%; height: var(--ligne); padding: 0 var(--u); border: 0; background: none; color: var(--c-bois0); font: 400 1rem/1 var(--texte); text-align: left; }
+.case > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.petit-de { width: calc(var(--px) * 7); height: calc(var(--px) * 7); image-rendering: pixelated; }
+.case b, .carnet td b { font: 400 1.125rem/1 var(--titre); color: var(--c-nuit1); }
+.case small, .carnet small { font: 400 .875rem/1 var(--texte); color: var(--c-bois1); }
+.case.libre { cursor: pointer; background: var(--c-lueur); box-shadow: inset 0 0 0 1px var(--c-bois3); }
+.case.libre.nulle { background: var(--c-papier1); }
+.case.libre:hover { background: var(--c-laiton); }
+.possible b { color: var(--c-bois2); }
+.case.barree b, .carnet .barree b { color: var(--c-vin2); }
+.case.somme { border-top: 1px solid var(--c-papier0); }
+.case .ok, .carnet .ok b { color: var(--c-feutre1); }
+.fraiche { animation: tampon .5s steps(4); }
+@keyframes tampon { from { background: var(--c-laiton); transform: scale(1.15); } }
+
+.cases { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--u); width: 100%; max-width: 560px; padding: 0 var(--px); }
+.cases .col { display: grid; align-content: start; }
+.cases [data-cell] + [data-cell] { border-top: 1px solid var(--c-papier1); }
+.cases .total { grid-column: 1 / -1; font-weight: 700; }
+
+/* carnets de tous : fermés tant qu'on ne les demande pas */
+.carnet { display: none; }
+.lecteur .carnet.ouvert { top: 4px; }
+.carnet.ouvert { display: grid; gap: var(--u); justify-items: center; align-content: start; position: absolute; z-index: 7; inset: calc(58px + env(safe-area-inset-top)) 4px 4px; overflow: auto; --ligne: max(26px, calc((100cqh - 190px) / 16)); }
+.carnet table { border-collapse: collapse; width: 100%; color: var(--c-bois0); }
+.carnet th, .carnet td { padding: 0; height: min(var(--ligne), 44px); border-bottom: 1px solid var(--c-papier1); }
+.carnet td { text-align: center; min-width: 3.4rem; }
+.carnet tbody th { font-weight: 400; text-align: left; white-space: nowrap; }
+.carnet tbody th span { display: flex; align-items: center; gap: 6px; padding-right: var(--u); }
+.carnet tbody th small { margin-left: auto; }
+.carnet thead th { font-size: .875rem; line-height: 1.2; vertical-align: bottom; padding: 2px; }
+.carnet thead th:first-child { text-align: left; font: 600 1.125rem/1 var(--titre); color: var(--c-vin1); }
+.carnet thead .visage { display: block; margin: 0 auto; width: calc(var(--px) * 11); height: calc(var(--px) * 11); }
+.carnet thead span { display: block; max-width: 4.2rem; margin: 0 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.carnet .moi-col { background: rgb(232 176 75 / .22); }
+.carnet thead .tour { box-shadow: inset 0 calc(var(--px) * -1) 0 var(--c-vin2); }
+.carnet .somme th, .carnet .somme td { border-bottom-color: var(--c-bois3); font-weight: 700; }
+.carnet .somme small { font-weight: 400; }
+.carnet .total b { font-size: 1.25rem; }
+.carnet .gagne { background: var(--c-laiton); }
+.carnet .case { justify-content: center; height: 100%; min-height: min(var(--ligne), 43px); }
+
+/* grand écran : tous les carnets, à droite */
+@container jeu (min-width: 900px) and (min-height: 560px) {
+  .yams { --mode: large; padding-bottom: var(--u); }
+  .yams .cases, .lancer .voir, .carnet .voir { display: none; }
+  .carnet, .carnet.ouvert { display: block; position: absolute; z-index: 2; inset: 4px 4px auto auto; width: max-content; max-width: 48%; max-height: calc(100cqh - 8px); overflow: auto; --ligne: calc((100cqh - 100px) / 16); }
+  .manche:has(~ .carnet) { left: auto; right: calc(var(--cote) + var(--u)); transform: none; }
+  .de { width: calc(var(--px) * 20); height: calc(var(--px) * 20); }
+}
+/* téléphone couché : mes cases à droite, la table à gauche */
+@container jeu (min-width: 600px) and (max-height: 559px) {
+  .yams { --mode: couche; --ligne: calc((100cqh - 56px) / 8); }
+  .yams .cases { position: fixed; right: 0; bottom: 0; width: 290px; font-size: .9375rem; }
+}
+@container jeu (max-width: 699px) { .de { min-width: 0; width: max(40px, calc(var(--px) * 15)); } .jet .btn { font-size: 1rem; min-height: 48px; padding-inline: var(--px); } .jet { gap: var(--u); } }
