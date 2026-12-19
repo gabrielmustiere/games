@@ -1,0 +1,182 @@
+/* PIMENT — un marché de nuit : papier kraft, cagettes, guirlandes d'ampoules et piments qui brûlent.
+   Illustrations des cartes et du dé : public/js/piment.js (defineTheme). */
+
+[data-theme="piment"] {
+  --t-bg: #170d16;
+  --t-panel: #4a2a1e;
+  --t-panel-2: #3a1f17;
+  --t-panel-3: #5a3424;
+  --t-line: #6a4030;
+  --t-edge: #e8a040;
+  --t-ink: #fff3e0;
+  --t-mute: #e0b890;
+  --t-dim: #8a6450;
+  --t-accent: #ffcd4a;
+  --t-accent-2: #ff7a3a;
+  --t-title-shadow: #8a1408;
+  --t-good: #a7f070;
+  --t-bad: #ff6a4a;
+  --t-felt: #2a1a12;
+  --t-felt-edge: #120a08;
+  --t-felt-ink: #ffe0b0;
+  --t-shadow: rgba(10, 2, 0, .5);
+  --paper: #f7ecd2;
+  --paper-2: #d8c4a0;
+  --paper-hi: #fffaf0;
+  --card-ink: #1e0e0c;
+  --card-back-edge: #e8a040;
+}
+
+/* ---------- cartes ---------- */
+.pm-card {
+  align-items: flex-start;
+  justify-content: flex-start;
+  background-size: 100% 100%;
+  box-shadow:
+    0 -3px 0 0 var(--black), 0 3px 0 0 var(--black), -3px 0 0 0 var(--black), 3px 0 0 0 var(--black),
+    0 9px 0 0 rgba(0, 0, 0, .35);
+}
+.pm-card-S { --pm-ink: #2e2846; background-color: #f7ecd2; }
+.pm-card-H { --pm-ink: #b0283e; background-color: #fbeede; }
+.pm-card-D { --pm-ink: #1f56b0; background-color: #eef0f6; }
+.pm-card-C { --pm-ink: #16704a; background-color: #eef4e2; }
+.pm-card-P { --pm-ink: #ffe08a; background-color: #5c0d0e; }
+.pm-card .pm-card-num {
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--pm-ink);
+  text-shadow: 2px 2px 0 rgba(255, 255, 255, .6);
+}
+.pm-card-P .pm-card-num { text-shadow: 2px 2px 0 #1e0e0c; }
+.pm-card.small {
+  box-shadow: 0 -2px 0 0 var(--black), 0 2px 0 0 var(--black), -2px 0 0 0 var(--black), 2px 0 0 0 var(--black);
+}
+.pm-card.small .pm-card-num { left: 3px; top: 3px; font-size: 9px; text-shadow: 1px 1px 0 rgba(255, 255, 255, .6); }
+.pm-card-P.small .pm-card-num { text-shadow: 1px 1px 0 #1e0e0c; }
+.pm-card-tag {
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  transform: translateX(-50%);
+  padding: 3px 4px 2px;
+  font-size: 7px;
+  white-space: nowrap;
+  background: #8a1408;
+  color: #ffe08a;
+  box-shadow: 0 0 0 2px var(--black);
+}
+.pm-card-tag-recv { background: #ffcd4a; color: #1e0e0c; }
+.pm-card.small .pm-card-tag { bottom: -7px; font-size: 6px; padding: 2px 3px 1px; }
+.pm-card-first { margin-left: 12px; }
+
+/* Piment du diable : il brûle */
+.pm-card.pm-devil { animation: pm-burn .5s steps(2) infinite; }
+@keyframes pm-burn {
+  0% { box-shadow: 0 -3px 0 0 #ff5a1a, 0 3px 0 0 #ff5a1a, -3px 0 0 0 #ff5a1a, 3px 0 0 0 #ff5a1a, 0 0 0 6px rgba(255, 140, 30, .45); }
+  100% { box-shadow: 0 -3px 0 0 #ffcd4a, 0 3px 0 0 #ffcd4a, -3px 0 0 0 #ffcd4a, 3px 0 0 0 #ffcd4a, 0 0 0 6px rgba(232, 54, 28, .45); }
+}
+
+/* la carte qui remporte le pli : liseré d'ampoule, elle sautille */
+.pm-card.win {
+  z-index: 1;
+  box-shadow: 0 0 0 3px #ffcd4a, 0 0 0 6px var(--black), 0 12px 0 0 rgba(0, 0, 0, .35);
+  animation: winbob .6s steps(2) infinite;
+}
+.pm-card.win.pm-devil { animation: winbob .6s steps(2) infinite, pm-burn .5s steps(2) infinite; }
+.pm-card.win.enter { animation: deal .4s steps(5), winbob .6s steps(2) .4s infinite; }
+
+/* arrivée des cartes en main : invisibles avant leur tour */
+.pm-hand .pm-card.enter { animation: deal .4s steps(5) backwards; }
+
+/* cartes reçues à l'écart, cartes choisies pour l'écart */
+.pm-card.pm-recv { outline: 3px dashed #ffcd4a; outline-offset: 3px; }
+.pm-hand .pm-card.pm-sel.playable,
+.pm-hand .pm-card.pm-sel.playable:hover { transform: translateY(-20px); filter: brightness(1.1); outline: 3px solid #ff7a3a; outline-offset: 3px; }
+
+[data-theme="piment"] .card.back { background-color: #6a1c10; background-size: 100% 100%; }
+.pm-back { background-image: var(--pm-back); }
+
+/* main compacte (téléphone, grosse main) : 10 cartes de 27 px par rangée */
+.pm-hand.pm-compact { gap: 4px 0; }
+.pm-hand.pm-compact .pm-card { --w: 27px; --h: 40px; margin: 2px 1px; }
+.pm-hand.pm-compact .pm-card-first { margin-left: 4px; }
+.pm-hand.pm-compact .pm-card .pm-card-num { font-size: 9px; left: 3px; top: 3px; }
+.pm-hand.pm-compact button.pm-card.playable { transform: translateY(-5px); }
+.pm-hand.pm-compact button.pm-card.playable:hover { transform: translateY(-8px); }
+.pm-hand.pm-compact .pm-card.pm-sel.playable { transform: translateY(-10px); outline-width: 2px; outline-offset: 1px; }
+.pm-hand.pm-compact .pm-card.pm-recv { outline-width: 2px; outline-offset: 1px; }
+
+/* ---------- icônes, dé ---------- */
+.pm-ico {
+  display: inline-block;
+  width: 27px;
+  height: 27px;
+  background: var(--ico) no-repeat center / contain;
+  image-rendering: pixelated;
+}
+.pm-chili {
+  display: inline-block;
+  width: 14px;
+  height: 18px;
+  vertical-align: middle;
+  background: var(--pm-chili) no-repeat center / contain;
+  image-rendering: pixelated;
+}
+.pm-die {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  background: #fff6e4;
+  box-shadow:
+    0 -3px 0 0 var(--black), 0 3px 0 0 var(--black), -3px 0 0 0 var(--black), 3px 0 0 0 var(--black),
+    inset -4px -4px 0 0 #d8c4a0, inset 4px 4px 0 0 #ffffff, 0 7px 0 0 rgba(0, 0, 0, .35);
+}
+.pm-die.blank span { color: #8a6450; font-size: 18px; }
+.pm-die.rolling { animation: pm-roll .7s steps(7); }
+@keyframes pm-roll {
+  0% { transform: translate(-30px, -18px) rotate(-90deg); }
+  30% { transform: translate(-12px, 6px) rotate(40deg); }
+  60% { transform: translate(6px, -6px) rotate(-20deg); }
+  100% { transform: none; }
+}
+.pm-felt { position: relative; }
+.pm-die-corner { position: absolute; top: 10px; right: 10px; }
+.pm-die-corner .pm-die { width: 40px; height: 40px; }
+.pm-die-corner .pm-ico { width: 21px; height: 21px; }
+.pm-roll { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.pm-felt-msg { color: var(--t-felt-ink); font-size: 10px; text-align: center; line-height: 1.8; }
+
+/* ---------- en-tête, places, écart ---------- */
+.pm-head { min-height: 52px; }
+.pm-devil-badge { display: flex; align-items: center; gap: 8px; font-size: 9px; color: #ffcd4a; text-shadow: 2px 2px 0 var(--black); }
+.pm-devil-badge small { display: block; font-size: 7px; color: #ff7a3a; margin-bottom: 4px; }
+.pm-seat .pm-pts { color: #ff9a3a; }
+.pm-seat.pm-has-devil { box-shadow: inset 0 0 0 3px #8a1408; }
+.pm-pass-tag { align-self: flex-start; }
+.pm-pass-tag.done { color: var(--t-good); }
+.pm-pass-bar { align-items: center; gap: 12px; }
+.pm-given { align-items: center; gap: 6px; }
+.pm-legend { line-height: 1.8; }
+
+/* ---------- récapitulatif de manche ---------- */
+.pm-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  background: var(--t-panel-2);
+  box-shadow: inset 0 0 0 3px var(--t-line);
+}
+.pm-score tr.pm-best td:last-child { color: var(--t-good); }
+.pm-score-title { color: var(--t-accent); font-size: 12px; text-shadow: 2px 2px 0 var(--black); }
+
+@media (max-width: 560px) {
+  .pm-seat .seat-stats { flex-wrap: wrap; gap: 4px 10px; }
+  .pm-seat .seat-cards.fan .card + .card { margin-left: -24px; }
+  .pm-head { min-height: 0; }
+}

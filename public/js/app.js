@@ -22,11 +22,12 @@ import complot from './complot.js';
 import mutinerie from './mutinerie.js';
 import neon from './neon.js';
 import palette from './palette.js';
+import piment from './piment.js';
 
 // Chaque interface : { render(root, ctx), onEvents(list, by, ctx), reset(), tile()? }
 // tile() renvoie les pièces du jeu posées sur sa tuile (accueil et salon). Styles et thème : /css/<id>.css,
 // décor : /js/scenes/<id>.js, règles en vidéo : games/demos/<id>.js (côté serveur).
-const UIS = { tarot, huit, yams, minimax, surchauffe, oracles, menteurs, frequence, abysses, complot, mutinerie, neon, palette };
+const UIS = { tarot, huit, yams, minimax, surchauffe, oracles, menteurs, frequence, abysses, complot, mutinerie, neon, palette, piment };
 const tileArt = (id) => UIS[id]?.tile?.() || '';
 // Valeur d'option affichée : libellé si le jeu en donne (ex. 0 -> NON)
 const optLabel = (o, v) => (o.labels && o.labels[v] != null ? o.labels[v] : v);
