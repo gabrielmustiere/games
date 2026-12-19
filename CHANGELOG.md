@@ -8,6 +8,7 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 - **La salle de jeux de nuit** — nouvel accueil isométrique : 13 tables habillées, la caméra plonge vers celle qu'on choisit.
 - **Avatar au choix** — « Qui es-tu ? » compose un personnage, assis ensuite autour des tables et visible des autres.
 - **Tarot africain refait** — cartes à masques distribuées et retournées sur la table, carte tenue sur le front, vies en perles de laiton, et règles en vidéo jouées à la nouvelle table.
+- **Yams refait** — gobelet, piste et réglette de laiton pour les dés gardés, carnets de tous les joueurs à côté de la table, règles en vidéo rejouées.
 - **Salon d'attente** — les chaises se remplissent quand les joueurs arrivent.
 
 ### 🔧 Technique

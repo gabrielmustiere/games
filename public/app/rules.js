@@ -3,7 +3,7 @@
    Chaque plan : { caption, view, me, same, mark, point, click, type, toast, fx, ms, over, offline } */
 import { el, button, swap } from '../ui/components.js';
 import { pixmap } from '../engine/pixmap.js';
-import { READY } from '../games/registry.js';
+import { loadGame } from '../games/registry.js';
 import { TablePlace } from './table.js';
 import { Match } from './match.js';
 import { playersLabel } from './core.js';
@@ -30,7 +30,7 @@ export async function openRules(engine, ui, meta, { onClose }) {
 
   let alive = true; let match = null; let run = 0; let ch = -1; let si = 0; let playing = !calm(); let loop = false; let speed = 1; let timers = []; let shown = null; let clicked = false;
   const place = new TablePlace(engine, meta.id);
-  const [demo, module] = await Promise.all([fetch(`/api/demos/${meta.id}`).then((r) => (r.ok ? r.json() : null)).catch(() => null), READY[meta.id]()]);
+  const [demo, module] = await Promise.all([fetch(`/api/demos/${meta.id}`).then((r) => (r.ok ? r.json() : null)).catch(() => null), loadGame(meta.id)]);
   const handle = { close() { if (!alive) return; alive = false; clear(); removeEventListener('keydown', onKey); match?.dispose(); document.body.style.removeProperty('--jeu-droite'); document.body.style.removeProperty('--jeu-bas'); size.disconnect(); removeEventListener('resize', fit); ui.replaceChildren(); place.dispose(); } };
   const fit = () => { const side = innerWidth >= 900 || innerHeight < 520; document.body.style.setProperty('--jeu-droite', side ? `${panel.offsetWidth + 12}px` : '0px'); document.body.style.setProperty('--jeu-bas', side ? '0px' : `${panel.offsetHeight}px`); };
   const size = new ResizeObserver(fit); size.observe(panel); addEventListener('resize', fit); fit();

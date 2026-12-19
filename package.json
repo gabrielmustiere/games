@@ -14,7 +14,9 @@
     "check:ui": "node tools/check.mjs",
     "check:app": "node tools/check-app.mjs",
     "shots:app": "node tools/app-shots.mjs",
-    "check:tarot": "node tools/check-tarot.mjs"
+    "check:game": "node tools/check-game.mjs",
+    "shots:game": "node tools/game-shots.mjs",
+    "shots:rules": "node tools/rules-shots.mjs"
   },
   "engines": {
     "node": ">=18"
