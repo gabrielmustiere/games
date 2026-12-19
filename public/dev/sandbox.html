@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Bac à sable — PIXEL TABLE</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/ui/ui.css">
+  <link rel="stylesheet" href="/dev/sandbox.css">
+</head>
+<body class="hd">
+  <main id="stage" class="stage" aria-label="Table de démonstration"></main>
+  <header class="entete"><h1 class="plaque">Bac à sable</h1></header>
+  <button id="ouvrir" class="btn laiton" type="button" aria-controls="tiroir" aria-expanded="false">Réglages</button>
+  <aside id="tiroir" class="tiroir panneau" aria-label="Réglages et composants"></aside>
+  <div id="main" class="zone-main"></div>
+  <p id="annonce" class="sr" role="status" aria-live="polite"></p>
+  <script type="module" src="/dev/sandbox.js"></script>
+</body>
+</html>
