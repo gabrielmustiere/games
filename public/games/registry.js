@@ -2,6 +2,7 @@
    Un jeu absent de READY se joue encore dans l'ancienne page (/ancien.html). */
 export const READY = {
   tarot: () => import('./tarot/index.js'),
+  frequence: () => import('./frequence/index.js'),
   oracles: () => import('./oracles/index.js'),
   mutinerie: () => import('./mutinerie/index.js'),
   complot: () => import('./complot/index.js'),
