@@ -44,7 +44,7 @@ test('palette : prendre dans un pot, le reste part au centre', () => {
   assert.equal(ev[0].taken, 2);
   assert.equal(ev[0].dropped, 0);
   assert.equal(s.turn, 1);
-  refused(() => palette.act(s, 'a', { type: 'take', source: 1, color: 3, line: 0 }), /TOUR/);
+  refused(() => palette.act(s, 'a', { type: 'take', source: 1, color: 3, line: 0 }), /TOUR/i);
 });
 
 test('palette : se servir au centre en premier donne le PINCEAU (−1)', () => {
@@ -65,12 +65,12 @@ test('palette : une seule couleur par ligne, pas une couleur déjà peinte sur l
   const s = table([[0, 0, 0, 0], [1, 1, 1, 1], [2, 2, 2, 2]]);
   s.players[0].lines[3] = { color: 4, n: 1 };
   s.players[0].wall[2][palette.colOf(0, 2)] = 0;
-  refused(() => palette.act(s, 'a', { type: 'take', source: 0, color: 0, line: 3 }), /VIOLET/);
-  refused(() => palette.act(s, 'a', { type: 'take', source: 0, color: 0, line: 2 }), /DÉJÀ PEINT/);
-  refused(() => palette.act(s, 'a', { type: 'take', source: 0, color: 9, line: 0 }), /COULEUR/);
-  refused(() => palette.act(s, 'a', { type: 'take', source: 0, color: 1, line: 0 }), /PAS DE JAUNE/);
+  refused(() => palette.act(s, 'a', { type: 'take', source: 0, color: 0, line: 3 }), /VIOLET/i);
+  refused(() => palette.act(s, 'a', { type: 'take', source: 0, color: 0, line: 2 }), /DÉJÀ PEINT/i);
+  refused(() => palette.act(s, 'a', { type: 'take', source: 0, color: 9, line: 0 }), /COULEUR/i);
+  refused(() => palette.act(s, 'a', { type: 'take', source: 0, color: 1, line: 0 }), /PAS DE JAUNE/i);
   s.players[0].lines[0] = { color: 0, n: 1 };
-  refused(() => palette.act(s, 'a', { type: 'take', source: 0, color: 0, line: 0 }), /PLEINE/);
+  refused(() => palette.act(s, 'a', { type: 'take', source: 0, color: 0, line: 0 }), /PLEINE/i);
   palette.act(s, 'a', { type: 'take', source: 0, color: 0, line: 4 });
   assert.deepEqual(s.players[0].lines[4], { color: 0, n: 4 });
 });
@@ -169,7 +169,7 @@ test('palette : fin de partie, bonus et vainqueur', () => {
   assert.equal(r.bonus.rowPts, 2);
   assert.equal(a.score, 10 + 5 + 2);
   assert.deepEqual(s.winners, ['b']);
-  refused(() => palette.act(s, 'a', { type: 'next' }), /TERMINÉE/);
+  refused(() => palette.act(s, 'a', { type: 'next' }), /TERMINÉE/i);
 });
 
 test('palette : bonus colonne et couleur, égalité départagée par les lignes', () => {
@@ -195,8 +195,8 @@ test('palette : bonus colonne et couleur, égalité départagée par les lignes'
 test('palette : un absent peut être joué automatiquement par un autre', () => {
   const s = table([[0, 0, 1, 1], [2, 2, 2, 2]]);
   const env = (off) => ({ online: (id) => id !== off });
-  refused(() => palette.act(s, 'b', { type: 'auto' }, undefined, env('x')), /CONNECTÉ/);
-  refused(() => palette.act(s, 'a', { type: 'auto' }, undefined, env('a')), /TON TOUR/);
+  refused(() => palette.act(s, 'b', { type: 'auto' }, undefined, env('x')), /CONNECTÉ/i);
+  refused(() => palette.act(s, 'a', { type: 'auto' }, undefined, env('a')), /TON TOUR/i);
   const ev = palette.act(s, 'b', { type: 'auto' }, undefined, env('a'));
   assert.equal(ev[0].type, 'auto');
   const take = ev.find((e) => e.type === 'take');

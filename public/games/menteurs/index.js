@@ -13,7 +13,7 @@ const die = (d, cls = '') => el('img', { class: `os ${cls}`, src: face(d), alt: 
 export function create(c) {
   const scene = new MenteursScene(c.place); let draft = null; let prev = null; let open = true; let aid = c.store.get('menteurs.proba', '1') === '1';
   const journal = el('ol', { class: 'journal papier', 'aria-label': 'Enchères de la manche' });
-  const mineDice = el('div', { class: 'mes-des', role: 'group', 'aria-label': 'Tes dés' }); const D = handDock(c, { body: mineDice, above: [journal], side: (w, h) => (w >= 900 && h >= 480 ? 380 : w >= 700 && h < 480 ? 350 : 0), reserve: 330 }); const { head, controls, spoken, mine } = D;
+  const mineDice = el('div', { class: 'mes-des', role: 'group', 'aria-label': 'Tes dés' }); const D = handDock(c, { body: mineDice, above: [journal], side: (w, h) => (w >= 900 && h >= 480 ? 380 : w >= 700 && h < 480 ? 350 : 0), reserve: [330, 70] }); const { head, controls, spoken, mine } = D;
   const you = (pid) => (pid === c.me ? 'Toi' : c.name(pid)); const odds = (p) => el('b', { class: p >= 50 ? 'sur' : 'douteux', text: `${p} %` });
 
   function setDraft(d) { draft = d; c.sfx.tick(); paint(); }

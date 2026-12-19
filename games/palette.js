@@ -8,7 +8,7 @@
 const { defaultRng, shuffle, assert, num } = require('./common');
 
 const COLORS = 5; // 0 ROUGE, 1 JAUNE, 2 VERT, 3 BLEU, 4 VIOLET
-const COLOR_NAMES = ['ROUGE', 'JAUNE', 'VERT', 'BLEU', 'VIOLET'];
+const COLOR_NAMES = ['rouge', 'jaune', 'vert', 'bleu', 'violet'];
 const PER_COLOR = 20;
 const PER_POT = 4;
 const FLOOR = [-1, -1, -2, -2, -2, -3, -3];
@@ -109,9 +109,9 @@ function adjacency(wall, row, col) {
 // Ligne de préparation valable pour cette couleur ? (sinon message d'erreur)
 function lineProblem(p, line, color) {
   const l = p.lines[line];
-  if (p.wall[line][colOf(color, line)] != null) return `LE ${COLOR_NAMES[color]} EST DÉJÀ PEINT SUR LA LIGNE ${line + 1} DE TA FRESQUE`;
-  if (l.color != null && l.color !== color) return `LA LIGNE ${line + 1} CONTIENT DÉJÀ DU ${COLOR_NAMES[l.color]}`;
-  if (l.n >= line + 1) return `LA LIGNE ${line + 1} EST DÉJÀ PLEINE`;
+  if (p.wall[line][colOf(color, line)] != null) return `Le ${COLOR_NAMES[color]} est déjà peint sur la ligne ${line + 1} de ta fresque`;
+  if (l.color != null && l.color !== color) return `La ligne ${line + 1} contient déjà du ${COLOR_NAMES[l.color]}`;
+  if (l.n >= line + 1) return `La ligne ${line + 1} est déjà pleine`;
   return null;
 }
 
@@ -127,20 +127,20 @@ function dropToFloor(s, p, items) {
 }
 
 function take(s, p, source, color, line) {
-  assert(Number.isInteger(color) && color >= 0 && color < COLORS, 'COULEUR INCONNUE');
+  assert(Number.isInteger(color) && color >= 0 && color < COLORS, 'Couleur inconnue');
   let taken;
   let brush = false;
   if (source === 'center') {
     taken = s.center.filter((c) => c === color).length;
-    assert(taken > 0, `PAS DE ${COLOR_NAMES[color]} AU CENTRE`);
+    assert(taken > 0, `Pas de ${COLOR_NAMES[color]} au centre`);
   } else {
     const i = num(source);
-    assert(Number.isInteger(i) && i >= 0 && i < s.pots.length, 'POT INCONNU');
+    assert(Number.isInteger(i) && i >= 0 && i < s.pots.length, 'Pot inconnu');
     taken = s.pots[i].filter((c) => c === color).length;
-    assert(taken > 0, `PAS DE ${COLOR_NAMES[color]} DANS CE POT`);
+    assert(taken > 0, `Pas de ${COLOR_NAMES[color]} dans ce pot`);
   }
   const ln = num(line);
-  assert(Number.isInteger(ln) && ln >= -1 && ln < 5, 'LIGNE INCONNUE');
+  assert(Number.isInteger(ln) && ln >= -1 && ln < 5, 'Ligne inconnue');
   if (ln >= 0) {
     const pb = lineProblem(p, ln, color);
     assert(!pb, pb);
@@ -202,17 +202,17 @@ function autoMove(s, p) {
 
 function act(s, pid, a, rng = defaultRng, env) {
   const me = byId(s, pid);
-  assert(me, 'TU NE JOUES PAS CETTE PARTIE');
-  assert(s.phase !== 'over', 'PARTIE TERMINÉE');
+  assert(me, 'Tu ne joues pas cette partie');
+  assert(s.phase !== 'over', 'La partie est terminée');
 
   if (a.type === 'next') {
-    assert(s.phase === 'score', 'LA MANCHE N’EST PAS FINIE');
+    assert(s.phase === 'score', 'La manche n’est pas finie');
     startRound(s, rng);
     if (potsEmpty(s)) return finish(s, []); // plus aucun pigment nulle part : on s'arrête
     return [{ type: 'round', round: s.round, first: s.players[s.first].id }];
   }
 
-  assert(s.phase === 'play', 'PAS LE MOMENT DE JOUER');
+  assert(s.phase === 'play', 'Ce n’est pas le moment de jouer');
   const current = s.players[s.turn];
   let actor = me;
   // normalisé : 'center' ou un numéro de pot (la valeur brute du client n'est jamais renvoyée aux autres)
@@ -222,15 +222,15 @@ function act(s, pid, a, rng = defaultRng, env) {
   const events = [];
 
   if (a.type === 'auto') {
-    assert(current.id !== pid, 'C’EST TON TOUR : JOUE TOI-MÊME');
-    assert(env && typeof env.online === 'function' && !env.online(current.id), 'CE JOUEUR EST CONNECTÉ : LAISSE-LE JOUER');
+    assert(current.id !== pid, 'C’est ton tour : joue toi-même');
+    assert(env && typeof env.online === 'function' && !env.online(current.id), 'Ce joueur est connecté : à lui de jouer');
     const mv = autoMove(s, current);
     actor = current;
     ({ source, color, line } = mv);
     events.push({ type: 'auto', pid: current.id, by: pid });
   } else {
-    assert(a.type === 'take', 'ACTION INCONNUE');
-    assert(current.id === pid, 'CE N’EST PAS TON TOUR');
+    assert(a.type === 'take', 'Action inconnue');
+    assert(current.id === pid, 'Ce n’est pas ton tour');
   }
 
   const r = take(s, actor, source, color, line);

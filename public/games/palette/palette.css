@@ -1,0 +1,58 @@
+/* PALETTE — atelier (pots et centre), plateau, décompte. --t : côté d'un carreau */
+.partie { --t: 30px; }
+.carreau { display: block; width: var(--t); height: var(--t); image-rendering: pixelated; }
+.atelier { display: grid; gap: 6px; justify-items: center; padding: 4px; }
+.pots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.pot { display: grid; grid-template-columns: repeat(2, var(--t)); grid-auto-rows: var(--t); gap: 3px; width: calc(var(--t) * 2 + 11px); min-height: calc(var(--t) * 2 + 11px); padding: 4px; background: var(--c-bois1); border-bottom: 2px solid var(--c-bois3); }
+.pot.vide { opacity: .35; }
+.pigment { display: block; padding: 0; border: 0; background: none; }
+button.pigment { cursor: pointer; }
+button.pigment:hover .carreau { outline: 2px solid var(--c-creme); }
+.pigment.pris .carreau { outline: 3px solid var(--c-lueur); transform: translateY(-3px); position: relative; z-index: 1; }
+.pigment.part { opacity: .5; }
+.centre { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; min-height: calc(var(--t) + 8px); padding: 4px 8px; background: var(--c-bois0); border-bottom: 2px solid var(--c-bois3); }
+.centre .nom { display: inline-grid; justify-items: center; gap: 2px; color: var(--c-papier1); font-size: .9375rem; line-height: 1; }
+.centre .nom .carreau { width: 20px; height: 20px; }
+.tas { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; color: var(--c-creme); font: 400 1.125rem/1 var(--titre); }
+.plateau { display: grid; grid-template-columns: auto auto; gap: 4px 12px; width: max-content; max-width: 100%; margin: 0 auto; }
+.lignes { display: grid; gap: 3px; }
+.ligne { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 2px; border: 0; background: none; font: 700 .875rem/1.1 var(--texte); color: var(--c-bois0); text-align: right; }
+.ligne.cible { cursor: pointer; background: var(--c-lueur); box-shadow: 0 0 0 2px var(--c-bois3); }
+.ligne.cible:hover { background: var(--c-laiton); }
+.ligne.refusee .cases { opacity: .45; }
+.avis-ligne { display: inline-grid; min-width: 4.9rem; white-space: nowrap; }
+.avis-ligne i { font-style: normal; color: var(--c-vin2); }
+.cases { display: flex; gap: 3px; }
+.fresque { display: grid; grid-template-columns: repeat(5, var(--t)); gap: 3px; align-content: start; padding-left: 10px; border-left: 2px solid var(--c-bois3); }
+.fresque .neuve { animation: depose .5s steps(5); outline: 2px solid var(--c-vin2); }
+@keyframes depose { from { transform: translateY(-14px); opacity: 0; } }
+.sol { display: flex; align-items: center; gap: 3px; }
+.dalle { display: grid; place-items: center; width: var(--t); height: var(--t); background: var(--c-papier0); }
+.dalle i { font: 700 .8125rem/1 var(--texte); color: var(--c-bois0); }
+.casse { filter: saturate(.7) brightness(.85); }
+.sol > b { margin-left: 4px; font: 400 1.125rem/1 var(--titre); color: var(--c-bois1); }
+.sol > b.mal { color: var(--c-vin2); }
+.plateau > .btn { justify-self: stretch; min-height: 36px; padding-inline: 8px; font-size: .9375rem; }
+.sur { color: var(--c-feuille); }
+.tient { display: inline-flex; align-items: center; gap: 4px; color: var(--c-lueur); }
+.tient .carreau { width: 20px; height: 20px; }
+.peints { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; max-width: 13rem; }
+.peints span { display: inline-flex; align-items: center; gap: 3px; }
+.peints .carreau { width: 20px; height: 20px; }
+.results .mal { color: var(--c-orange); }
+.results .bonus td { font: 400 .9375rem/1.2 var(--texte); color: var(--c-lueur); text-align: left; }
+@container jeu (min-width: 900px) and (min-height: 480px) {
+  .dock .atelier, .dock .decompte { position: fixed; right: 4px; bottom: 4px; width: 372px; background: var(--c-nuit0); } .dock .decompte { background: none; max-height: calc(100cqh - 8px); overflow-y: auto; }
+  .atelier { padding: 8px; } .centre { gap: 4px; padding: 4px; } .tas { gap: 2px; } .decompte .visage { display: none; } .decompte .results th, .decompte .results td { padding: 3px 5px; }
+}
+@container jeu (max-width: 899px) and (min-height: 480px) { .moi { position: static; display: flex; justify-content: center; gap: 14px; width: max-content; margin: 0 auto; padding: 2px var(--u); border: 0; } }
+@container jeu (max-width: 699px) { .plateau { gap: 3px 6px; padding: 0; } .avis-ligne { min-width: 3.6rem; font-size: .75rem; } .fresque { padding-left: 5px; gap: 2px; } .cases, .lignes, .sol { gap: 2px; } .ligne { gap: 3px; padding: 0; } .results th .visage { display: none; } .results th, .results td { padding: 2px 4px; } .peints { max-width: 8rem; } }
+@container jeu (max-width: 440px) { .dock .plateau { --t: 25px; } .avis-ligne { min-width: 3.4rem; } .centre { gap: 4px 6px; padding: 4px; } .tas { gap: 2px; } }
+@container jeu (max-width: 374px) { .dock .plateau { --t: 22px; } .dock .atelier { --t: 27px; } }
+@container jeu (max-width: 699px) and (max-height: 620px) { .dock, .dock .plateau, .dock .atelier { --t: 21px; } .atelier { gap: 3px; padding: 0; } .pots { gap: 3px; } .centre { padding: 2px 6px; } .tas { min-height: 24px; } }
+/* téléphone couché : atelier et plateau dans la colonne de droite */
+@container jeu (min-width: 700px) and (max-height: 479px) {
+  .dock { --t: 22px; } .dock .atelier { position: fixed; right: 0; top: 44px; width: 356px; gap: 3px; padding: 0; } .pots { gap: 4px; } .tas { min-height: 24px; } .centre { padding: 2px 6px; }
+  .dock .plateau { position: fixed; right: 0; bottom: 0; width: 356px; justify-content: center; gap: 2px 8px; padding: 0; border-width: 3px; } .cases, .lignes, .fresque, .sol { gap: 2px; } .avis-ligne { min-width: 4.2rem; font-size: .8125rem; } .plateau > .btn { min-height: 26px; font-size: .8125rem; padding: 0 4px; border-width: 4px; }
+  .dock .decompte { position: fixed; right: 0; top: 44px; width: 356px; max-height: 170px; overflow-y: auto; } .decompte .visage { display: none; }
+}
