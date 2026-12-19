@@ -60,7 +60,6 @@ button.de:hover { background: var(--c-bois2); }
   .yams { --mode: large; padding-bottom: var(--u); }
   .yams .cases, .lancer .voir, .carnet .voir { display: none; }
   .carnet, .carnet.ouvert { display: block; position: absolute; z-index: 2; inset: 4px 4px auto auto; width: max-content; max-width: 48%; max-height: calc(100cqh - 8px); overflow: auto; --ligne: calc((100cqh - 100px) / 16); }
-  .manche:has(~ .carnet) { left: auto; right: calc(var(--cote) + var(--u)); transform: none; }
   .de { width: calc(var(--px) * 20); height: calc(var(--px) * 20); }
 }
 /* téléphone couché : mes cases à droite, la table à gauche */

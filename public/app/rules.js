@@ -51,6 +51,8 @@ export async function openRules(engine, ui, meta, { onClose }) {
   const clear = () => { timers.forEach(clearTimeout); timers = []; };
   const later = (fn, ms) => timers.push(setTimeout(() => { if (alive) fn(); }, ms / speed));
 
+  const fill = (sel, text) => { const e = find(sel)[0]; if (e) { e.value = text; e.dispatchEvent(new Event('input', { bubbles: true })); } };
+  const redo = (shot) => { if (shot.type) fill(...shot.type); if (shot.click) find(shot.click)[0]?.click(); };
   /** next : on enchaîne depuis le plan précédent, la table s'anime ; sinon elle est remise en place d'un coup */
   async function go(c, i, { next = false } = {}) {
     const my = ++run; clear(); clearMarks(); toastBox.classList.remove('on');
@@ -60,9 +62,9 @@ export async function openRules(engine, ui, meta, { onClose }) {
     if (!next || (turned && !shot.same)) {
       let j = i; while (j > 0 && shots[j].same) j--;
       draw(shots[j], true);
-      for (let k = j; k < i; k++) if (shots[k].click) find(shots[k].click)[0]?.click(); // choix locaux déjà faits
+      for (let k = j; k < i; k++) redo(shots[k]); // choix locaux déjà faits
     } else if (!shot.same) draw(shot, false);
-    else if (!clicked && shots[i - 1]?.click) find(shots[i - 1].click)[0]?.click(); // avance plan par plan : le choix précédent compte aussi
+    else if (!clicked && shots[i - 1]) redo(shots[i - 1]); // avance plan par plan : le choix précédent compte aussi
     clicked = false;
     progress(0, playing);
     await engine.anim.idle(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -72,7 +74,7 @@ export async function openRules(engine, ui, meta, { onClose }) {
     const target = shot.click || shot.point || shot.type?.[0]; let t = 500;
     if (target) { later(() => aim(target), playing ? 350 : 0); t = 1250; }
     if (playing && shot.click) { later(() => press(shot.click), t); t += 500; }
-    if (playing && shot.type) { const [sel, word] = shot.type; [...word].forEach((_, n) => later(() => { const e = find(sel)[0]; if (e) { e.value = word.slice(0, n + 1); e.dispatchEvent(new Event('input', { bubbles: true })); } }, t + n * 80)); t += word.length * 80 + 300; }
+    if (playing && shot.type) { clicked = true; const [sel, word] = shot.type; [...word].forEach((_, n) => later(() => { fill(sel, word.slice(0, n + 1)); }, t + n * 80)); t += word.length * 80 + 300; }
     const ms = Math.max(duration(shot), t + 900);
     progress(ms / speed, playing);
     if (playing) later(forward, ms);

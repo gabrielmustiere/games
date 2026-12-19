@@ -13,6 +13,7 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 - **8 américain refait** — enseigne qui affiche la couleur demandée ou la pénalité, flèches du sens de jeu sur le tapis, addition en fin de manche avec les cartes de chacun.
 - **Minimax refait** — un pupitre par joueur, tuiles colorées comme une température, aperçu de chaque échange avant de le faire.
 - **Surchauffe refait** — un fourneau qui rougeoie avec le risque, jauge et voyants près de la main, décompte avec les cartes de chacun.
+- **Dés menteurs refait** — gobelets qui se lèvent sur « Dudo ! », ardoise au centre, enchères de la manche et chances toujours visibles.
 - **Salon d'attente** — les chaises se remplissent quand les joueurs arrivent.
 
 ### 🔧 Technique
