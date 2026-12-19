@@ -17,20 +17,20 @@ const CLOSE_TO_END = 2;
 
 const meta = {
   id: 'neon',
-  name: 'NÉON',
+  name: 'Néon',
   min: 1,
   max: 8,
-  pitch: 'LANCE, ALLUME TES TUBES, FERME-LES AVANT LES AUTRES.',
+  pitch: 'Lance, allume tes tubes, ferme-les avant les autres.',
   options: [],
   rules: [
-    '4 TUBES : ROSE ET JAUNE DE 2 À 12, VERT ET BLEU DE 12 À 2.',
-    'ON ALLUME DE GAUCHE À DROITE : ON PEUT SAUTER DES CASES, JAMAIS REVENIR EN ARRIÈRE.',
-    'LE LANCEUR LANCE 2 DÉS BLANCS ET LES DÉS DE COULEUR ENCORE EN JEU.',
-    'TOUT LE MONDE PEUT ALLUMER LA SOMME DES 2 BLANCS, DANS LE TUBE DE SON CHOIX.',
-    'LE LANCEUR PEUT EN PLUS ALLUMER 1 BLANC + 1 DÉ DE COULEUR, DANS LE TUBE DE CETTE COULEUR.',
-    'LE LANCEUR QUI N’ALLUME RIEN PREND UNE PÉNALITÉ (-5), MÊME S’IL EST ABSENT.',
-    'DERNIÈRE CASE (12 OU 2) : IL FAUT DÉJÀ 5 CASES DANS LE TUBE. +1 CASE BONUS ET LE TUBE FERME POUR TOUS.',
-    'FIN : 2 TUBES FERMÉS OU 4 PÉNALITÉS. TUBE : 1, 3, 6, 10, 15… POINTS SELON LE NOMBRE DE CASES.',
+    '4 tubes : rose et jaune de 2 à 12, vert et bleu de 12 à 2.',
+    'On allume de gauche à droite : on peut sauter des cases, jamais revenir en arrière.',
+    'Le lanceur lance 2 dés blancs et les dés de couleur encore en jeu.',
+    'Tout le monde peut allumer la somme des 2 blancs, dans le tube de son choix.',
+    'Le lanceur peut en plus allumer 1 blanc + 1 dé de couleur, dans le tube de cette couleur.',
+    'Le lanceur qui n’allume rien prend une pénalité (-5), même s’il est absent.',
+    'Dernière case (12 ou 2) : il faut déjà 5 cases dans le tube. +1 case bonus et le tube ferme pour tous.',
+    'Fin : 2 tubes fermés ou 4 pénalités. Tube : 1, 3, 6, 10, 15… points selon le nombre de cases.',
   ],
 };
 

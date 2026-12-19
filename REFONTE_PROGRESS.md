@@ -2,7 +2,7 @@
 
 À lire en premier pour reprendre le chantier sans contexte. Direction artistique et mode d'emploi du moteur : `ART_DIRECTION.md`.
 
-**Phase 2 — socle : terminée, en attente de validation** (branche `refonte/phase-2-socle`, PR vers `refonte/hd2d`). Ne pas commencer la phase 3 sans le « go » de Gabriel.
+**Phase en cours : 3.** Les PR s'empilent : socle (n° 2) → coque → Tarot. Après le Tarot, attendre le « ok » de Gabriel avant de porter les autres jeux.
 
 Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps réel, ni au modèle de données. Chaque phase se termine par un arrêt et un « go » de Gabriel.
 
@@ -15,15 +15,17 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
   - `ART_DIRECTION.md` complété, `ASSETS.md` créé ;
   - serveur : type `.woff2` et compression des fichiers statiques. Rien d'autre n'y change.
 
-L'ancien site est intact : aucune page existante ne charge encore le nouveau moteur.
+- **Phase 3, coque** — salle, « Qui es-tu ? », salon d'attente, invitation, réglages, erreurs :
+  - `public/app/` (aiguillage dans `main.js`), `public/games/registry.js` et `dressings.js` ;
+  - champ `look` côté serveur, accordé par Gabriel : `stream?look=`, `rename { look }`, `players[].look` ;
+  - noms, accroches, options et règles des 13 jeux en casse normale.
 
 ## Reste à faire
 
 - **Phase 3** — une PR par écran ou par jeu, dans cet ordre :
-  1. Accueil (la salle), onboarding, salon / attente / invitation, fin de partie.
-  2. Jeu pilote : Tarot africain. Captures, puis « ok » attendu avant de généraliser.
-  3. Yams, Abysses, 8 américain, Minimax, Surchauffe, Dés menteurs, Néon, Palette, Complot, Mutinerie, Oracles, Fréquence.
-  4. Polish et suppression complète de l'ancien style.
+  1. Jeu pilote : Tarot africain. Captures, puis « ok » attendu avant de généraliser.
+  2. Yams, Abysses, 8 américain, Minimax, Surchauffe, Dés menteurs, Néon, Palette, Complot, Mutinerie, Oracles, Fréquence.
+  3. Polish et suppression complète de l'ancien style.
 
 ## Décisions prises
 
@@ -31,7 +33,8 @@ L'ancien site est intact : aucune page existante ne charge encore le nouveau mot
 - Branche d'intégration `refonte/hd2d`, ciblée par toutes les PR, fusionnée dans `main` à la fin.
 - Le DOM porte l'interaction, la 3D projette l'état. Chaque jeu reste jouable au clavier et sans WebGL.
 - Trois couches par jeu : `present` (vue → modèle d'affichage, pur), `hud` (DOM), `scene` (3D). `c.act(action)` inchangé.
-- Pendant la phase 3, les jeux non portés restent jouables dans un cadre `legacy`.
+- Les jeux non portés se jouent dans l'ancienne interface, sur `/ancien.html?s=CODE`. Le salon y bascule au lancement et en revient à la fin ; le vocal se coupe à ces deux passages. Porter un jeu = l'ajouter à `READY` dans `games/registry.js`.
+- Polices : voir `ART_DIRECTION.md` ; la police pixel est réservée aux titres, noms de jeux et scores.
 - three.js 0.187 n'est plus livré minifié : `tools/vendor-three.mjs` produit le fichier embarqué avec esbuild.
 - L'éclairage choisit une marche dans une rampe de palette au lieu de multiplier une couleur ; la quantification finale ne corrige que bloom et flou.
 - Le joueur local est assis en retrait et sa main n'est que dans le DOM : il ne cache pas la table.
@@ -39,8 +42,7 @@ L'ancien site est intact : aucune page existante ne charge encore le nouveau mot
 
 ## Points ouverts
 
-- **Avatar choisi** : le partager entre joueurs demande un champ `look` côté serveur, à côté du pseudo. C'est le modèle de données : accord explicite de Gabriel requis avant l'onboarding.
-- **Textes en capitales** : le serveur envoie tout en capitales (méta, règles, erreurs). Les garder, ou les réécrire au polish (tests `demos` à ajuster).
+- **Textes en capitales** : restent à réécrire, jeu par jeu, les messages d'erreur de `games/*.js` et les légendes des démos.
 - **Règles en vidéo** : 865 directives de `games/demos/*.js` visent des sélecteurs CSS de l'ancienne interface ; à réécrire avec chaque jeu.
 - `test/symbols.test.js` vérifie Press Start 2P : à supprimer avec l'ancien style.
 
@@ -60,7 +62,14 @@ L'ancien site est intact : aucune page existante ne charge encore le nouveau mot
 
 L'accueil actuel varie de 43 à 49 fps sur mobile bridé selon les passages. Le bridage ne ralentit que le processeur : le GPU reste celui du Mac. **À confirmer sur un vrai téléphone.**
 
+| Coque (phase 3) | JS gzip | CSS gzip | fps desktop | fps mobile ÷4 | Image, GPU compris |
+|---|---|---|---|---|---|
+| La salle | 199 Ko | 5 Ko | 60 | 60 | 3,4 ms desktop, 3,2 ms mobile |
+
 ## Commandes
+
+- `npm run check:app` : parcours complet à deux joueurs, de la salle à l'ancienne page et retour.
+- `npm run shots:app -- dossier formats` : captures des écrans hors jeu.
 
 - `npm test` : règles, serveur, modules purs du moteur.
 - `npm run check:ui` : bac à sable dans un vrai navigateur (clavier, souris, dés imposés, lite, mouvement réduit, contexte WebGL perdu, palette).

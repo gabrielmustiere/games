@@ -22,6 +22,7 @@ import complot from './complot.js';
 import mutinerie from './mutinerie.js';
 import neon from './neon.js';
 import palette from './palette.js';
+import { isReady } from '../games/registry.js';
 
 // Chaque interface : { render(root, ctx), onEvents(list, by, ctx), reset(), tile()? }
 // tile() renvoie les pièces du jeu posées sur sa tuile (accueil et salon). Styles et thème : /css/<id>.css,
@@ -374,6 +375,8 @@ function onEvents({ by, list }) {
 }
 
 function onState(s) {
+  // cette page ne sert qu'aux parties des jeux pas encore portés : salon et jeux portés sont dans la nouvelle interface
+  if (!s.match || isReady(s.match.game)) { es?.close(); location.replace(`/s/${roomId}`); return; }
   const first = !state;
   state = s;
   if (first && s.match?.over) celebrated = s.match.n;
@@ -527,8 +530,10 @@ function renderSide() {
 // Routage minimal : / (accueil), /s/CODE (salon), /regles/JEU (règles en vidéo), /scene/JEU (décor seul)
 // ---------------------------------------------------------------------------
 function route() {
-  const m = location.pathname.match(/^\/s\/([A-Za-z0-9]{6})\/?$/);
-  const rules = location.pathname.match(/^\/regles(?:\/([a-z]+))?\/?$/);
+  const query = new URLSearchParams(location.search);
+  const m = (query.get('s') || '').match(/^([A-Za-z0-9]{6})$/);
+  const rules = (query.get('regles') || '').match(/^([a-z]+)$/);
+  if (!m && !rules && !location.pathname.startsWith('/scene/') && hasWebGL) { location.replace('/'); return; }
   const vitrine = location.pathname.match(/^\/scene\/([a-z]+)\/?$/);
   if (es && (!m || m[1].toUpperCase() !== roomId)) { es.close(); es = null; voice.leave({ quiet: true }); }
   state = null; renderedMatch = null; celebrated = null; stageKind = null;
@@ -555,13 +560,13 @@ function route() {
         chapter: Number(q.get('ch')) || 0,
         shot: q.has('shot') ? Number(q.get('shot')) : null,
         paused: q.get('pause') === '1',
-        onClose: () => { history.pushState(null, '', '/'); route(); },
+        onClose: () => { if (window.opener || history.length <= 1) window.close(); location.href = '/'; },
       });
     }
   }
 }
 addEventListener('popstate', route);
-$('.mini-logo').addEventListener('click', (e) => { e.preventDefault(); history.pushState(null, '', '/'); route(); });
+const hasWebGL = !!document.createElement('canvas').getContext('webgl2');
 for (const a of $$('[data-home]')) a.addEventListener('click', (e) => { e.preventDefault(); history.pushState(null, '', '/'); route(); });
 // en vitrine : flèches pour passer d'un décor à l'autre
 addEventListener('keydown', (e) => {

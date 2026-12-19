@@ -50,7 +50,8 @@ function geometry() {
   b.quad([x, 0, z], [x, 0, -z], [x, t, -z], [x, t, z], C.papier1);
   b.quad([x, 0, -z], [-x, 0, -z], [-x, t, -z], [x, t, -z], C.papier1);
   b.quad([-x, 0, -z], [-x, 0, z], [-x, t, z], [-x, t, -z], C.papier1);
-  return (geo = b.geometry());
+  geo = b.geometry(); geo.userData.shared = true;
+  return geo;
 }
 
 export class Card {

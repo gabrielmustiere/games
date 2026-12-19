@@ -1,14 +1,16 @@
 /* DESIGN SYSTEM — bois, laiton, papier. Les couleurs (--c-*) et les cadres (--s-*) viennent de skin.js ; --px est le
-   « gros pixel » commun à la scène et à l'interface (scale.js). Titres, noms et chiffres en Pixelify Sans ; tout le
-   texte courant en Atkinson Hyperlegible. */
+   « gros pixel » commun à la scène et à l'interface (scale.js). Police pixel : grands titres, noms de jeux et scores
+   seulement. Tout le reste, boutons et pseudos compris, en Atkinson Hyperlegible. */
 @font-face { font-family: 'Pixelify Sans'; src: url('/fonts/pixelify-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+/* les chiffres de Pixelify se confondent avec des lettres (5 et S, 2 et Z) : Silkscreen les remplace partout */
+@font-face { font-family: 'Chiffres'; src: url('/fonts/silkscreen-latin-400-normal.woff2') format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+2B, U+2D, U+30-39; }
 @font-face { font-family: 'Atkinson'; src: url('/fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Atkinson'; src: url('/fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 
 :root {
   --px: 3px;
   --u: calc(var(--px) * 2); /* pas d'espacement */
-  --titre: 'Pixelify Sans', system-ui, sans-serif;
+  --titre: 'Chiffres', 'Pixelify Sans', system-ui, sans-serif;
   --texte: 'Atkinson', system-ui, sans-serif;
   color-scheme: dark;
 }
@@ -16,7 +18,7 @@
 .hd *, .hd *::before, .hd *::after { box-sizing: border-box; }
 .hd [hidden] { display: none !important; }
 .hd-canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; transform-origin: 0 0; }
-.hd h1, .hd h2, .hd h3, .titre { font-family: var(--titre); font-weight: 600; line-height: 1.1; margin: 0; letter-spacing: .01em; }
+.hd h1, .hd h2, .hd h3, .titre { font-family: var(--titre); font-weight: 600; line-height: 1.1; margin: 0; letter-spacing: .01em; font-variant-ligatures: none; }
 .hd h1 { font-size: 2.25rem; color: var(--c-lueur); }
 .hd h2 { font-size: 1.5rem; color: var(--c-lueur); }
 .hd h3 { font-size: 1.125rem; color: var(--c-laiton); }
@@ -24,6 +26,8 @@
 .discret { color: var(--c-papier1); font-size: .875rem; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* un panneau qui reçoit le focus par programme n'a pas besoin de liseré */
+.hd section[tabindex='-1']:focus, .hd main:focus { outline: none !important; }
 /* focus : toujours le même liseré bleu lune, détaché de l'objet */
 .hd :focus-visible { outline: var(--px) solid var(--c-lune); outline-offset: var(--px); }
 .hd :focus:not(:focus-visible) { outline: none; }
@@ -41,7 +45,7 @@
   --v: bois;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--u); min-height: 44px; margin: 0;
   border-width: calc(var(--px) * 4); padding: 0 calc(var(--px) * 3) var(--px); background: none; cursor: pointer;
-  border-image: var(--s-btn-bois) 4 fill stretch; color: var(--c-creme); font: 600 1.125rem/1 var(--titre); text-decoration: none; user-select: none; touch-action: manipulation;
+  border-image: var(--s-btn-bois) 4 fill stretch; color: var(--c-creme); font: 700 1.0625rem/1.15 var(--texte); text-decoration: none; user-select: none; touch-action: manipulation;
 }
 .btn:hover { border-image-source: var(--s-btn-bois-survol); }
 .btn[aria-pressed="true"] { border-image-source: var(--s-btn-bois-choisi); }
@@ -59,7 +63,7 @@
 .btn[aria-pressed="true"] { color: var(--c-lueur); }
 .btn.laiton[aria-pressed="true"] { color: var(--c-nuit0); }
 .btn:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; border-image-source: var(--s-btn-nuit); color: var(--c-papier1); filter: saturate(.5); }
-.btn.grand { min-height: 56px; font-size: 1.5rem; }
+.btn.grand { min-height: 56px; font-size: 1.25rem; }
 
 /* jeton de laiton : « copier le lien » */
 .jeton { width: calc(var(--px) * 24); height: calc(var(--px) * 24); padding: 0; border: 0; cursor: pointer; background: var(--i-lien) center / calc(var(--px) * 9) calc(var(--px) * 8) no-repeat, var(--s-jeton) center / 100% 100% no-repeat; image-rendering: pixelated; transition: transform .12s steps(2); }
@@ -70,7 +74,7 @@
 /* --- saisie --- */
 .champ { width: 100%; min-height: 48px; border-width: calc(var(--px) * 3); border-image: var(--s-champ) 3 fill stretch; background: none; padding: 0 var(--u); color: var(--c-creme); font: 400 1.125rem/1.2 var(--texte); }
 .champ::placeholder { color: var(--c-papier0); opacity: 1; }
-.champ:focus-visible { border-image-source: var(--s-champ-actif); }
+.hd .champ:focus-visible { border-image-source: var(--s-champ-actif); outline-offset: 0; }
 select.champ { appearance: none; cursor: pointer; }
 select.champ option { background: var(--c-nuit1); }
 .etiquette { display: grid; gap: calc(var(--px) * 1); font-size: .9375rem; color: var(--c-papier1); }
@@ -85,7 +89,7 @@ select.champ option { background: var(--c-nuit1); }
 .joueur.actif img { outline-color: var(--c-laiton); }
 .joueur.actif .nom { color: var(--c-lueur); }
 .joueur.absent img { filter: grayscale(1) brightness(.6); }
-.compteur { font: 600 1.75rem/1 var(--titre); color: var(--c-lueur); font-variant-numeric: tabular-nums; }
+.compteur { font: 400 1.5rem/1 var(--titre); color: var(--c-lueur); font-variant-numeric: tabular-nums; }
 .connexion { display: inline-flex; align-items: center; gap: var(--u); font-size: .9375rem; }
 .connexion::before { content: ''; width: calc(var(--px) * 3); height: calc(var(--px) * 3); background: var(--c-feuille); }
 .connexion[data-etat="attente"]::before { background: var(--c-laiton); animation: clignote 1s steps(2) infinite; }

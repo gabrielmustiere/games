@@ -4,7 +4,13 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 
 ## [Unreleased]
 
+### ✨ Fonctionnel
+- **La salle de jeux de nuit** — nouvel accueil isométrique : 13 tables habillées, la caméra plonge vers celle qu'on choisit.
+- **Avatar au choix** — « Qui es-tu ? » compose un personnage, assis ensuite autour des tables et visible des autres.
+- **Salon d'attente** — les chaises se remplissent quand les joueurs arrivent.
+
 ### 🔧 Technique
+- **Champ `look`** — apparence du joueur, partagée à côté du pseudo.
 - **Socle de la refonte HD-2D** — moteur de rendu isométrique, design system et bac à sable (`/dev/sandbox.html`). Aucune page du site ne les utilise encore.
 - **Fichiers statiques compressés** — Brotli ou gzip selon le navigateur.
 

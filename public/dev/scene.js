@@ -1,6 +1,7 @@
 /* Scène du bac à sable : une table de démonstration, pilotée par un petit état imité du serveur */
 import { Vector3 } from '../vendor/three.js';
 import { Engine } from '../engine/engine.js';
+import { Place } from '../engine/place.js';
 import { makeTable, makeChair, seatAt, inFront, TABLE_H } from '../engine/props/table.js';
 import { Lamp } from '../engine/props/lamp.js';
 import { makeRoom } from '../engine/props/room.js';
@@ -25,16 +26,17 @@ export const onTable = (u, v, y = TABLE_H) => ({ x: (u + v) * S, y, z: (v - u) *
 
 export function createDemo(host, { looks, quality, onQuality, onLost, free = () => 0 }) {
   const portrait = () => host.clientHeight > host.clientWidth * 1.15;
-  const side = () => free() / engine.px; // largeur prise par le tiroir, en texels
-  let engine = { px: 3 };
-  engine = new Engine(host, { quality, onQuality, onLost, fit: (w, h) => Math.floor(portrait() ? w / 10.2 : Math.min((w - side()) / 11.5, h / 9.8)) });
-  engine.onResize = () => {
-    engine.camera.inset.x = -Math.round(side() / 2);
-    engine.camera.inset.y = Math.round(engine.h * (portrait() ? 0.12 : 0.05)); // la main occupe le bas de l'écran
-    engine.pipeline.opts.focus = portrait() ? 0.62 : 0.56; engine.pipeline.opts.band = portrait() ? 0.2 : 0.26;
-  };
-  engine.camera.target.set(0, TABLE_H + 0.35, 0);
-  engine.resize();
+  const base = new Engine(host, { quality, onQuality, onLost });
+  const side = () => free() / base.px; // largeur prise par le tiroir, en texels
+  const engine = new Place(base, {
+    target: new Vector3(0, TABLE_H + 0.35, 0),
+    fit: (w, h) => Math.floor(portrait() ? w / 10.2 : Math.min((w - side()) / 11.5, h / 9.8)),
+    layout: ({ camera, pipeline, h }) => {
+      camera.inset.x = -Math.round(side() / 2);
+      camera.inset.y = Math.round(h * (portrait() ? 0.12 : 0.05)); // la main occupe le bas de l'écran
+      pipeline.opts.focus = portrait() ? 0.62 : 0.56; pipeline.opts.band = portrait() ? 0.2 : 0.26;
+    },
+  });
   makeRoom(engine);
   const table = makeTable();
   engine.scene.add(table);
@@ -51,15 +53,16 @@ export function createDemo(host, { looks, quality, onQuality, onLost, free = () 
     const stack = new Stack({ seed: i }); stack.object.position.copy(inFront(s, 2.55, 1.35)); stack.set(3 + ((i * 2) % 5)); engine.scene.add(stack.object);
     return { ...s, chair, avatar, stack };
   });
-  engine.onFrame((dt, t) => { if (!engine.reduced) for (const s of seats) s.avatar.update(t, engine.camera.ppu); });
+  engine.onFrame((dt, t) => { if (!engine.reduced) for (const s of seats) s.avatar.update(t, base.camera.ppu); });
 
   // repère du tour : un losange de laiton qui flotte au-dessus du joueur, et un halo sur le bord de la table
   const marker = build((b) => b.glow(0.3, () => { b.cyl(0, 0, 0, 0, 0.3, 0.42, 4, C.laiton, { open: true }); b.cyl(0, 0.42, 0, 0.3, 0, 0.16, 4, C.lueur, { open: true }); })).mesh({ shadow: false });
   const halo = build((b) => b.glow(0.6, () => { b.ring(0, 0.05, 0, 0.98, 1.08, 20, C.laiton); })).mesh({ shadow: false });
   engine.scene.add(marker, halo);
   let active = 0;
-  engine.onFrame((dt, t) => { const s = seats[active]; marker.position.set(s.pos.x, 4.0 + (engine.reduced ? 0 : Math.round(Math.sin(t * 3) * 2) / engine.camera.ppu), s.pos.z); halo.position.set(s.pos.x, 0, s.pos.z); });
+  engine.onFrame((dt, t) => { const s = seats[active]; marker.position.set(s.pos.x, 4.0 + (engine.reduced ? 0 : Math.round(Math.sin(t * 3) * 2) / base.camera.ppu), s.pos.z); halo.position.set(s.pos.x, 0, s.pos.z); });
 
+  base.show(engine);
   const director = new Director(engine);
   const deckPos = onTable(1.15, -0.95);
   const deck = makeDeck(16, BACK);
@@ -71,7 +74,7 @@ export function createDemo(host, { looks, quality, onQuality, onLost, free = () 
   const slots = [[-1.9, 0.75], [-0.95, 1.15], [0, 0.8], [0.95, 1.2], [1.9, 0.75]];
 
   return {
-    engine, lamp, seats, confetti, director, dice, deck,
+    engine: base, place: engine, lamp, seats, confetti, director, dice, deck,
     /** état → poses. cards : [{ id, seat | trick, k, n, value, up }] */
     sync(cards, opts = {}) {
       return director.sync(cards.map((c, i) => {

@@ -15,7 +15,8 @@ export function tokenGeometry(kind = 'laiton', r = 0.25) {
     const rim = { laiton: C.bois3, rouge: C.vin2, lune: C.nuit3, creme: C.papier1, feutre2: C.feutre1 }[kind] ?? c;
     b.cyl(0, 0, 0, r, r, H * 0.86, 12, rim, { top: c });
     b.ring(0, H * 0.87, 0, r * 0.45, r * 0.62, 12, rim);
-    geos.set(key, b.geometry());
+    const g = b.geometry(); g.userData.shared = true;
+    geos.set(key, g);
   }
   return geos.get(key);
 }

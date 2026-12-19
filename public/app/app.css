@@ -1,0 +1,104 @@
+/* ÉCRANS de l'application, posés sur la scène */
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--c-nuit0, #0b0d1c); }
+.scene { position: fixed; inset: 0; overflow: hidden; }
+#ui.cache { visibility: hidden; }
+.outils, .rang { display: flex; flex-wrap: wrap; gap: var(--u); align-items: center; }
+.faits { color: var(--c-papier1); font-size: .9375rem; }
+.papier .faits { color: var(--c-vin1); font-weight: 700; }
+.tete { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--u); }
+.erreur { color: var(--c-lueur); font-weight: 700; }
+
+/* --- la salle --- */
+.bandeau { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; gap: calc(var(--u) * 2); padding: max(calc(var(--u) * 1.5), env(safe-area-inset-top)) calc(var(--u) * 2) calc(var(--u) * 1.5); pointer-events: none; background: linear-gradient(var(--c-nuit0) 40%, transparent); transition: transform .3s steps(8), opacity .3s; }
+.bandeau > * { pointer-events: auto; }
+.bandeau .outils { margin-left: auto; flex-wrap: nowrap; }
+.enseigne { white-space: nowrap; }
+.hd .enseigne { font-size: 2.25rem; text-shadow: 0 var(--px) 0 var(--c-bois1); }
+.devise { color: var(--c-papier1); }
+.profil-btn { padding-left: var(--u); }
+.profil-btn img, .jeu img { image-rendering: pixelated; margin: calc(var(--px) * -2) 0; }
+.profil-btn span { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.rejoindre { position: fixed; z-index: 10; right: calc(var(--u) * 2); bottom: max(calc(var(--u) * 2), env(safe-area-inset-bottom)); display: flex; align-items: center; gap: var(--u); padding: 0 var(--u); transition: transform .3s steps(8); }
+.rejoindre .code { width: 7.5rem; text-align: center; letter-spacing: .12em; font-weight: 700; }
+.rejoindre > span { white-space: nowrap; margin-right: var(--u); }
+.salle { position: fixed; inset: 0; overflow: hidden; outline: none; }
+.salle.defile { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.salle-vue { position: sticky; top: 0; height: 100%; overflow: hidden; }
+.tables { list-style: none; margin: 0; padding: 0; }
+.table-item { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: opacity .2s; }
+.table-zone { position: absolute; left: calc(var(--zone-l, 258px) / -2); top: calc(var(--px) * -44); width: var(--zone-l, 258px); height: calc(var(--px) * 75); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 0; padding: 0; border: 0; background: none; color: var(--c-creme); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.table-zone .plaque { white-space: nowrap; transition: transform .12s steps(2); }
+.table-zone:hover .plaque, .table-zone:focus-visible .plaque { transform: translateY(calc(var(--px) * -2)); }
+.table-zone .sous { font-size: .875rem; line-height: 1.25; color: var(--c-papier1); background: var(--c-nuit0); padding: 0 var(--u); }
+.aide { position: absolute; left: calc(var(--zone-l, 258px) / 2 - 44px); top: calc(var(--px) * -36); width: 44px; height: 44px; padding: 8px; border: 0; background: none; cursor: pointer; }
+.aide span { display: grid; place-items: center; height: 28px; background: var(--c-nuit2); color: var(--c-creme); font: 700 1.0625rem/1 var(--texte); box-shadow: 0 var(--px) 0 var(--c-nuit0); }
+.aide:hover span { background: var(--c-nuit3); }
+.bulle.info { width: 17rem; text-align: left; justify-items: stretch; }
+.part .bandeau { transform: translateY(-110%); }
+.part .rejoindre { transform: translateY(160%); }
+.part .table-item { opacity: 0; }
+
+/* --- feuille latérale (salon, profil) : à droite sur grand écran, en bas sur téléphone --- */
+.feuille { position: fixed; z-index: 12; right: var(--u); top: var(--u); bottom: var(--u); width: 400px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--u); outline: none; }
+.feuille .corps { overflow-y: auto; display: grid; gap: calc(var(--u) * 2); align-content: start; padding: var(--px); scrollbar-color: var(--c-bois2) var(--c-nuit1); }
+.feuille .pied { display: flex; flex-wrap: wrap; gap: var(--u); }
+.feuille .pied .grand { flex: 1; }
+.feuille .note { flex: 1 0 100%; text-align: center; color: var(--c-lueur); }
+.reglages { display: grid; gap: var(--px); }
+.reglage { display: grid; grid-template-columns: minmax(0, 1fr) auto 6.5rem auto; align-items: center; gap: var(--px); }
+.reglage b { text-align: center; line-height: 1.15; }
+.btn.fleche { width: 44px; padding: 0; }
+.btn.fleche::before { content: ''; width: calc(var(--px) * 5); height: calc(var(--px) * 5); background: currentColor; clip-path: polygon(20% 0, 40% 0, 40% 20%, 60% 20%, 60% 40%, 80% 40%, 80% 60%, 60% 60%, 60% 80%, 40% 80%, 40% 100%, 20% 100%); }
+.btn.fleche.gauche::before { transform: scaleX(-1); }
+.invite { display: flex; align-items: center; gap: calc(var(--u) * 1.5); }
+.invite .jeton { flex: none; min-width: 48px; min-height: 48px; background-size: calc(var(--px) * 9) calc(var(--px) * 8), calc(var(--px) * 24) calc(var(--px) * 24); }
+.invite .etat { display: block; font-size: .9375rem; color: var(--c-papier1); }
+.code-salon { font: 700 1.75rem/1.1 var(--texte); letter-spacing: .14em; color: var(--c-lueur); user-select: all; }
+.joueurs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--px); }
+.joueur .qui { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+.joueur em { font-style: normal; font-weight: 400; color: var(--c-papier1); }
+.joueur.parle img { outline-color: var(--c-feuille); }
+.compteur.petit { font-size: 1.125rem; white-space: nowrap; }
+.btn.jeu .titre { font: 600 1.25rem/1.15 var(--titre); font-variant-ligatures: none; }
+.feuille h1 { font-size: 1.875rem; text-wrap: balance; }
+.vocal { display: grid; gap: var(--px); }
+.etiquettes { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.plaque.petite { font: 700 .9375rem/1.2 var(--texte); max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* --- barre du salon --- */
+.barre { position: fixed; z-index: 13; left: 0; top: 0; padding: max(var(--u), env(safe-area-inset-top)) var(--u) var(--u); display: flex; align-items: center; gap: calc(var(--u) * 1.5); }
+.barre .connexion { background: var(--c-nuit0); padding: 2px var(--u); }
+.barre .connexion[data-etat="ok"] { color: var(--c-papier1); }
+
+/* --- dialogues --- */
+.ligne { display: grid; gap: var(--u); }
+.tiroir-salon, .choix-jeu { width: 34rem; }
+.hd dialog.choix-jeu { max-width: min(94vw, 44rem); width: 44rem; }
+.jeux { list-style: none; margin: 0; padding: var(--px); display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--u); max-height: 62vh; overflow-y: auto; scrollbar-color: var(--c-bois2) var(--c-nuit1); }
+.btn.jeu { width: 100%; height: 100%; flex-direction: column; align-items: flex-start; gap: 2px; padding-block: var(--u); text-align: left; }
+.btn.jeu .faits { font: 400 .875rem/1.3 var(--texte); }
+.perdu { position: fixed; z-index: 12; inset: 0; margin: auto; width: min(92vw, 28rem); height: max-content; display: grid; gap: calc(var(--u) * 2); outline: none; }
+
+@media (hover: hover) { .table-zone .sous { display: none; } }
+@media (hover: none) { .table-zone { height: calc(var(--px) * 79); } }
+@media (max-width: 899px) {
+  .hd .enseigne { font-size: 1.5rem; }
+  .devise { display: none; }
+  .bandeau { padding-inline: var(--u); gap: var(--u); }
+  .bandeau .outils .btn { font-size: 1rem; }
+  .rejoindre { left: 0; right: 0; bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
+  .rejoindre .code { flex: 1; width: auto; min-width: 0; }
+  .feuille { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 50dvh; padding-bottom: env(safe-area-inset-bottom); }
+  .profil { height: auto; max-height: 62dvh; }
+  .barre { right: 0; justify-content: space-between; }
+  .barre .btn { font-size: 1rem; }
+}
+@media (max-width: 480px) { .rejoindre > span { display: none; } .profil-btn span { max-width: 5.5rem; } .barre .connexion { font-size: .8125rem; } }
+/* téléphone couché : la feuille passe sur le côté */
+@media (max-height: 519px) {
+  .feuille, .profil { left: auto; right: 0; top: 0; bottom: 0; width: 50vw; height: auto; max-height: none; }
+  .barre { right: 50vw; }
+  .rejoindre { left: auto; right: var(--u); }
+}
+.etoile { display: inline-block; width: calc(var(--px) * 7); height: calc(var(--px) * 7); margin-right: 4px; background: var(--i-etoile) 0 0 / 100% 100%; image-rendering: pixelated; vertical-align: -10%; }
+@media (max-width: 899px) { .messages { top: calc(64px + env(safe-area-inset-top)); } }

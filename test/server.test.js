@@ -42,13 +42,28 @@ async function join(room, key, name) {
 }
 const until = async (fn) => { for (let i = 0; i < 100; i++) { if (fn()) return; await new Promise((r) => setTimeout(r, 20)); } throw new Error('timeout'); };
 
-test('salon : deux joueurs, partie de 8 américain, mains secrètes', async () => {
+test('salon : deux joueurs, apparence partagée, partie de 8 américain, mains secrètes', async () => {
   const { status, body } = await post('/api/rooms', { game: 'huit' });
   assert.equal(status, 201);
-  const a = await join(body.id, 'a'.repeat(32), 'ALICE');
-  const b = await join(body.id, 'b'.repeat(32), 'BOB');
+  const a = await join(body.id, 'a'.repeat(32), 'ALICE&look=1-2-3-4-5');
+  const b = await join(body.id, 'b'.repeat(32), 'BOB&look=%3Cimg%3E');
   await until(() => a.state?.players.length === 2 && b.state?.players.length === 2);
   assert.equal(a.state.game, 'huit');
+
+  // apparence : visible des autres, modifiable, et seules les valeurs bien formées passent
+  const look = (c, of) => c.state.players.find((p) => p.id === of.pid)?.look;
+  const rename = (extra) => post(`/api/rooms/${body.id}/rename`, { key: a.key, name: 'ALICE', ...extra });
+  assert.equal(look(b, a), '1-2-3-4-5');
+  assert.equal(look(b, b), '');
+  for (const bad of ['1-2-3', '1-2-3-4-555', 'a-b-c-d-e', { x: 1 }, 12]) {
+    await rename({ look: '0-7-1-0-4' });
+    await until(() => look(b, a) === '0-7-1-0-4');
+    await rename({ look: bad });
+    await until(() => look(b, a) === '');
+  }
+  await rename({ look: '2-2-2-2-2' });
+  await rename({ name: 'ALICE' }); // renommage sans apparence (ancienne page) : elle reste
+  await until(() => look(b, a) === '2-2-2-2-2');
 
   // un inconnu ne peut rien faire
   assert.equal((await post(`/api/rooms/${body.id}/start`, { key: 'x'.repeat(32) })).status, 403);
@@ -78,6 +93,13 @@ test('salon : deux joueurs, partie de 8 américain, mains secrètes', async () =
   b.close();
 });
 
+test('catalogue : chaque jeu garde son nom, et les actions de Complot les leurs', async () => {
+  const games = await fetch(base + '/api/games').then((r) => r.json());
+  assert.deepEqual(games.map((g) => g.name), ['Tarot africain', '8 américain', 'Yams', 'Minimax', 'Surchauffe', 'Oracles', 'Dés menteurs', 'Fréquence', 'Abysses', 'Complot', 'Mutinerie', 'Néon', 'Palette']);
+  const source = require('node:fs').readFileSync(require.resolve('../games/complot.js'), 'utf8');
+  assert.match(source, /revenu: \{ name: 'revenu'/i);
+});
+
 test('salon introuvable', async () => {
   const r = await fetch(`${base}/api/rooms/ZZZZZZ`);
   assert.equal(r.status, 404);
@@ -88,7 +110,7 @@ test('pages de l’application : accueil, salon, règles en vidéo, décor seul'
     const r = await fetch(base + path);
     assert.equal(r.status, 200, path);
     assert.match(r.headers.get('content-type'), /text\/html/, path);
-    assert.match(await r.text(), /<main id="app">/, path);
+    assert.match(await r.text(), /<div id="ui">/, path);
   }
   // rien d'autre ne tombe sur l'application : un chemin inconnu reste une 404
   assert.equal((await fetch(`${base}/regles/tarot/extra`)).status, 404);

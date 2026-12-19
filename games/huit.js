@@ -13,22 +13,22 @@ const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
 
 const meta = {
   id: 'huit',
-  name: '8 AMÉRICAIN',
+  name: '8 américain',
   min: 2,
   max: 8,
-  pitch: 'VIDE TA MAIN. +2, PASSE, INVERSE, JOKER.',
+  pitch: 'Vide ta main. +2, passe, inverse, joker.',
   options: [
-    { key: 'hand', label: 'CARTES EN MAIN', min: 4, max: 10, default: 7 },
-    { key: 'limit', label: 'FIN À (POINTS)', min: 50, max: 500, step: 50, default: 100 },
+    { key: 'hand', label: 'Cartes en main', min: 4, max: 10, default: 7 },
+    { key: 'limit', label: 'Fin à (points)', min: 50, max: 500, step: 50, default: 100 },
   ],
   rules: [
-    'POSE UNE CARTE DE LA MÊME COULEUR OU DE LA MÊME VALEUR.',
-    '8 : SE POSE SUR TOUT ET CHOISIT LA COULEUR.',
-    '2 : LE SUIVANT PIOCHE 2, SAUF S’IL RÉPOND PAR UN 2 (ÇA CUMULE).',
-    'VALET : LE SUIVANT PASSE. AS : ON CHANGE DE SENS.',
-    'BLOQUÉ ? PIOCHE 1. SI ELLE PASSE, TU PEUX LA POSER ; SINON, PASSE.',
-    'À 1 CARTE, CRIE « CARTE ! » OU UN ADVERSAIRE TE FAIT PIOCHER 2.',
-    'PÉNALITÉS : 8 = 50, AS/2/VALET = 20, DAME/ROI = 10, SINON LA VALEUR.',
+    'Pose une carte de la même couleur ou de la même valeur.',
+    '8 : se pose sur tout et choisit la couleur.',
+    '2 : le suivant pioche 2, sauf s’il répond par un 2 (ça cumule).',
+    'Valet : le suivant passe. As : on change de sens.',
+    'Bloqué ? Pioche 1. Si elle passe, tu peux la poser ; sinon, passe.',
+    'À 1 carte, crie « Carte ! » ou un adversaire te fait piocher 2.',
+    'Pénalités : 8 = 50, As, 2 et Valet = 20, Dame et Roi = 10, sinon la valeur.',
   ],
 };
 

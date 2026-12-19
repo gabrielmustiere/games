@@ -95,13 +95,24 @@ export function confirmDialog({ title, text, yes = 'Continuer', no = 'Annuler', 
   });
 }
 
-/** Colle un élément du DOM à un point de la scène, sans le laisser sortir de l'écran */
-export function pin(engine, element, point) {
-  return engine.onFrame(() => {
+/** Colle un élément du DOM à un point de la scène, sans le laisser sortir de l'écran. `place` : un lieu du moteur */
+export function pin(place, element, point) {
+  const { engine } = place; let w = 0; let h = 0; let last = '';
+  const size = new ResizeObserver(() => { w = element.offsetWidth; h = element.offsetHeight; place.invalidate(); });
+  size.observe(element);
+  const off = place.onFrame(() => {
     const p = engine.toScreen(point);
-    const [w, h] = [element.offsetWidth, element.offsetHeight];
-    const x = Math.max(4, Math.min(engine.host.clientWidth - w - 4, p.x - w / 2));
-    const y = Math.max(4, Math.min(engine.host.clientHeight - h - 4, p.y - h));
-    element.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    const x = Math.round(Math.max(4, Math.min(engine.host.clientWidth - w - 4, p.x - w / 2)));
+    const y = Math.round(Math.max(4, Math.min(engine.host.clientHeight - h - 4, p.y - h)));
+    const t = `translate(${x}px, ${y}px)`;
+    if (t !== last) element.style.transform = last = t;
   });
+  return () => { off(); size.disconnect(); };
+}
+
+/** Remplace le contenu d'un conteneur sans perdre le focus : les éléments portant data-k le retrouvent */
+export function swap(container, ...nodes) {
+  const k = container.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+  container.replaceChildren(...nodes.flat().filter((n) => n != null && n !== false));
+  if (k) container.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
 }
