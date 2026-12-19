@@ -66,7 +66,7 @@
 @container jeu (max-width: 899px) and (min-height: 480px) { .manche { top: calc(58px + env(safe-area-inset-top)); } .lecteur .manche { top: 4px; } }
 @container jeu (max-width: 699px) {
   .manche { flex-wrap: wrap; justify-content: center; width: max-content; max-width: 96%; white-space: normal; gap: 0 var(--u); }
-  .moi { position: static; display: flex; justify-content: center; gap: calc(var(--u) * 2); width: max-content; margin: 0 auto; padding: 2px var(--u); border: 0; }
+  .moi { position: static; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px calc(var(--u) * 2); width: max-content; max-width: 100%; margin: 0 auto; padding: 2px var(--u); border: 0; }
   .etiquette-joueur { font-size: .875rem; padding: 2px 5px; max-width: 7.5rem; }
   .results th, .results td { padding: 2px var(--u); }
   .fin .actions { justify-content: center; }
@@ -81,8 +81,12 @@
   .pli-texte:empty { display: none; }
   .resultats, .bid-pad { max-height: calc(100cqh - 172px); overflow-y: auto; }
   .resultats .btn.grand { min-height: 44px; font-size: 1rem; }
+  .moi { max-width: 40%; }
 }
 @container jeu (min-width: 700px) and (max-height: 479px) {
+  /* les boutons montent à droite, au-dessus de la main : la table reste visible. Un panneau, lui, reste au centre. */
+  .dock:not(.cote) > .commandes:not(:has(.panneau)) { position: absolute; right: 6px; bottom: 112px; flex-direction: column; align-items: stretch; max-width: 32%; }
+  .commandes .btn.grand { min-height: 46px; font-size: 1.0625rem; }
   .dock.cote .rang-main { position: fixed; right: 0; bottom: 0; width: max-content; }
   .dock.cote .moi { position: static; display: flex; justify-content: center; gap: var(--u); padding: 2px var(--u); border: 0; }
 }

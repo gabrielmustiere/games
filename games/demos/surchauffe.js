@@ -1,4 +1,4 @@
-// Règles en vidéo de SURCHAUFFE : une vraie partie, pioche truquée pour montrer chaque règle.
+// Règles en vidéo de Surchauffe : une vraie partie, pioche truquée pour montrer chaque règle.
 
 // Pose des cartes choisies sur le dessus de la pioche : elles sortiront dans cet ordre.
 // La composition du paquet ne change pas (on déplace des cartes qui y sont déjà) : le risque affiché reste juste.
@@ -23,7 +23,7 @@ function give(s, i, ...cards) {
   }
 }
 
-// Nouvelle table de 4 joueurs : TOI commences
+// Nouvelle table de 4 joueurs : tu commences
 function table(d, { seed = 1, round = 1, totals = [0, 0, 0, 0] } = {}) {
   const s = d.start({ players: 4, options: { goal: 200 }, seed });
   s.first = 0;
@@ -33,10 +33,10 @@ function table(d, { seed = 1, round = 1, totals = [0, 0, 0, 0] } = {}) {
   return s;
 }
 
-const FIRE = ['#ffe9a8', '#ffb53c', '#ff6b2c', '#e0304a'];
-const GREEN = ['#5cf08a', '#a8ffc0', '#f4fff8'];
-const ICE = ['#f4fbff', '#bfefff', '#73d8ff'];
-const seat = (i) => `.seats .sc-seat[data-pid="p${i}"]`;
+const seat = (i) => `.etiquette-joueur[data-pid="p${i}"]`;
+const row = (i) => `.resultats tr[data-pid="p${i}"]`;
+const card = (c) => `.hand [data-card="${c}"]`;
+const [DRAW, STOP] = ['[data-draw]', '[data-stop]'];
 
 module.exports = (d) => {
   let s;
@@ -48,205 +48,176 @@ module.exports = (d) => {
   give(s, 2, 'E4', 'E9');
   give(s, 3, 'E12');
 
-  d.chapter('LE BUT DU JEU', [
-    'CHACUN ALIMENTE LE RÉACTEUR DE SA FUSÉE AVEC DES CARTES ÉNERGIE (0 À 12) : ELLES VALENT LEUR VALEUR EN POINTS.',
-    'À LA FIN DE CHAQUE MANCHE, LES POINTS DE TON RÉACTEUR S’AJOUTENT À TON TOTAL.',
-    'LA PARTIE S’ARRÊTE À LA FIN DE LA MANCHE OÙ QUELQU’UN ATTEINT L’OBJECTIF. LE PLUS GROS TOTAL GAGNE.',
+  d.chapter('Le but du jeu', [
+    'Chacun alimente son réacteur avec des cartes énergie (0 à 12) : elles valent leur valeur en points.',
+    'À la fin de chaque manche, les points de ton réacteur s’ajoutent à ton total.',
+    'La partie s’arrête à la fin de la manche où quelqu’un atteint l’objectif. Le plus gros total gagne.',
   ]);
-  d.shot('SURCHAUFFE : UNE COURSE DE FUSÉES, DE 2 À 8 JOUEURS. PIOCHE TANT QUE TU OSES… SANS FAIRE EXPLOSER TON RÉACTEUR.', { focus: ['.seats', '.sc-felt'], ms: 4200 });
-  d.shot('LA PIOCHE : SURTOUT DES CARTES ÉNERGIE, NUMÉROTÉES DE 0 À 12. CHACUNE VAUT SA VALEUR EN POINTS.', { focus: ['.sc-pile', '.sc-info'], mark: '.sc-pile' });
-  d.shot('TON RÉACTEUR : LES CARTES QUE TU AS PIOCHÉES PENDANT CETTE MANCHE. ICI, 7 + 3 = 10 POINTS EN JEU.', { focus: '.my-zone', mark: '.sc-bay' });
-  d.shot('LA COURSE : CHAQUE FUSÉE AVANCE DE SON TOTAL. EN POINTILLÉS, CE QU’ELLE GAGNERAIT EN S’ARRÊTANT MAINTENANT.', { focus: '.sc-race', mark: '.sc-lane.me' });
-  d.shot('LA PARTIE S’ARRÊTE À LA FIN DE LA MANCHE OÙ UN JOUEUR ATTEINT L’OBJECTIF : ICI, 200 POINTS.', { focus: ['.g-head', '.sc-felt'], mark: ['.sc-goal', '.sc-flag'] });
+  d.shot('Surchauffe : de 2 à 8 joueurs. Pioche tant que tu oses… sans faire exploser ton réacteur.', { ms: 4200 });
+  d.shot('La pioche : surtout des cartes énergie, numérotées de 0 à 12. Chacune vaut sa valeur en points.', { mark: '[data-a="pioche"]' });
+  d.shot('Ton réacteur : les cartes que tu as piochées pendant cette manche. Ici, 7 + 3 = 10 points en jeu.', { mark: [card('E3'), card('E7')] });
+  d.shot('Au-dessus de chacun : ce qu’il gagnerait en s’arrêtant maintenant, son risque, et son total.', { mark: [seat(1), seat(2), seat(3)] });
+  d.shot('La partie s’arrête à la fin de la manche où un joueur atteint l’objectif : ici, 200 points.', { mark: '.manche' });
 
   // -------------------------------------------------------------------------
-  d.chapter('1 · PIOCHER', [
-    'À TON TOUR : PIOCHER (UNE CARTE DE PLUS DANS TON RÉACTEUR) OU T’ARRÊTER.',
-    'IL FAUT AU MOINS UNE CARTE ÉNERGIE POUR POUVOIR S’ARRÊTER.',
-    'PLUS UNE VALEUR EST FORTE, PLUS ELLE EST FRÉQUENTE : DOUZE CARTES « 12 », MAIS UN SEUL « 1 » ET UN SEUL « 0 ».',
+  d.chapter('1 · Piocher', [
+    'À ton tour : piocher (une carte de plus dans ton réacteur) ou t’arrêter.',
+    'Il faut au moins une carte énergie pour pouvoir s’arrêter.',
+    'Plus une valeur est forte, plus elle est fréquente : douze cartes « 12 », mais un seul « 1 » et un seul « 0 ».',
   ]);
   s = table(d, { seed: 2 });
   // la manche entière est écrite d'avance : chapitres 1, 2 et 3
   stack(s, 'E8', 'E11', 'E5', 'E12', 'E4', 'E11', 'E9', 'E10', 'E12', 'E3', 'E9', 'E10', 'E7', 'E2', 'E11', 'E6', 'E5', 'E12');
-  d.shot('NOUVELLE MANCHE : TON RÉACTEUR EST VIDE. À TON TOUR, DEUX BOUTONS : PIOCHER OU STOP.', { focus: ['.status', '.sc-actions'], mark: '.sc-actions' });
-  d.shot('SANS CARTE ÉNERGIE, IMPOSSIBLE DE T’ARRÊTER : STOP EST GRISÉ. TU PIOCHES.', { same: true, focus: ['.status', '.sc-actions'], click: '[data-draw]' });
+  d.shot('Nouvelle manche : ton réacteur est vide. À ton tour, deux boutons : piocher ou stop.', { mark: [DRAW, STOP] });
+  d.shot('Sans carte énergie, impossible de t’arrêter : « Stop » est grisé. Tu pioches.', { same: true, click: DRAW });
   d.act(0, { type: 'draw' });
-  d.shot('UN 8 ! LA CELLULE S’ENCLENCHE DANS TON RÉACTEUR : 8 POINTS EN JEU.', {
-    focus: '.my-zone', mark: '.sc-hand .sc', fx: { burst: '.sc-hand .sc', shape: 'spark', colors: ['#fff3d4', '#ffcd45', '#73eff7'] },
-  });
+  d.shot('Un 8 ! Il tombe dans ton réacteur : 8 points en jeu.', { mark: card('E8') });
   d.act(1, { type: 'draw' });
   d.act(2, { type: 'draw' });
   d.act(3, { type: 'draw' });
-  d.shot('ON JOUE CHACUN SON TOUR. LÉA TIRE UN 11, MAX UN 5, ZOÉ UN 12.', { focus: '.seats' });
-  d.shot('C’EST DE NOUVEAU À TOI. TU REPIOCHES.', { same: true, focus: ['.status', '.sc-actions'], click: '[data-draw]', ms: 2600 });
+  d.shot('On joue chacun son tour. Léa tire un 11, Max un 5, Zoé un 12.', { mark: [seat(1), seat(2), seat(3)] });
+  d.shot('C’est de nouveau à toi. Tu repioches.', { same: true, click: DRAW, ms: 2600 });
   d.act(0, { type: 'draw' });
-  d.shot('UN 4. TON RÉACTEUR VAUT MAINTENANT 8 + 4 = 12 POINTS.', { focus: '.my-zone', mark: '.sc-me .seat-stats' });
+  d.shot('Un 4. Ton réacteur vaut maintenant 8 + 4 = 12 points.', { mark: '.moi .plis' });
 
   // -------------------------------------------------------------------------
-  d.chapter('2 · LE DOUBLON : SURCHAUFFE !', [
-    'SI TU PIOCHES UNE VALEUR D’ÉNERGIE QUE TU AS DÉJÀ, TON RÉACTEUR SURCHAUFFE.',
-    'TU MARQUES 0 POINT POUR LA MANCHE ET TU NE JOUES PLUS JUSQU’À LA SUIVANTE.',
-    'LE RISQUE AFFICHÉ EST LA PART DE LA PIOCHE QUI TE FERAIT SURCHAUFFER À LA PROCHAINE CARTE.',
+  d.chapter('2 · Le doublon : surchauffe !', [
+    'Si tu pioches une valeur d’énergie que tu as déjà, ton réacteur surchauffe.',
+    'Tu marques 0 point pour la manche et tu ne joues plus jusqu’à la suivante.',
+    'Le risque affiché est la part de la pioche qui te ferait surchauffer à la prochaine carte.',
   ]);
-  d.shot('TON CADRAN DE RISQUE : LA PART DE LA PIOCHE QUI FERAIT DOUBLON AVEC TES CARTES. POUR L’INSTANT, TOUT VA BIEN.', { focus: '.sc-me', mark: '.sc-gauge' });
-  d.act(1, { type: 'draw' }); // LÉA : un deuxième 11
-  d.shot('LÉA PIOCHE… UN DEUXIÈME 11 ! UNE VALEUR EN DOUBLE : SON RÉACTEUR SURCHAUFFE.', {
-    focus: seat(1), mark: `${seat(1)} .sc-row`, toast: 'LÉA SURCHAUFFE ! (DOUBLE 11)',
-    fx: { burst: seat(1), shape: 'spark', colors: FIRE, count: 60, speed: 3.4, shake: true },
-  });
-  d.shot('ELLE PERD TOUT : 0 POINT POUR CETTE MANCHE, ET ELLE NE JOUE PLUS JUSQU’À LA SUIVANTE.', { focus: '.seats', mark: `${seat(1)} .seat-stats` });
-  d.act(2, { type: 'draw' }); // MAX 9
-  d.act(3, { type: 'draw' }); // ZOÉ 10
-  d.act(0, { type: 'draw' }); // TOI 12
-  d.act(2, { type: 'draw' }); // MAX 3
-  d.act(3, { type: 'draw' }); // ZOÉ 9
-  d.act(0, { type: 'draw' }); // TOI 10
-  d.act(2, { type: 'draw' }); // MAX 7
-  d.act(3, { type: 'draw' }); // ZOÉ 2
-  d.act(0, { type: 'draw' }); // TOI 11
-  d.shot('TOI, TU AS CONTINUÉ : 12, 10, 11… CHAQUE CARTE FAIT GRIMPER TON RISQUE. AU-DELÀ DE 40 %, LE VOYANT PASSE AU ROUGE.', { focus: '.my-zone', mark: '.sc-gauge', ms: 5600 });
+  d.shot('Ton risque : la part de la pioche qui ferait doublon avec tes cartes. Pour l’instant, tout va bien.', { mark: '.risque' });
+  d.act(1, { type: 'draw' }); // Léa : un deuxième 11
+  d.shot('Léa pioche… un deuxième 11 ! Une valeur en double : son réacteur surchauffe.', { mark: seat(1), toast: 'Léa surchauffe : deux fois 11 !' });
+  d.shot('Elle perd tout : 0 point pour cette manche, et elle ne joue plus jusqu’à la suivante.', { same: true, mark: seat(1) });
+  d.act(2, { type: 'draw' }); // Max 9
+  d.act(3, { type: 'draw' }); // Zoé 10
+  d.act(0, { type: 'draw' }); // toi 12
+  d.act(2, { type: 'draw' }); // Max 3
+  d.act(3, { type: 'draw' }); // Zoé 9
+  d.act(0, { type: 'draw' }); // toi 10
+  d.act(2, { type: 'draw' }); // Max 7
+  d.act(3, { type: 'draw' }); // Zoé 2
+  d.act(0, { type: 'draw' }); // toi 11
+  d.shot('Toi, tu as continué : 12, 10, 11… Chaque carte fait grimper ton risque, et rougir le fourneau.', { mark: ['.risque', '[data-a="fourneau"]'], ms: 5600 });
 
   // -------------------------------------------------------------------------
-  d.chapter('3 · S’ARRÊTER À TEMPS', [
-    'STOP : TU ENCAISSES LES POINTS DE TON RÉACTEUR ET TU SORS DE LA MANCHE, À L’ABRI.',
-    'LA MANCHE CONTINUE POUR LES AUTRES, JUSQU’À CE QUE CHACUN SOIT ARRÊTÉ OU EN SURCHAUFFE.',
-    'ALORS CHACUN AJOUTE LES POINTS DE SON RÉACTEUR À SON TOTAL.',
+  d.chapter('3 · S’arrêter à temps', [
+    'Stop : tu encaisses les points de ton réacteur et tu sors de la manche, à l’abri.',
+    'La manche continue pour les autres, jusqu’à ce que chacun soit arrêté ou en surchauffe.',
+    'Alors chacun ajoute les points de son réacteur à son total.',
   ]);
-  d.act(2, { type: 'draw' }); // MAX 6
-  d.act(3, { type: 'draw' }); // ZOÉ 5
-  d.shot('À TOI. 45 POINTS EN JEU… MAIS PRESQUE UNE CHANCE SUR DEUX DE TOUT PERDRE À LA PROCHAINE CARTE.', { focus: '.my-zone', mark: '.sc-gauge' });
-  d.shot('TU PRÉFÈRES ASSURER : STOP. LE BOUTON RAPPELLE CE QUE TU ENCAISSES.', { same: true, focus: ['.status', '.sc-actions'], click: '[data-stop]' });
+  d.act(2, { type: 'draw' }); // Max 6
+  d.act(3, { type: 'draw' }); // Zoé 5
+  d.shot('À toi. 45 points en jeu… mais presque une chance sur deux de tout perdre à la prochaine carte.', { mark: '.risque' });
+  d.shot('Tu préfères assurer : stop. Le bouton rappelle ce que tu encaisses.', { same: true, click: STOP });
   d.act(0, { type: 'stop' });
-  d.shot('TES 45 POINTS SONT À L’ABRI : PLUS RIEN NE PEUT TE LES ENLEVER. TU NE PIOCHES PLUS DE LA MANCHE.', {
-    focus: '.my-zone', mark: '.sc-me .sc-state', fx: { ring: '.sc-me', color: '#5cf08a', burst: '.sc-me .sc-state', colors: GREEN, count: 14 },
-  });
-  d.act(2, { type: 'draw' }); // MAX 12
-  d.act(3, { type: 'stop' }); // ZOÉ s'arrête
-  d.shot('LA MANCHE CONTINUE POUR LES AUTRES : MAX PIOCHE ENCORE, ZOÉ S’ARRÊTE À SON TOUR.', { focus: '.seats' });
+  d.shot('Tes 45 points sont à l’abri : plus rien ne peut te les enlever. Tu ne pioches plus de la manche.', { mark: '.moi' });
+  d.act(2, { type: 'draw' }); // Max 12
+  d.act(3, { type: 'stop' }); // Zoé s'arrête
+  d.shot('La manche continue pour les autres : Max pioche encore, Zoé s’arrête à son tour.', { mark: [seat(2), seat(3)] });
   d.act(2, { type: 'stop' });
-  d.shot('TOUT LE MONDE EST ARRÊTÉ OU EN SURCHAUFFE : LA MANCHE EST FINIE. CHACUN AJOUTE SES POINTS À SON TOTAL.', { focus: '.sc-results', ms: 5200 });
+  d.shot('Tout le monde est arrêté ou en surchauffe : la manche est finie. Chacun ajoute ses points à son total.', { mark: '.resultats', ms: 5200 });
 
   // -------------------------------------------------------------------------
-  d.chapter('BOOST ET ×2', [
-    'BOOST (+2 À +10) : SES POINTS S’AJOUTENT À CEUX DE TA MANCHE.',
-    '×2 : DOUBLE LA SOMME DE TES ÉNERGIES, PAS LES BOOSTS.',
-    'CES CARTES NE FONT JAMAIS SURCHAUFFER : SEULE UNE ÉNERGIE EN DOUBLE EST DANGEREUSE.',
+  d.chapter('Boost et ×2', [
+    'Boost (+2 à +10) : ses points s’ajoutent à ceux de ta manche.',
+    '×2 : double la somme de tes énergies, pas les boosts.',
+    'Ces cartes ne font jamais surchauffer : seule une énergie en double est dangereuse.',
   ]);
   s = table(d, { seed: 3, round: 2, totals: [45, 0, 42, 38] });
   give(s, 0, 'E9', 'E6');
   give(s, 1, 'E12', 'E7');
   give(s, 2, 'E10');
   give(s, 3, 'E8', 'E2');
-  // la suite de la manche : chapitres BOOST ET ×2, puis GEL, TURBO, BOUCLIER
+  // la suite de la manche : chapitres Boost et ×2, puis Gel, turbo, bouclier
   stack(s, 'B6', 'E5', 'E3', 'E11', 'X2', 'SHIELD', 'E4', 'E12', 'TURBO', 'E6', 'E9', 'E8', 'E7', 'GEL');
-  d.shot('MANCHE SUIVANTE. TU AS UN 9 ET UN 6 : 15 POINTS EN JEU.', { focus: '.my-zone', mark: '.sc-hand' });
-  d.shot('TU PIOCHES…', { same: true, focus: ['.status', '.sc-actions'], click: '[data-draw]', ms: 2400 });
+  d.shot('Manche suivante. Tu as un 9 et un 6 : 15 points en jeu.', { mark: [card('E6'), card('E9')] });
+  d.shot('Tu pioches…', { same: true, click: DRAW, ms: 2400 });
   d.act(0, { type: 'draw' });
-  d.shot('UN BOOST +6 ! IL S’AJOUTE À TA MANCHE : 15 + 6 = 21 POINTS. ET IL NE PEUT JAMAIS FAIRE DOUBLON.', {
-    focus: '.my-zone', mark: '.sc-hand [data-card="B6"]', fx: { burst: '.sc-hand [data-card="B6"]', shape: 'star', colors: GREEN },
-  });
+  d.shot('Un boost +6 ! Il s’ajoute à ta manche : 15 + 6 = 21 points. Et il ne peut jamais faire doublon.', { mark: card('B6') });
   d.act(1, { type: 'draw' });
   d.act(2, { type: 'draw' });
   d.act(3, { type: 'draw' });
   d.act(0, { type: 'draw' });
-  d.shot('LE ×2 ! IL DOUBLE LA SOMME DE TES ÉNERGIES : (9 + 6) × 2 = 30. LE BOOST S’AJOUTE ENSUITE : 36 POINTS.', {
-    focus: '.my-zone', mark: '.sc-hand [data-card="X2"]', fx: { burst: '.sc-hand [data-card="X2"]', shape: 'star', colors: ['#ffcd75', '#e0b8ff', '#fff3d4'] }, ms: 5600,
-  });
+  d.shot('Le ×2 ! Il double la somme de tes énergies : (9 + 6) × 2 = 30. Le boost s’ajoute ensuite : 36 points.', { mark: card('X2'), ms: 5600 });
 
   // -------------------------------------------------------------------------
-  d.chapter('GEL, TURBO, BOUCLIER', [
-    'GEL : LE JOUEUR CIBLÉ ENCAISSE SES POINTS ET SORT DE LA MANCHE.',
-    'TURBO : LE JOUEUR CIBLÉ RETOURNE 3 CARTES D’AFFILÉE (IL S’ARRÊTE S’IL SURCHAUFFE).',
-    'BOUCLIER : IL ANNULE UNE SURCHAUFFE ET PART AVEC LE DOUBLON. SI TU EN AS DÉJÀ UN, TU DONNES LE NOUVEAU À UN AUTRE JOUEUR.',
-    'GEL ET TURBO VISENT UN JOUEUR ENCORE EN VOL, TOI COMPRIS.',
+  d.chapter('Gel, turbo, bouclier', [
+    'Gel : le joueur ciblé encaisse ses points et sort de la manche.',
+    'Turbo : le joueur ciblé retourne 3 cartes d’affilée (il s’arrête s’il surchauffe).',
+    'Bouclier : il annule une surchauffe et part avec le doublon. Si tu en as déjà un, tu donnes le nouveau à un autre joueur.',
+    'Gel et turbo visent un joueur encore en jeu, toi compris.',
   ]);
-  d.act(1, { type: 'draw' }); // LÉA : BOUCLIER
-  d.shot('LÉA PIOCHE UN BOUCLIER. ELLE LE GARDE DEVANT ELLE : IL ANNULERA SA PROCHAINE SURCHAUFFE.', {
-    focus: seat(1), mark: `${seat(1)} .sc-guard`, fx: { ring: seat(1), color: '#5cf08a' },
-  });
-  d.act(2, { type: 'draw' }); // MAX 4
-  d.act(3, { type: 'draw' }); // ZOÉ 12
-  d.act(0, { type: 'draw' }); // TOI : TURBO
-  d.shot('TU PIOCHES UN TURBO : LE JOUEUR DE TON CHOIX DEVRA RETOURNER 3 CARTES D’AFFILÉE.', { focus: ['.sc-info', '.status', '.sc-targets'], mark: '.sc-pending' });
-  d.shot('ZOÉ A DÉJÀ 4 VALEURS : TROIS CARTES DE PLUS, C’EST DANGEREUX POUR ELLE. TU LA VISES.', { same: true, focus: ['.status', '.sc-targets'], click: '[data-target="p3"]' });
+  d.act(1, { type: 'draw' }); // Léa : BOUCLIER
+  d.shot('Léa pioche un bouclier. Elle le garde devant elle : il annulera sa prochaine surchauffe.', { mark: seat(1) });
+  d.act(2, { type: 'draw' }); // Max 4
+  d.act(3, { type: 'draw' }); // Zoé 12
+  d.act(0, { type: 'draw' }); // toi : TURBO
+  d.shot('Tu pioches un turbo : le joueur de ton choix devra retourner 3 cartes d’affilée.', { mark: '[data-a="action"]' });
+  d.shot('Zoé a déjà 4 valeurs : trois cartes de plus, c’est dangereux pour elle. Tu la vises.', { same: true, click: '[data-target="p3"]' });
   d.act(0, { type: 'target', target: 'p3' });
-  d.shot('ZOÉ RETOURNE UN 6, UN 9… PUIS UN DEUXIÈME 8 : SURCHAUFFE !', {
-    focus: seat(3), mark: `${seat(3)} .sc-row`, toast: 'ZOÉ SURCHAUFFE ! (DOUBLE 8)',
-    fx: { burst: seat(3), shape: 'spark', colors: FIRE, count: 60, speed: 3.4, shake: true },
-  });
-  d.act(1, { type: 'draw' }); // LÉA : un deuxième 7, absorbé
-  d.shot('LÉA TIRE UN DEUXIÈME 7… MAIS SON BOUCLIER ABSORBE LE DOUBLON. ELLE RESTE EN VOL, LE BOUCLIER EST DÉTRUIT.', {
-    focus: seat(1), mark: `${seat(1)} .sc-line`, toast: 'LE BOUCLIER DE LÉA ABSORBE LE 7 !',
-    fx: { ring: seat(1), color: '#5cf08a', burst: seat(1), shape: 'star', colors: GREEN, count: 34 },
-  });
-  d.act(2, { type: 'draw' }); // MAX : GEL
-  d.shot('MAX PIOCHE UN GEL : LE JOUEUR QU’IL VISE EST ARRÊTÉ D’OFFICE ET ENCAISSE SES POINTS.', { focus: ['.sc-info', '.status'], mark: '.sc-pending' });
+  d.shot('Zoé retourne un 6, un 9… puis un deuxième 8 : surchauffe !', { mark: seat(3), toast: 'Zoé surchauffe : deux fois 8 !' });
+  d.act(1, { type: 'draw' }); // Léa : un deuxième 7, absorbé
+  d.shot('Léa tire un deuxième 7… mais son bouclier absorbe le doublon. Elle reste en jeu, sans bouclier.', { mark: seat(1), toast: 'Le bouclier de Léa absorbe le 7' });
+  d.act(2, { type: 'draw' }); // Max : GEL
+  d.shot('Max pioche un gel : le joueur qu’il vise est arrêté d’office et encaisse ses points.', { mark: '[data-a="action"]' });
   d.act(2, { type: 'target', target: 'p0' });
-  d.shot('IL TE VISE, TOI : TON RÉACTEUR EST GELÉ. TU ENCAISSES TES 36 POINTS, MAIS TU NE PEUX PLUS EN GAGNER.', {
-    focus: '.my-zone', mark: '.sc-me .sc-state', toast: 'MAX GÈLE TON RÉACTEUR : 36 PTS',
-    fx: { burst: '.sc-me', shape: 'snow', colors: ICE, count: 46, ring: '.sc-me', color: '#bfefff' }, ms: 5600,
-  });
+  d.shot('Il te vise, toi : tu encaisses tes 36 points, mais tu ne peux plus en gagner.', { mark: '.moi', toast: 'Gel : tu encaisses 36 points', ms: 5600 });
 
   // -------------------------------------------------------------------------
-  d.chapter('L’HYPERESPACE', [
-    '7 VALEURS D’ÉNERGIE DIFFÉRENTES DANS TON RÉACTEUR : HYPERESPACE !',
-    'TU GAGNES 15 POINTS DE BONUS, EN PLUS DE TES CARTES.',
-    'LA MANCHE S’ARRÊTE AUSSITÔT POUR TOUT LE MONDE : LES JOUEURS ENCORE EN VOL ENCAISSENT LEURS POINTS.',
+  d.chapter('L’hyperespace', [
+    '7 valeurs d’énergie différentes dans ton réacteur : hyperespace !',
+    'Tu gagnes 15 points de bonus, en plus de tes cartes.',
+    'La manche s’arrête aussitôt pour tout le monde : les joueurs encore en jeu encaissent leurs points.',
   ]);
   s = table(d, { seed: 4, round: 3, totals: [81, 124, 55, 38] });
   give(s, 0, 'E1', 'E3', 'E5', 'E7', 'E9', 'E12');
   give(s, 1, 'E10', 'E8', 'B4');
   give(s, 2, 'E11', 'E6');
   give(s, 3, 'E4', 'E2');
-  s.players[3].status = 'stopped'; // ZOÉ s'est déjà arrêtée
+  s.players[3].status = 'stopped'; // Zoé s'est déjà arrêtée
   stack(s, 'E8');
-  d.shot('SIX VALEURS DIFFÉRENTES DANS TON RÉACTEUR : SIX VOYANTS ALLUMÉS. À LA SEPTIÈME, C’EST L’HYPERESPACE.', { focus: '.my-zone', mark: '.sc-me .sc-vals' });
-  d.shot('PLUS D’UNE CHANCE SUR TROIS DE SURCHAUFFER… MAIS LE BONUS VAUT LE COUP. TU PIOCHES.', { same: true, focus: ['.sc-me', '.status', '.sc-actions'], click: '[data-draw]' });
+  d.shot('Six valeurs différentes dans ton réacteur : six perles allumées. À la septième, c’est l’hyperespace.', { mark: '.valeurs' });
+  d.shot('Plus d’une chance sur trois de surchauffer… mais le bonus vaut le coup. Tu pioches.', { same: true, click: DRAW });
   d.act(0, { type: 'draw' });
-  d.shot('UN 8 : SEPTIÈME VALEUR ! TU PASSES EN HYPERESPACE : +15 POINTS DE BONUS.', {
-    focus: '.sc-results', mark: '.sc-results tr[data-pid="p0"]', toast: 'HYPERESPACE ! +15',
-    fx: { rain: 'stars', burst: '.sc-results tr[data-pid="p0"]', shape: 'star', colors: ['#73eff7', '#f4f4f4', '#ffcd75'], count: 60, speed: 3 },
-  });
-  d.shot('LA MANCHE S’ARRÊTE AUSSITÔT POUR TOUS : LÉA ET MAX, ENCORE EN VOL, ENCAISSENT CE QU’ILS ONT.', {
-    focus: '.sc-results', mark: ['.sc-results tr[data-pid="p1"]', '.sc-results tr[data-pid="p2"]'],
-  });
-  d.shot('LE DÉCOMPTE : LA SOMME DES ÉNERGIES (×2 SI TU AS LA CARTE), PLUS LES BOOSTS, PLUS 15 EN HYPERESPACE.', { focus: '.sc-results', mark: '.sc-results .sc-calc', ms: 5600 });
+  d.shot('Un 8 : septième valeur ! Tu passes en hyperespace : +15 points de bonus.', { mark: row(0) });
+  d.shot('La manche s’arrête aussitôt pour tous : Léa et Max, encore en jeu, encaissent ce qu’ils ont.', { same: true, mark: [row(1), row(2)] });
+  d.shot('Le décompte : la somme des énergies (×2 si tu as la carte), plus les boosts, plus 15 en hyperespace.', { same: true, mark: '.resultats', ms: 5600 });
 
   // -------------------------------------------------------------------------
-  d.chapter('LA FIN DE LA PARTIE', [
-    'TANT QUE PERSONNE N’A ATTEINT L’OBJECTIF, ON ENCHAÎNE LES MANCHES. LE PREMIER JOUEUR CHANGE À CHAQUE FOIS.',
-    'QUAND UN JOUEUR ATTEINT L’OBJECTIF, ON TERMINE LA MANCHE EN COURS, PUIS LA PARTIE S’ARRÊTE.',
-    'LE PLUS GROS TOTAL GAGNE : ON PEUT ENCORE TE DOUBLER PENDANT CETTE DERNIÈRE MANCHE.',
+  d.chapter('La fin de la partie', [
+    'Tant que personne n’a atteint l’objectif, on enchaîne les manches. Le premier joueur change à chaque fois.',
+    'Quand un joueur atteint l’objectif, on termine la manche en cours, puis la partie s’arrête.',
+    'Le plus gros total gagne : on peut encore te doubler pendant cette dernière manche.',
   ]);
-  d.shot('FIN DE MANCHE : TU ES À 141 POINTS, LÉA À 146. PERSONNE N’A ENCORE 200 : ON REPART.', { focus: '.sc-score', mark: '.sc-score .sc-race' });
-  d.shot('MANCHE SUIVANTE !', { same: true, focus: ['.sc-results', '[data-next]'], click: '[data-next]', ms: 2400 });
+  d.shot('Fin de manche : tu es à 141 points, Léa à 146. Personne n’a encore 200 : on repart.', { mark: [row(0), row(1)] });
+  d.shot('Manche suivante !', { same: true, click: '[data-next]', ms: 2400 });
   d.act(0, { type: 'next' });
-  // la dernière manche, écrite d'avance : LÉA commence
+  // la dernière manche, écrite d'avance : Léa commence
   stack(s, 'E12', 'E9', 'E10', 'E12', 'E10', 'E5', 'E7', 'X2', 'E9', 'E3', 'E11', 'E7', 'E8', 'E6', 'E10');
-  d.shot('NOUVELLE MANCHE : RÉACTEURS VIDES. CETTE FOIS, C’EST LÉA QUI COMMENCE : LE PREMIER JOUEUR TOURNE.', { focus: ['.g-head', '.seats'], mark: '.seats .tag-dealer' });
-  d.act(1, { type: 'draw' }); // LÉA 12
-  d.act(2, { type: 'draw' }); // MAX 9
-  d.act(3, { type: 'draw' }); // ZOÉ 10
-  d.act(0, { type: 'draw' }); // TOI 12
-  d.act(1, { type: 'draw' }); // LÉA 10
-  d.act(2, { type: 'draw' }); // MAX 5
-  d.act(3, { type: 'draw' }); // ZOÉ 7
-  d.act(0, { type: 'draw' }); // TOI ×2
-  d.act(1, { type: 'draw' }); // LÉA 9
-  d.act(2, { type: 'stop' }); // MAX s'arrête
-  d.act(3, { type: 'draw' }); // ZOÉ 3
-  d.act(0, { type: 'draw' }); // TOI 11
-  d.act(1, { type: 'draw' }); // LÉA 7
-  d.act(3, { type: 'stop' }); // ZOÉ s'arrête
-  d.act(0, { type: 'draw' }); // TOI 8
-  d.shot('PLUS TARD… AVEC TON ×2, TU AS 62 POINTS EN JEU. 141 + 62 = 203 : TA FUSÉE PASSERAIT LA LIGNE.', { focus: ['.sc-race', '.status'], mark: '.sc-lane.me', ms: 5200 });
-  d.act(1, { type: 'draw' }); // LÉA 6
-  d.shot('À TOI. TU T’ARRÊTES : 203 POINTS, L’OBJECTIF EST ATTEINT. MAIS ON TERMINE D’ABORD LA MANCHE…', { focus: ['.status', '.sc-actions', '.sc-me'], click: '[data-stop]' });
+  d.shot('Nouvelle manche : réacteurs vides. Cette fois, c’est Léa qui commence : le premier joueur tourne.', { mark: seat(1) });
+  d.act(1, { type: 'draw' }); // Léa 12
+  d.act(2, { type: 'draw' }); // Max 9
+  d.act(3, { type: 'draw' }); // Zoé 10
+  d.act(0, { type: 'draw' }); // toi 12
+  d.act(1, { type: 'draw' }); // Léa 10
+  d.act(2, { type: 'draw' }); // Max 5
+  d.act(3, { type: 'draw' }); // Zoé 7
+  d.act(0, { type: 'draw' }); // toi ×2
+  d.act(1, { type: 'draw' }); // Léa 9
+  d.act(2, { type: 'stop' }); // Max s'arrête
+  d.act(3, { type: 'draw' }); // Zoé 3
+  d.act(0, { type: 'draw' }); // toi 11
+  d.act(1, { type: 'draw' }); // Léa 7
+  d.act(3, { type: 'stop' }); // Zoé s'arrête
+  d.act(0, { type: 'draw' }); // toi 8
+  d.shot('Plus tard… Avec ton ×2, tu as 62 points en jeu. 141 + 62 = 203 : tu passerais l’objectif.', { mark: '.moi', ms: 5200 });
+  d.act(1, { type: 'draw' }); // Léa 6
+  d.shot('À toi. Tu t’arrêtes : 203 points, l’objectif est atteint. Mais on termine d’abord la manche…', { click: STOP });
   d.act(0, { type: 'stop' });
-  d.shot('LÉA EST SEULE EN VOL. POUR TE DOUBLER, IL LUI FAUT 58 POINTS : ELLE EN A 44. ELLE DOIT PIOCHER.', { focus: ['.seats', '.sc-race'], mark: seat(1) });
-  d.act(1, { type: 'draw' }); // LÉA : un deuxième 10
-  d.shot('UN DEUXIÈME 10 : SURCHAUFFE ! LA MANCHE EST FINIE, ET QUELQU’UN A ATTEINT L’OBJECTIF.', {
-    focus: '.sc-results', mark: '.sc-results tr[data-pid="p1"]', fx: { burst: '.sc-results tr[data-pid="p1"]', shape: 'spark', colors: FIRE, count: 50, speed: 3, shake: true },
-  });
-  d.shot('AVEC 203 POINTS, LE PLUS GROS TOTAL, TU REMPORTES LA COURSE !', { focus: ['.over', '.seats'], fx: 'confetti', ms: 5600 });
+  d.shot('Léa est seule en jeu. Pour te doubler, il lui faut 58 points : elle en a 44. Elle doit piocher.', { mark: seat(1) });
+  d.act(1, { type: 'draw' }); // Léa : un deuxième 10
+  d.shot('Un deuxième 10 : surchauffe ! La manche est finie, et quelqu’un a atteint l’objectif.', { mark: row(1) });
+  d.shot('Avec 203 points, le plus gros total, tu remportes la partie !', { fx: 'confetti', ms: 5600 });
 };

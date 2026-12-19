@@ -40,8 +40,8 @@ test('surchauffe : paquet de 94 cartes, valeur n en n exemplaires', () => {
 
 test('surchauffe : chacun son tour, pas de STOP sans énergie', () => {
   const s = game(['a', 'b'], ['E5', 'E7', 'E3']);
-  refused(() => sc.act(s, 'b', { type: 'draw' }), /TOUR/);
-  refused(() => sc.act(s, 'a', { type: 'stop' }), /ÉNERGIE/);
+  refused(() => sc.act(s, 'b', { type: 'draw' }), /TOUR/i);
+  refused(() => sc.act(s, 'a', { type: 'stop' }), /ÉNERGIE/i);
   sc.act(s, 'a', { type: 'draw' });
   assert.deepEqual(P(s, 'a').cards, ['E5']);
   assert.equal(s.turn, 'b');
@@ -96,8 +96,8 @@ test('surchauffe : deuxième bouclier à donner, ou défaussé si personne', () 
   sc.act(s, 'a', { type: 'draw' });
   assert.equal(s.phase, 'target');
   assert.deepEqual(sc.view(s, 'b').targets, ['b', 'c']);
-  refused(() => sc.act(s, 'a', { type: 'target', target: 'a' }), /CIBLE/);
-  refused(() => sc.act(s, 'b', { type: 'target', target: 'b' }), /TON ACTION/);
+  refused(() => sc.act(s, 'a', { type: 'target', target: 'a' }), /CIBLE/i);
+  refused(() => sc.act(s, 'b', { type: 'target', target: 'b' }), /TON ACTION/i);
   sc.act(s, 'a', { type: 'target', target: 'c' });
   assert.equal(P(s, 'c').shield, true);
   assert.equal(s.turn, 'b');
@@ -119,7 +119,7 @@ test('surchauffe : GEL fait encaisser la cible', () => {
   sc.act(s, 'a', { type: 'draw' });
   assert.equal(s.phase, 'target');
   assert.equal(sc.view(s, 'a').chooser, 'a');
-  refused(() => sc.act(s, 'b', { type: 'draw' }), /CIBLE/);
+  refused(() => sc.act(s, 'b', { type: 'draw' }), /CIBLE/i);
   sc.act(s, 'a', { type: 'target', target: 'b' });
   assert.equal(P(s, 'b').status, 'stopped');
   assert.equal(s.phase, 'play');
@@ -195,7 +195,7 @@ test('surchauffe : manche suivante, le premier joueur tourne, fin à l’objecti
   sc.act(s, 'a', { type: 'stop' });
   sc.act(s, 'b', { type: 'stop' });
   assert.equal(s.phase, 'score');
-  refused(() => sc.act(s, 'a', { type: 'draw' }), /FINIE/);
+  refused(() => sc.act(s, 'a', { type: 'draw' }), /FINIE/i);
   sc.act(s, 'b', { type: 'next' });
   assert.equal(s.round, 2);
   assert.equal(s.turn, 'b');
@@ -212,7 +212,7 @@ test('surchauffe : manche suivante, le premier joueur tourne, fin à l’objecti
   assert.deepEqual(s.winners, ['a']);
   assert.deepEqual(ev.at(-1), { type: 'over', winners: ['a'] });
   assert.ok(sc.isOver(s));
-  refused(() => sc.act(s, 'a', { type: 'next' }), /TERMIN/);
+  refused(() => sc.act(s, 'a', { type: 'next' }), /TERMIN/i);
 });
 
 test('surchauffe : pioche vide, on remélange la défausse', () => {
@@ -231,7 +231,7 @@ test('surchauffe : un absent ne bloque pas la partie', () => {
   const s = game(['a', 'b', 'c'], ['E8', 'E6', 'E2', 'TURBO', 'E1', 'E3', 'E4']);
   const online = (id) => id !== 'b';
   sc.act(s, 'a', { type: 'draw' });
-  refused(() => sc.act(s, 'c', { type: 'afk' }, undefined, { online: () => true }), /ATTENDS/);
+  refused(() => sc.act(s, 'c', { type: 'afk' }, undefined, { online: () => true }), /ATTENDS/i);
   sc.act(s, 'c', { type: 'afk' }, undefined, { online });
   assert.equal(P(s, 'b').status, 'stopped');
   assert.equal(s.turn, 'c');

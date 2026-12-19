@@ -111,7 +111,8 @@ async function enterRoom(id, { place = null, fresh = false } = {}) {
   }
   async function onState(s, events, first) {
     room.state = state = s; seq = s.seq;
-    for (const e of events) { if (e.type === 'start' && e.by !== me.pid) { toast(`${nameOf(e.by)} lance la partie`); sfx.coin(); } if (e.type === 'stop') { toast(`${nameOf(e.by)} arrête la partie`); sfx.leave(); } }
+    // « stop » est aussi un coup de certains jeux : c'est le salon qui arrête tout quand il ne reste plus de partie
+    for (const e of events) { if (e.type === 'start' && e.by !== me.pid) { toast(`${nameOf(e.by)} lance la partie`); sfx.coin(); } if (e.type === 'stop' && !s.match) { toast(`${nameOf(e.by)} arrête la partie`); sfx.leave(); } }
     const g = s.match ? s.match.game : s.game;
     // jeu pas encore porté : l'ancienne page prend le relais le temps de la partie
     if (s.match && !isReady(g)) { dead = true; room.link.close(); location.replace(`/ancien.html?s=${id}`); return; }

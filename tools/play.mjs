@@ -13,7 +13,7 @@ export const idle = (p) => p.evaluate(async () => { const e = window.pixeltable.
 export const layout = (p, boxes = []) => p.evaluate((more) => {
   const hit = (a, b) => a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2;
   const box = (s) => [...document.querySelectorAll(s)].filter((e) => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden').map((e) => [e.dataset.k || e.className || e.tagName, e.getBoundingClientRect()]); const bad = [];
-  for (const [n, r] of box(['.commandes button', '.statut', '.etiquette-joueur', '.manche', ...more].join(','))) if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1) bad.push(`${n} hors écran`);
+  for (const [n, r] of box(['.commandes button', '.statut', '.etiquette-joueur', '.manche', '.moi', ...more].join(','))) if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1) bad.push(`${n} hors écran`);
   const top = [...box('.manche'), ...box('.barre .btn')]; for (const [a, ra] of box('.etiquette-joueur')) for (const [b, rb] of top) if (hit(ra, rb)) bad.push(`${a} / ${b}`);
   for (const [a, ra] of box('.manche')) for (const [b, rb] of box('.barre .btn')) if (hit(ra, rb)) bad.push(`${a} / ${b}`);
   const act = box(['.commandes button', ...more].join(',')); for (const [a, ra] of box('.statut')) for (const [b, rb] of act) if (hit(ra, rb)) bad.push(`${a} / ${b}`);
@@ -33,6 +33,8 @@ export async function checkGame(id, { browser, only = null }) {
     const el = page.locator(g.next.join(', ')).first(); if (!(await el.count())) return false;
     await press(el); return true;
   }
+  /** Messages vus pendant la partie : le salon ne doit jamais annoncer qu'elle s'arrête */
+  const spy = (p) => p.evaluate(() => { window.vus = []; new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.classList?.contains('message')) window.vus.push(n.textContent); }).observe(document.body, { childList: true, subtree: true }); });
   async function game(players) {
     const limit = g.turns || 600; let checks = 0;
     for (let i = 0; i < limit; i++) {
@@ -52,7 +54,7 @@ export async function checkGame(id, { browser, only = null }) {
     for (const x of all) { await x.page.goto(`${srv.base}/s/${room}`); await x.page.waitForSelector('.salon .joueur'); }
     guests[0].leave(); await a.page.waitForFunction((n) => document.querySelectorAll('.salon .joueur:not(.absent)').length === n, all.length, { timeout: 40000 });
     await step('lancement : tous les navigateurs sont à table', async () => { await a.page.click('[data-k="lancer"]'); for (const x of all) await x.page.waitForSelector('.dock'); });
-    await step('partie complète, souris et clavier, mouvement réduit', () => game(all));
+    await step('partie complète, souris et clavier, mouvement réduit', async () => { for (const x of all) await spy(x.page); await game(all); for (const x of all) assert.deepEqual((await x.page.evaluate(() => window.vus)).filter((t) => /arrête la partie/.test(t)), [], 'fausse annonce d’arrêt'); });
     await step('fin : vainqueur annoncé chez tous', async () => { for (const x of all) { assert.ok((await x.page.locator('.fin h1').innerText()).length > 4); if (g.recap) assert.ok(await x.page.locator(`.fin ${g.recap}`).count() >= 1, 'récapitulatif'); } });
     await step('revanche, puis rechargement en pleine partie', async () => { await a.page.getByRole('button', { name: 'Rejouer' }).click(); for (const x of all) await x.page.waitForSelector('.fin', { state: 'detached' }); await b.page.reload(); await b.page.waitForSelector('.dock .statut:not(:empty)'); });
     await step('spectateur : la table sans commande', async () => { const s = await person('desktop', 'Spy'); await s.page.goto(`${srv.base}/s/${room}`); await s.page.waitForSelector('.etiquette-joueur'); assert.equal(await s.page.locator('.etiquette-joueur').count(), all.length); const n = (g.next || g.wait).join(', '); assert.equal(await s.page.locator(n).count(), 0); await s.ctx.close(); });
