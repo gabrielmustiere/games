@@ -2,7 +2,7 @@
 
 À lire en premier pour reprendre le chantier sans contexte. Direction artistique et mode d'emploi du moteur : `ART_DIRECTION.md`.
 
-**Phase en cours : 3.** Les PR s'empilent : socle (n° 2) → coque (n° 3) → Tarot (n° 4) → Yams (n° 5) → Abysses (n° 6) → 8 américain → … Tarot validé par Gabriel (« reprends »), les autres jeux s'enchaînent, une PR par jeu.
+**Phase en cours : 3.** Les PR s'empilent : socle (n° 2) → coque (n° 3) → Tarot (n° 4) → Yams (n° 5) → Abysses (n° 6) → 8 américain (n° 7) → Minimax → … Tarot validé par Gabriel (« reprends »), les autres jeux s'enchaînent, une PR par jeu.
 
 Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps réel, ni au modèle de données. Chaque phase se termine par un arrêt et un « go » de Gabriel.
 
@@ -34,11 +34,15 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
   - talon, défausse, enseigne lumineuse (couleur demandée ou pénalité), flèches du sens de jeu sur le tapis ;
   - cartes françaises (V, D, R) ; les quatre cartes spéciales portent leur effet sur un panneau de couleur ;
   - les panneaux passent devant les bulles et les étiquettes, pour tous les jeux.
+- **Phase 3, Minimax** :
+  - un pupitre incliné par joueur, ma grille en boutons avec l'aperçu de chaque échange, toutes les grilles en grand à la demande ;
+  - `steady()` (`engine/materials.js`) : une surface qui porte une information garde sa couleur, à l'ombre comme sous la lampe ;
+  - `handdock.js` accepte autre chose que des cartes (`body`) et le place à droite sur téléphone couché (`side`).
 
 ## Reste à faire
 
 - **Phase 3** — une PR par écran ou par jeu, dans cet ordre :
-  1. Minimax, Surchauffe, Dés menteurs, Néon, Palette, Complot, Mutinerie, Oracles, Fréquence.
+  1. Surchauffe, Dés menteurs, Néon, Palette, Complot, Mutinerie, Oracles, Fréquence.
   2. Polish et suppression complète de l'ancien style.
 
 ## Décisions prises
@@ -57,7 +61,7 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
 ## Points ouverts
 
 - **Textes en capitales** : restent à réécrire, jeu par jeu, les messages d'erreur de `games/*.js` et les légendes des démos.
-- **Règles en vidéo** : les démos des 9 jeux restants visent les sélecteurs de l'ancienne interface ; à réécrire avec chaque jeu. Le cadrage (`focus`, `zoom`) ne sert plus.
+- **Règles en vidéo** : les démos des 8 jeux restants visent les sélecteurs de l'ancienne interface ; à réécrire avec chaque jeu. Le cadrage (`focus`, `zoom`) ne sert plus.
 - **Tarot, joueur absent** : comme avant la refonte, rien ne permet de jouer à sa place ; la partie attend ou s'abandonne. Le changer toucherait aux règles.
 - `test/symbols.test.js` vérifie Press Start 2P : à supprimer avec l'ancien style.
 
@@ -97,10 +101,14 @@ L'accueil actuel varie de 43 à 49 fps sur mobile bridé selon les passages. Le 
 |---|---|---|---|---|---|
 | Partie à 2 | 223 Ko | 9 Ko | 60 | 60 | 1,8 ms desktop, 2,1 ms mobile |
 
+| Minimax (phase 3) | JS gzip | CSS gzip | fps desktop | fps mobile ÷4 | Image, GPU compris |
+|---|---|---|---|---|---|
+| Partie à 2 | 220 Ko | 10 Ko | 60 | 60 | 2,3 ms desktop, 2,3 ms mobile |
+
 ## Commandes
 
 - `npm run check:game -- yams` : partie complète à deux navigateurs (souris, clavier, mouvement réduit), revanche, spectateur, abandon, règles en vidéo. Ce qui est propre au jeu est dans `tools/games/<jeu>.mjs`.
-- `npm run shots:game -- yams tous --docs` : captures d'une vraie partie à 4, rangées dans `docs/refonte/`.
+- `npm run shots:game -- yams tous --docs` : captures d'une vraie partie à 4, rangées dans `docs/refonte/`. `--joueurs=8` pour une table pleine.
 - `npm run shots:rules -- yams chapitre plan --docs` : captures des règles en vidéo.
 
 - `npm run check:app` : parcours complet à deux joueurs, de la salle à l'ancienne page et retour.
