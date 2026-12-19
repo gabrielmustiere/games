@@ -20,6 +20,7 @@ const GAMES = [
   require('./mutinerie'),
   require('./neon'),
   require('./palette'),
+  require('./piment'),
 ];
 
 module.exports = Object.fromEntries(GAMES.map((g) => [g.meta.id, g]));
