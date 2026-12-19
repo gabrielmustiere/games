@@ -2,7 +2,7 @@
 
 À lire en premier pour reprendre le chantier sans contexte. Direction artistique et mode d'emploi du moteur : `ART_DIRECTION.md`.
 
-**Phase en cours : 3.** Les PR s'empilent : socle (n° 2) → coque (n° 3) → Tarot (n° 4) → Yams (n° 5) → Abysses (n° 6) → 8 américain (n° 7) → Minimax (n° 8) → Surchauffe (n° 9) → Dés menteurs (n° 10) → Néon (n° 11) → Palette → … Tarot validé par Gabriel (« reprends »), les autres jeux s'enchaînent, une PR par jeu.
+**Phase en cours : 3.** Les PR s'empilent : socle (n° 2) → coque (n° 3) → Tarot (n° 4) → Yams (n° 5) → Abysses (n° 6) → 8 américain (n° 7) → Minimax (n° 8) → Surchauffe (n° 9) → Dés menteurs (n° 10) → Néon (n° 11) → Palette (n° 12) → Complot → … Tarot validé par Gabriel (« reprends »), les autres jeux s'enchaînent, une PR par jeu.
 
 Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps réel, ni au modèle de données. Chaque phase se termine par un arrêt et un « go » de Gabriel.
 
@@ -56,11 +56,16 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
   - chaque ligne annonce avant de poser les points gagnés, les cases manquantes et le malus ; lignes permises, points et malus sont comparés au serveur ;
   - un motif par couleur, pour ne pas dépendre de la teinte ;
   - `handdock.js` : place réservée réglable par jeu (`reserve: [tablette, téléphone]`).
+- **Phase 3, Complot** :
+  - deux cartes et une pile d'or par joueur, l'annonce et son contre posés au centre sous un sceau « ? » ; cinq portraits, une couleur et un emblème chacun ;
+  - les sept actions disent leur effet et « Tu l'as » ou « Bluff » ; celles qui sont proposées sont comparées à ce que le serveur accepte ;
+  - chronique de la partie sur grand écran, dernière ligne sur téléphone, aide-mémoire à la demande ;
+  - corrigé au passage au Tarot : un joueur éliminé ne restait pas grisé.
 
 ## Reste à faire
 
 - **Phase 3** — une PR par écran ou par jeu, dans cet ordre :
-  1. Complot, Mutinerie, Oracles, Fréquence.
+  1. Mutinerie, Oracles, Fréquence.
   2. Polish et suppression complète de l'ancien style.
 
 ## Décisions prises
@@ -79,7 +84,7 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
 ## Points ouverts
 
 - **Textes en capitales** : restent à réécrire, jeu par jeu, les messages d'erreur de `games/*.js` et les légendes des démos.
-- **Règles en vidéo** : les démos des 4 jeux restants visent les sélecteurs de l'ancienne interface ; à réécrire avec chaque jeu. Le cadrage (`focus`, `zoom`) ne sert plus.
+- **Règles en vidéo** : les démos des 3 jeux restants visent les sélecteurs de l'ancienne interface ; à réécrire avec chaque jeu. Le cadrage (`focus`, `zoom`) ne sert plus.
 - **Tarot, joueur absent** : comme avant la refonte, rien ne permet de jouer à sa place ; la partie attend ou s'abandonne. Le changer toucherait aux règles.
 - `test/symbols.test.js` vérifie Press Start 2P : à supprimer avec l'ancien style.
 
@@ -138,6 +143,10 @@ L'accueil actuel varie de 43 à 49 fps sur mobile bridé selon les passages. Le 
 | Palette (phase 3) | JS gzip | CSS gzip | fps desktop | fps mobile ÷4 | Image, GPU compris |
 |---|---|---|---|---|---|
 | Partie à 2 | 221 Ko | 10 Ko | 60 | 60 | 1,6 ms desktop, 2 ms mobile |
+
+| Complot (phase 3) | JS gzip | CSS gzip | fps desktop | fps mobile ÷4 | Image, GPU compris |
+|---|---|---|---|---|---|
+| Partie à 2 | 227 Ko | 11 Ko | 60 | 60 | 1,6 ms desktop, 2,8 ms mobile |
 
 ## Commandes
 

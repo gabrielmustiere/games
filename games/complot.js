@@ -7,24 +7,24 @@ const { defaultRng, shuffle, assert, num, str } = require('./common');
 
 const ROLES = ['tresorier', 'empoisonneuse', 'corsaire', 'alchimiste', 'garde'];
 const ROLE_NAMES = {
-  tresorier: 'TRÉSORIER',
-  empoisonneuse: 'EMPOISONNEUSE',
-  corsaire: 'CORSAIRE',
-  alchimiste: 'ALCHIMISTE',
-  garde: 'GARDE ROYAL',
+  tresorier: 'Trésorier',
+  empoisonneuse: 'Empoisonneuse',
+  corsaire: 'Corsaire',
+  alchimiste: 'Alchimiste',
+  garde: 'Garde royal',
 };
 const COPIES = 3;
 const FORCED_AT = 10; // à 10 pièces ou plus en début de tour : révolte obligatoire
 
 // claim : personnage annoncé (contestable) · blockers : qui peut contrer · blockRoles : avec quel personnage
 const ACTIONS = {
-  revenu: { name: 'REVENU', cost: 0, claim: null, target: false },
-  collecte: { name: 'COLLECTE', cost: 0, claim: null, target: false, blockers: 'all', blockRoles: ['tresorier'] },
-  revolte: { name: 'RÉVOLTE', cost: 7, claim: null, target: true },
-  impot: { name: 'IMPÔT', cost: 0, claim: 'tresorier', target: false },
-  poison: { name: 'POISON', cost: 3, claim: 'empoisonneuse', target: true, blockers: 'target', blockRoles: ['garde'] },
-  pillage: { name: 'PILLAGE', cost: 0, claim: 'corsaire', target: true, blockers: 'target', blockRoles: ['corsaire', 'alchimiste'] },
-  transmutation: { name: 'TRANSMUTATION', cost: 0, claim: 'alchimiste', target: false },
+  revenu: { name: 'Revenu', cost: 0, claim: null, target: false },
+  collecte: { name: 'Collecte', cost: 0, claim: null, target: false, blockers: 'all', blockRoles: ['tresorier'] },
+  revolte: { name: 'Révolte', cost: 7, claim: null, target: true },
+  impot: { name: 'Impôt', cost: 0, claim: 'tresorier', target: false },
+  poison: { name: 'Poison', cost: 3, claim: 'empoisonneuse', target: true, blockers: 'target', blockRoles: ['garde'] },
+  pillage: { name: 'Pillage', cost: 0, claim: 'corsaire', target: true, blockers: 'target', blockRoles: ['corsaire', 'alchimiste'] },
+  transmutation: { name: 'Transmutation', cost: 0, claim: 'alchimiste', target: false },
 };
 
 const meta = {
@@ -217,17 +217,17 @@ function swapProof(s, p, role, rng) {
 }
 
 function declare(s, me, a, ev) {
-  assert(s.phase === 'action', 'PAS LE MOMENT DE CHOISIR UNE ACTION');
-  assert(s.turn === me.id, 'CE N’EST PAS TON TOUR');
+  assert(s.phase === 'action', 'Pas le moment de choisir une action');
+  assert(s.turn === me.id, 'Ce n’est pas ton tour');
   const def = Object.hasOwn(ACTIONS, str(a.action)) ? ACTIONS[str(a.action)] : null;
-  assert(def, 'ACTION INCONNUE');
-  if (me.gold >= FORCED_AT) assert(a.action === 'revolte', '10 PIÈCES OU PLUS : RÉVOLTE OBLIGATOIRE');
-  assert(me.gold >= def.cost, `IL FAUT ${def.cost} PIÈCES`);
+  assert(def, 'Action inconnue');
+  if (me.gold >= FORCED_AT) assert(a.action === 'revolte', '10 pièces ou plus : révolte obligatoire');
+  assert(me.gold >= def.cost, `Il faut ${def.cost} pièces`);
   let target = null;
   if (def.target) {
     const t = byId(s, a.target);
-    assert(t && t.id !== me.id && t.alive, 'CHOISIS UNE CIBLE EN JEU');
-    if (a.action === 'pillage') assert(t.gold > 0, 'CETTE CIBLE N’A PAS D’OR');
+    assert(t && t.id !== me.id && t.alive, 'Choisis une cible en jeu');
+    if (a.action === 'pillage') assert(t.gold > 0, 'Cette cible n’a pas d’or');
     target = t.id;
   }
   me.gold -= def.cost;
@@ -278,21 +278,21 @@ function afk(s, ev, online, rng) {
   const pd = s.pending;
   if (['challenge', 'block', 'challengeBlock'].includes(s.phase)) {
     const gone = waitingFor(s).filter((id) => !online(id));
-    assert(gone.length, 'PERSONNE N’EST ABSENT');
+    assert(gone.length, 'Personne n’est absent');
     pd.passed.push(...gone);
     ev.push({ type: 'afk', pids: gone });
     return;
   }
   if (s.phase === 'lose') {
     const p = byId(s, s.losses[0].pid);
-    assert(!online(p.id), 'PERSONNE N’EST ABSENT');
+    assert(!online(p.id), 'Personne n’est absent');
     ev.push({ type: 'afk', pids: [p.id] });
     reveal(s, p, hiddenIdx(p)[0], ev);
     s.losses.shift();
     return;
   }
   if (s.phase === 'exchange') {
-    assert(!online(pd.actor), 'PERSONNE N’EST ABSENT');
+    assert(!online(pd.actor), 'Personne n’est absent');
     ev.push({ type: 'afk', pids: [pd.actor] });
     s.deck.push(...pd.options.slice(pd.keep));
     shuffle(s.deck, rng);
@@ -301,7 +301,7 @@ function afk(s, ev, online, rng) {
   }
   if (s.phase === 'action') {
     const p = byId(s, s.turn);
-    assert(!online(p.id), 'PERSONNE N’EST ABSENT');
+    assert(!online(p.id), 'Personne n’est absent');
     ev.push({ type: 'afk', pids: [p.id] });
     if (p.gold >= FORCED_AT) {
       const t = alive(s).find((x) => x.id !== p.id);
@@ -311,43 +311,43 @@ function afk(s, ev, online, rng) {
     }
     return;
   }
-  assert(false, 'PERSONNE N’EST ABSENT');
+  assert(false, 'Personne n’est absent');
 }
 
 function act(s, pid, a, rng = defaultRng, env = {}) {
-  assert(s.phase !== 'over', 'PARTIE TERMINÉE');
+  assert(s.phase !== 'over', 'Partie terminée');
   const me = byId(s, pid);
-  assert(me, 'TU NE JOUES PAS CETTE PARTIE');
+  assert(me, 'Tu ne joues pas cette partie');
   const online = typeof env?.online === 'function' ? env.online : () => true;
   const pd = s.pending;
   const ev = [];
 
   switch (a.type) {
     case 'action':
-      assert(me.alive, 'TU ES ÉLIMINÉ');
+      assert(me.alive, 'Tu es éliminé');
       declare(s, me, a, ev);
       break;
 
     case 'pass': {
-      assert(['challenge', 'block', 'challengeBlock'].includes(s.phase), 'RIEN À LAISSER PASSER');
-      assert(waitingFor(s).includes(pid), 'ON N’ATTEND PAS TA RÉPONSE');
+      assert(['challenge', 'block', 'challengeBlock'].includes(s.phase), 'Rien à laisser passer');
+      assert(waitingFor(s).includes(pid), 'On n’attend pas ta réponse');
       pd.passed.push(pid);
       ev.push({ type: 'pass', pid });
       break;
     }
 
     case 'challenge':
-      assert(s.phase === 'challenge' || s.phase === 'challengeBlock', 'RIEN À CONTESTER');
-      assert(waitingFor(s).includes(pid), 'TU NE PEUX PAS CONTESTER');
+      assert(s.phase === 'challenge' || s.phase === 'challengeBlock', 'Rien à contester');
+      assert(waitingFor(s).includes(pid), 'Tu ne peux pas contester');
       challenge(s, me, ev, rng);
       break;
 
     case 'block': {
-      assert(s.phase === 'block', 'RIEN À CONTRER');
-      assert(waitingFor(s).includes(pid), 'TU NE PEUX PAS CONTRER CETTE ACTION');
+      assert(s.phase === 'block', 'Rien à contrer');
+      assert(waitingFor(s).includes(pid), 'Tu ne peux pas contrer cette action');
       const roles = ACTIONS[pd.action].blockRoles;
       const role = roles.length === 1 && !a.role ? roles[0] : a.role;
-      assert(roles.includes(role), `CONTRE AVEC : ${roles.map((r) => ROLE_NAMES[r]).join(' OU ')}`);
+      assert(roles.includes(role), `Contre avec : ${roles.map((r) => ROLE_NAMES[r]).join(' ou ')}`);
       pd.block = { pid, role };
       pd.stage = 'challengeBlock';
       pd.passed = [];
@@ -356,19 +356,19 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     }
 
     case 'lose': {
-      assert(s.phase === 'lose' && s.losses[0]?.pid === pid, 'TU N’AS PAS DE CARTE À RÉVÉLER');
+      assert(s.phase === 'lose' && s.losses[0]?.pid === pid, 'Tu n’as pas de carte à révéler');
       const i = num(a.index);
-      assert(hiddenIdx(me).includes(i), 'CHOISIS UNE DE TES CARTES CACHÉES');
+      assert(hiddenIdx(me).includes(i), 'Choisis une de tes cartes cachées');
       reveal(s, me, i, ev);
       s.losses.shift();
       break;
     }
 
     case 'exchange': {
-      assert(s.phase === 'exchange' && pd.actor === pid, 'PAS DE TRANSMUTATION EN COURS');
+      assert(s.phase === 'exchange' && pd.actor === pid, 'Pas de transmutation en cours');
       const keep = Array.isArray(a.keep) ? a.keep.map(num) : [];
-      assert(keep.length === pd.keep, `GARDE EXACTEMENT ${pd.keep} CARTE${pd.keep > 1 ? 'S' : ''}`);
-      assert(new Set(keep).size === keep.length && keep.every((k) => Number.isInteger(k) && k >= 0 && k < pd.options.length), 'CHOIX INVALIDE');
+      assert(keep.length === pd.keep, `Garde exactement ${pd.keep} carte${pd.keep > 1 ? 's' : ''}`);
+      assert(new Set(keep).size === keep.length && keep.every((k) => Number.isInteger(k) && k >= 0 && k < pd.options.length), 'Choix invalide');
       const kept = keep.map((k) => pd.options[k]);
       const back = pd.options.filter((_, k) => !keep.includes(k));
       hiddenIdx(me).forEach((ci, j) => { me.cards[ci].role = kept[j]; });
@@ -384,7 +384,7 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
       break;
 
     default:
-      assert(false, 'ACTION INCONNUE');
+      assert(false, 'Action inconnue');
   }
 
   step(s, ev, rng);

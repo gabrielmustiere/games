@@ -16,6 +16,7 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 - **Dés menteurs refait** — gobelets qui se lèvent sur « Dudo ! », ardoise au centre, enchères de la manche et chances toujours visibles.
 - **Néon refait** — une enseigne à quatre tubes par joueur, dés de couleur sur la table, cases permises et points annoncés avant de valider.
 - **Palette refait** — pots et pigments sur la table, un plateau par joueur, points et pénalités annoncés ligne par ligne avant de poser.
+- **Complot refait** — cinq portraits, annonces posées au centre de la table, « Tu l'as » ou « Bluff » sur chaque action, chronique de la cour.
 - **Salon d'attente** — les chaises se remplissent quand les joueurs arrivent.
 
 ### 🔧 Technique
