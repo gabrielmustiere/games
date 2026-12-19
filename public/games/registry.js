@@ -1,7 +1,7 @@
 /* REGISTRE des jeux côté client : habillage de chaque table et jeux déjà portés dans la nouvelle interface.
    Un jeu absent de READY se joue encore dans l'ancienne page (/ancien.html). */
 export const READY = {
-  // tarot: () => import('./tarot/index.js'),
+  tarot: () => import('./tarot/index.js'),
 };
 export const isReady = (id) => Object.hasOwn(READY, id);
 

@@ -64,6 +64,8 @@ export class Card {
   /** Change le recto (carte révélée : pendant le retournement, recto caché) */
   setFace(face) { this.mesh.material.uniforms.uMap.value = texture(sheet(face || this.back, this.back)); }
   glow(v) { this.mesh.material.uniforms.uGlow.value = v; }
+  /** Carte battue : une marche plus sombre, elle reste lisible */
+  fade(on) { this.mesh.material.uniforms.uLift.value = on ? -1 : 0; }
   dispose() { this.mesh.material.dispose(); } // la géométrie est partagée
 }
 

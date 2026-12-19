@@ -30,59 +30,59 @@ module.exports = (d) => {
   // TOI donnes : LÉA parle la première, TOI en dernier
   deal(d.s, [[2, 8, 12, 16, 20], [1, 5, 11, 15, 19], [4, 7, 9, 13, 21], [3, 6, 10, 14, 17]], 0);
 
-  d.chapter('LE BUT DU JEU', [
-    'À CHAQUE MANCHE, TU PARIES SUR LE NOMBRE DE PLIS QUE TU VAS GAGNER.',
-    'CHAQUE PLI D’ÉCART AVEC TON ANNONCE TE COÛTE UNE VIE.',
-    'À 0 VIE, TU ES ÉLIMINÉ. LE DERNIER EN VIE GAGNE.',
+  d.chapter('Le but du jeu', [
+    'À chaque manche, tu paries sur le nombre de plis que tu vas gagner.',
+    'Chaque pli d’écart avec ton annonce te coûte une vie.',
+    'À 0 vie, tu es éliminé. Le dernier en vie gagne.',
   ]);
-  d.shot('TAROT AFRICAIN : UN JEU DE PLIS ET DE PARIS, DE 2 À 5 JOUEURS.', { ms: 3400 });
-  d.shot('VOICI TA MAIN. LE JEU COMPTE 22 CARTES : LES ATOUTS DE 1 À 21, ET L’EXCUSE.', { focus: '.hand' });
-  d.shot('PLUS LE NOMBRE EST GRAND, PLUS LA CARTE EST FORTE. TON 20 EST PRESQUE IMBATTABLE.', { focus: '.hand', mark: '.hand [data-card="20"]' });
-  d.shot('TU AS 5 VIES. CHAQUE ANNONCE RATÉE EN FAIT FONDRE.', { focus: '.my-zone .seat', mark: '.my-zone .lives' });
-  d.shot('AUTOUR DE LA TABLE : LES VIES DES AUTRES, LEURS ANNONCES, LEURS PLIS… ET LEURS CARTES CACHÉES.', { focus: '.seats' });
+  d.shot('Tarot africain : un jeu de plis et de paris, de 2 à 5 joueurs.', { ms: 3400 });
+  d.shot('Voici ta main. Le jeu compte 22 cartes : les atouts de 1 à 21, et l’Excuse.');
+  d.shot('Plus le nombre est grand, plus la carte est forte. Ton 20 est presque imbattable.', { mark: '.hand [data-card="20"]' });
+  d.shot('Tu as 5 vies. Chaque annonce ratée en fait fondre.', { mark: '.moi .vies' });
+  d.shot('Autour de la table : les vies des autres, leurs annonces, leurs plis… et leurs cartes cachées.', { mark: '.etiquette-joueur' });
 
   // -------------------------------------------------------------------------
-  d.chapter('1 · ANNONCER', [
-    'CHACUN SON TOUR, ON ANNONCE COMBIEN DE PLIS ON PENSE GAGNER (0 EST PERMIS).',
-    'LE DERNIER À PARLER NE PEUT PAS FAIRE TOMBER LE TOTAL DES ANNONCES SUR LE NOMBRE DE PLIS.',
-    'RÉSULTAT : IL Y A TOUJOURS AU MOINS UN JOUEUR QUI SE TROMPE.',
+  d.chapter('1 · Annoncer', [
+    'Chacun son tour, on annonce combien de plis on pense gagner (0 est permis).',
+    'Le dernier à parler ne peut pas faire tomber le total des annonces sur le nombre de plis.',
+    'Résultat : il y a toujours au moins un joueur qui se trompe.',
   ]);
-  d.shot('ON ANNONCE À TOUR DE RÔLE. LÉA PARLE LA PREMIÈRE.', { focus: '.seats', mark: '.seat[data-pid="p1"]' });
+  d.shot('On annonce à tour de rôle. Léa parle la première.', { mark: '.etiquette-joueur[data-pid="p1"]' });
   d.act(1, { type: 'bid', bid: 1 });
-  d.shot('LÉA ANNONCE 1 PLI.', { focus: '.seats', mark: '.seat[data-pid="p1"] .seat-stats', toast: 'LÉA ANNONCE 1', ms: 2600 });
+  d.shot('Léa annonce 1 pli.', { mark: '.etiquette-joueur[data-pid="p1"] .plis', toast: 'Léa annonce 1', ms: 2600 });
   d.act(2, { type: 'bid', bid: 2 });
   d.act(3, { type: 'bid', bid: 1 });
-  d.shot('MAX EN ANNONCE 2, ZOÉ 1. LE TOTAL EST DÉJÀ DE 4 PLIS.', { focus: ['.g-head', '.seats'], mark: '.g-head .muted' });
-  d.shot('À TOI, EN DERNIER. LE TOTAL NE DOIT PAS FAIRE PILE 5 : ANNONCER 1 T’EST INTERDIT.', { focus: '.bid-pad', mark: '[data-bid="1"]', ms: 5200 });
-  d.shot('AVEC TON 16 ET TON 20, TU VISES 2 PLIS.', { same: true, focus: ['.bid-pad', '.hand'], click: '[data-bid="2"]' });
+  d.shot('Max en annonce 2, Zoé 1. Le total est déjà de 4 plis.', { mark: '.manche .annonces' });
+  d.shot('À toi, en dernier. Le total ne doit pas faire pile 5 : annoncer 1 t’est interdit.', { mark: '[data-bid="1"]', ms: 5200 });
+  d.shot('Avec ton 16 et ton 20, tu vises 2 plis.', { same: true, click: '[data-bid="2"]' });
   d.act(0, { type: 'bid', bid: 2 });
-  d.shot('6 PLIS ANNONCÉS POUR 5 À PRENDRE : QUELQU’UN PERDRA FORCÉMENT UNE VIE.', { focus: ['.g-head', '.seats'], mark: '.g-head .muted' });
+  d.shot('6 plis annoncés pour 5 à prendre : quelqu’un perdra forcément une vie.', { mark: '.manche .annonces' });
 
   // -------------------------------------------------------------------------
-  d.chapter('2 · JOUER LES PLIS', [
-    'CHACUN POSE UNE CARTE, DANS L’ORDRE DE LA TABLE.',
-    'LA CARTE LA PLUS FORTE REMPORTE LE PLI.',
-    'AUCUNE OBLIGATION : TU JOUES LA CARTE QUE TU VEUX.',
-    'LE GAGNANT DU PLI ENTAME LE SUIVANT.',
+  d.chapter('2 · Jouer les plis', [
+    'Chacun pose une carte, dans l’ordre de la table.',
+    'La carte la plus forte remporte le pli.',
+    'Aucune obligation : tu joues la carte que tu veux.',
+    'Le gagnant du pli entame le suivant.',
   ]);
   d.act(1, { type: 'play', card: 15 });
-  d.shot('LÉA ENTAME LE PREMIER PLI AVEC SON 15.', { focus: '.felt', ms: 2800 });
+  d.shot('Léa entame le premier pli avec son 15.', { ms: 2800 });
   d.act(2, { type: 'play', card: 7 });
   d.act(3, { type: 'play', card: 17 });
-  d.shot('MAX SE DÉBARRASSE D’UN PETIT 7. ZOÉ MONTE AU 17.', { focus: '.felt' });
-  d.shot('À TOI. RIEN NE T’OBLIGE À MONTER… MAIS TU VEUX CE PLI.', { focus: ['.felt', '.hand'], point: '.hand [data-card="20"]' });
-  d.shot('TU POSES TON 20.', { same: true, focus: ['.felt', '.hand'], click: '.hand [data-card="20"]', ms: 2400 });
+  d.shot('Max se débarrasse d’un petit 7. Zoé monte au 17.');
+  d.shot('À toi. Rien ne t’oblige à monter… mais tu veux ce pli.', { point: '.hand [data-card="20"]' });
+  d.shot('Tu poses ton 20.', { same: true, click: '.hand [data-card="20"]', ms: 2400 });
   d.act(0, { type: 'play', card: 20 });
-  d.shot('LE 20 EST LA PLUS FORTE : LE PLI EST POUR TOI !', {
-    focus: '.felt', mark: '.trick .card.win', fx: { burst: '.trick .card.win', colors: ['#ffcd75', '#a7f070', '#f4f4f4'] },
+  d.shot('Le 20 est la plus forte : le pli est pour toi !', {
+    mark: '[data-a="gagnant"]', fx: { burst: '[data-a="gagnant"]', colors: ['#ffcd75', '#a7f070', '#f4f4f4'] },
   });
-  d.shot('TON COMPTEUR PASSE À 1 PLI, SUR 2 ANNONCÉS. C’EST TOI QUI ENTAMES LE SUIVANT.', { focus: '.my-zone', mark: '.my-zone .seat-stats' });
-  d.shot('POUR NE PAS DÉPASSER TON ANNONCE, TU ENTAMES PETIT : TON 2.', { same: true, focus: ['.felt', '.hand'], click: '.hand [data-card="2"]' });
+  d.shot('Ton compteur passe à 1 pli, sur 2 annoncés. C’est toi qui entames le suivant.', { mark: '.moi .plis' });
+  d.shot('Pour ne pas dépasser ton annonce, tu entames petit : ton 2.', { same: true, click: '.hand [data-card="2"]' });
   d.act(0, { type: 'play', card: 2 });
   d.act(1, { type: 'play', card: 1 });
   d.act(2, { type: 'play', card: 4 });
   d.act(3, { type: 'play', card: 3 });
-  d.shot('CE PLI-LÀ PART CHEZ MAX, AVEC SON 4. EXACTEMENT CE QUE TU VOULAIS.', { focus: '.felt', mark: '.trick .card.win' });
+  d.shot('Ce pli-là part chez Max, avec son 4. Exactement ce que tu voulais.', { mark: '[data-a="gagnant"]' });
 
   // la manche se termine : TOI 2/2, LÉA 1/1, MAX 2/2, ZOÉ 0/1
   d.act(2, { type: 'play', card: 21 });
@@ -91,36 +91,36 @@ module.exports = (d) => {
   d.act(1, { type: 'play', card: 5 });
   d.act(2, { type: 'play', card: 9 });
   d.act(3, { type: 'play', card: 14 });
-  d.shot('PLUS TARD… ZOÉ A POSÉ UN 14. IL TE MANQUE UN PLI : C’EST LE MOMENT.', { focus: ['.felt', '.hand'], point: '.hand [data-card="16"]' });
-  d.shot('TON 16 PASSE DEVANT.', { same: true, focus: ['.felt', '.hand'], click: '.hand [data-card="16"]', ms: 2400 });
+  d.shot('Plus tard… Zoé a posé un 14. Il te manque un pli : c’est le moment.', { point: '.hand [data-card="16"]' });
+  d.shot('Ton 16 passe devant.', { same: true, click: '.hand [data-card="16"]', ms: 2400 });
   d.act(0, { type: 'play', card: 16 });
   d.act(1, { type: 'play', card: 11 });
-  d.shot('DEUXIÈME PLI : TON ANNONCE EST REMPLIE.', { focus: ['.felt', '.my-zone .seat'], mark: '.my-zone .seat-stats', fx: { burst: '.trick .card.win', colors: ['#ffcd75', '#f4f4f4'] } });
+  d.shot('Deuxième pli : ton annonce est remplie.', { mark: '.moi .plis', fx: { burst: '[data-a="gagnant"]', colors: ['#ffcd75', '#f4f4f4'] } });
 
   // -------------------------------------------------------------------------
-  d.chapter('3 · COMPTER LES VIES', [
-    'À LA FIN DE LA MANCHE, ON COMPARE L’ANNONCE ET LES PLIS DE CHACUN.',
-    'UN PLI DE TROP OU DE MOINS : UNE VIE PERDUE. DEUX D’ÉCART : DEUX VIES.',
-    'LES MANCHES RACCOURCISSENT : 5 CARTES, PUIS 4, 3, 2, 1… ET ON REPART À 5.',
+  d.chapter('3 · Compter les vies', [
+    'À la fin de la manche, on compare l’annonce et les plis de chacun.',
+    'Un pli de trop ou de moins : une vie perdue. Deux d’écart : deux vies.',
+    'Les manches raccourcissent : 5 cartes, puis 4, 3, 2, 1… et on repart à 5.',
   ]);
   d.act(0, { type: 'play', card: 12 });
   d.act(1, { type: 'play', card: 19 });
   d.act(2, { type: 'play', card: 13 });
   d.act(3, { type: 'play', card: 10 });
-  d.shot('FIN DE LA MANCHE : ON COMPARE LES ANNONCES ET LES PLIS.', { focus: '.results' });
-  d.shot('TOI : 2 ANNONCÉS, 2 GAGNÉS. PARFAIT, AUCUNE VIE PERDUE.', { focus: '.results', mark: '.results tbody tr:nth-child(1)' });
-  d.shot('ZOÉ AVAIT ANNONCÉ 1 PLI ET N’EN FAIT AUCUN : UNE VIE EN MOINS.', {
-    focus: '.results', mark: '.results tbody tr:nth-child(4)', fx: 'shake',
+  d.shot('Fin de la manche : on compare les annonces et les plis.');
+  d.shot('Toi : 2 annoncés, 2 gagnés. Parfait, aucune vie perdue.', { mark: '.results tbody tr:nth-child(1)' });
+  d.shot('Zoé avait annoncé 1 pli et n’en fait aucun : une vie en moins.', {
+    mark: '.results tbody tr:nth-child(4)', fx: 'shake',
   });
-  d.shot('ON PASSE À LA MANCHE SUIVANTE…', { same: true, focus: ['.results', '[data-next]'], click: '[data-next]', ms: 2600 });
+  d.shot('On passe à la manche suivante…', { same: true, click: '[data-next]', ms: 2600 });
   d.act(0, { type: 'next' });
-  d.shot('…AVEC UNE CARTE DE MOINS : 4 CARTES. PUIS 3, 2, 1, ET ON REPART À 5.', { focus: ['.g-head', '.hand'], mark: '.round-label', toast: 'MANCHE 2 · 4 CARTES' });
+  d.shot('…avec une carte de moins : 4 cartes. Puis 3, 2, 1, et on repart à 5.', { mark: '.manche .titre', toast: 'Manche 2 · 4 cartes' });
 
   // -------------------------------------------------------------------------
-  d.chapter('L’EXCUSE', [
-    'L’EXCUSE EST LA 22ᵉ CARTE. ELLE VAUT 0 OU 22 : TU CHOISIS AU MOMENT DE LA JOUER.',
-    '22 : ELLE BAT TOUTES LES AUTRES. 0 : ELLE PERD À COUP SÛR.',
-    'ELLE TE PERMET DE GAGNER OU DE REFUSER UN PLI, SELON CE QUI T’ARRANGE.',
+  d.chapter('L’Excuse', [
+    'L’Excuse est la 22ᵉ carte. Elle vaut 0 ou 22 : tu choisis au moment de la jouer.',
+    '22 : elle bat toutes les autres. 0 : elle perd à coup sûr.',
+    'Elle te permet de gagner ou de refuser un pli, selon ce qui t’arrange.',
   ]);
   d.start({ players: 4, options: { lives: 5, start: 5 }, seed: 5 });
   d.s.round = 3;
@@ -129,23 +129,23 @@ module.exports = (d) => {
   d.act(1, { type: 'bid', bid: 1 });
   d.act(2, { type: 'bid', bid: 0 });
   d.act(3, { type: 'bid', bid: 2 });
-  d.shot('L’EXCUSE EST UNE CARTE À PART : ELLE VAUT 0 OU 22, AU CHOIX.', { focus: '.hand', mark: '.hand [data-card="0"]' });
-  d.shot('TU AS ANNONCÉ 1 PLI. POUR L’ASSURER TOUT DE SUITE, TU JOUES L’EXCUSE…', { same: true, focus: ['.hand', '.my-zone .seat'], click: '.hand [data-card="0"]' });
-  d.shot('…ET TU CHOISIS SA VALEUR : 22, LA PLUS FORTE DU JEU.', { same: true, focus: '.bid-pad', click: '[data-play-exc="22"]', ms: 4200 });
+  d.shot('L’Excuse est une carte à part : elle vaut 0 ou 22, au choix.', { mark: '.hand [data-card="0"]' });
+  d.shot('Tu as annoncé 1 pli. Pour l’assurer tout de suite, tu joues l’Excuse…', { same: true, click: '.hand [data-card="0"]' });
+  d.shot('…et tu choisis sa valeur : 22, la plus forte du jeu.', { same: true, click: '[data-play-exc="22"]', ms: 4200 });
   d.act(0, { type: 'play', card: 0, as: 22 });
   d.act(1, { type: 'play', card: 18 });
   d.act(2, { type: 'play', card: 5 });
   d.act(3, { type: 'play', card: 20 });
-  d.shot('MÊME LE 20 DE ZOÉ S’INCLINE : L’EXCUSE À 22 REMPORTE LE PLI.', {
-    focus: '.felt', mark: '.trick .card.win', fx: { burst: '.trick .card.win', colors: ['#73eff7', '#ffcd75', '#f4f4f4'] },
+  d.shot('Même le 20 de Zoé s’incline : l’Excuse à 22 remporte le pli.', {
+    mark: '[data-a="gagnant"]', fx: { burst: '[data-a="gagnant"]', colors: ['#73eff7', '#ffcd75', '#f4f4f4'] },
   });
-  d.shot('À L’INVERSE, JOUÉE À 0, ELLE PERD TOUJOURS : IDÉAL POUR ÉVITER UN PLI DE TROP.', { focus: ['.felt', '.hand'] });
+  d.shot('À l’inverse, jouée à 0, elle perd toujours : idéal pour éviter un pli de trop.');
 
   // -------------------------------------------------------------------------
-  d.chapter('LA MANCHE À 1 CARTE', [
-    'À LA MANCHE D’UNE SEULE CARTE, CHACUN POSE SA CARTE SUR SON FRONT.',
-    'TU VOIS LES CARTES DES AUTRES, JAMAIS LA TIENNE.',
-    'ON ANNONCE 0 OU 1 PLI, PUIS TOUT LE MONDE RÉVÈLE EN MÊME TEMPS.',
+  d.chapter('La manche à 1 carte', [
+    'À la manche d’une seule carte, chacun pose sa carte sur son front.',
+    'Tu vois les cartes des autres, jamais la tienne.',
+    'On annonce 0 ou 1 pli, puis tout le monde révèle en même temps.',
   ]);
   d.start({ players: 4, options: { lives: 5, start: 5 }, seed: 9 });
   d.s.round = 5;
@@ -153,23 +153,23 @@ module.exports = (d) => {
   d.s.players[2].lives = 4;
   d.s.players[3].lives = 2;
   deal(d.s, [[9], [18], [3], [12]], 0);
-  d.shot('À 1 CARTE, TOUT CHANGE : TA CARTE EST COLLÉE SUR TON FRONT. TU NE LA VOIS PAS !', { focus: '.my-zone', mark: '.hand .card' });
-  d.shot('EN REVANCHE, TU VOIS CELLES DE TOUS LES AUTRES.', { focus: '.seats', mark: ['.seat[data-pid="p1"] .front', '.seat[data-pid="p2"] .front', '.seat[data-pid="p3"] .front'] });
+  d.shot('À 1 carte, tout change : ta carte est collée sur ton front. Tu ne la vois pas !', { mark: '.hand .carte' });
+  d.shot('En revanche, tu vois celles de tous les autres.', { mark: ['[data-a="front-p1"]', '[data-a="front-p2"]', '[data-a="front-p3"]'] });
   d.act(1, { type: 'bid', bid: 0 });
   d.act(2, { type: 'bid', bid: 0 });
   d.act(3, { type: 'bid', bid: 0 });
-  d.shot('LÉA NE SAIT PAS QU’ELLE PORTE UN 18 : ELLE ANNONCE 0. MAX ET ZOÉ AUSSI.', { focus: '.seats', mark: '.seat[data-pid="p1"]' });
-  d.shot('TOI, TU VOIS CE 18 : TU NE FERAS PAS LE PLI. TU ANNONCES 0.', { focus: ['.bid-pad', '.seats'], click: '[data-bid="0"]', ms: 4600 });
+  d.shot('Léa ne sait pas qu’elle porte un 18 : elle annonce 0. Max et Zoé aussi.', { mark: '.etiquette-joueur[data-pid="p1"]' });
+  d.shot('Toi, tu vois ce 18 : tu ne feras pas le pli. Tu annonces 0.', { click: '[data-bid="0"]', ms: 4600 });
   d.act(0, { type: 'bid', bid: 0 });
-  d.shot('ON RÉVÈLE : LE 18 DE LÉA GAGNE LE PLI… ELLE QUI AVAIT ANNONCÉ 0 PERD UNE VIE.', {
-    focus: ['.felt', '.results'], mark: '.trick .card.win', fx: 'shake', ms: 5200,
+  d.shot('On révèle : le 18 de Léa gagne le pli… elle qui avait annoncé 0 perd une vie.', {
+    mark: '[data-a="gagnant"]', fx: 'shake', ms: 5200,
   });
 
   // -------------------------------------------------------------------------
-  d.chapter('LA FIN DE LA PARTIE', [
-    'UN JOUEUR À 0 VIE EST ÉLIMINÉ : IL REGARDE LA SUITE.',
-    'LE DERNIER JOUEUR EN VIE REMPORTE LA PARTIE.',
-    'SI TOUS TOMBENT EN MÊME TEMPS, CELUI QUI EST LE MOINS BAS L’EMPORTE.',
+  d.chapter('La fin de la partie', [
+    'Un joueur à 0 vie est éliminé : il regarde la suite.',
+    'Le dernier joueur en vie remporte la partie.',
+    'Si tous tombent en même temps, celui qui est le moins bas l’emporte.',
   ]);
   d.start({ players: 4, options: { lives: 5, start: 5 }, seed: 11 });
   d.s.round = 10;
@@ -177,9 +177,9 @@ module.exports = (d) => {
   d.s.players[0].lives = 2;
   d.s.players[1].lives = 1;
   deal(d.s, [[5], [3], [], []], 0);
-  d.shot('MAX ET ZOÉ SONT ÉLIMINÉS. IL NE RESTE QUE LÉA ET TOI : ELLE N’A PLUS QU’UNE VIE.', { focus: ['.seats', '.my-zone .seat'], mark: '.seat[data-pid="p1"] .lives' });
+  d.shot('Max et Zoé sont éliminés. Il ne reste que Léa et toi : elle n’a plus qu’une vie.', { mark: '.etiquette-joueur[data-pid="p1"] .vies' });
   d.act(1, { type: 'bid', bid: 1 });
-  d.shot('LÉA VOIT TON PETIT 5 ET TENTE LE PLI. TOI, TU VOIS SON 3 : TU ANNONCES 1.', { focus: ['.bid-pad', '.seats'], click: '[data-bid="1"]', ms: 5000 });
+  d.shot('Léa voit ton petit 5 et tente le pli. Toi, tu vois son 3 : tu annonces 1.', { click: '[data-bid="1"]', ms: 5000 });
   d.act(0, { type: 'bid', bid: 1 });
-  d.shot('TON 5 BAT SON 3. LÉA PERD SA DERNIÈRE VIE : TU ES LE DERNIER EN VIE, C’EST GAGNÉ !', { fx: 'confetti', ms: 5600 });
+  d.shot('Ton 5 bat son 3. Léa perd sa dernière vie : tu es le dernier en vie, c’est gagné !', { fx: 'confetti', ms: 5600 });
 };

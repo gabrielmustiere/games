@@ -28,7 +28,7 @@ try {
         await page.goto(srv.base + url);
         await page.waitForFunction(() => document.querySelectorAll('#players li, .salon .joueur').length === 2);
         await post(`/api/rooms/${id}/start`, { key });
-        await page.waitForSelector('#game *');
+        await page.waitForSelector('#game *, .dock');
       } else await page.goto(srv.base + url, { waitUntil: 'load' });
       const cdp = await ctx.newCDPSession(page);
       if (cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });

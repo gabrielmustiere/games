@@ -36,7 +36,7 @@ test('tarot : le dernier ne peut pas faire tomber le total juste', () => {
   tarot.act(s, p1, { type: 'bid', bid: 1 });
   tarot.act(s, p2, { type: 'bid', bid: 1 });
   assert.equal(tarot.view(s, last).forbidden, 1);
-  refused(() => tarot.act(s, last, { type: 'bid', bid: 1 }), /TOTAL/);
+  refused(() => tarot.act(s, last, { type: 'bid', bid: 1 }), /TOTAL/i);
   tarot.act(s, last, { type: 'bid', bid: 0 });
   assert.equal(s.phase, 'play');
 });
@@ -44,11 +44,11 @@ test('tarot : le dernier ne peut pas faire tomber le total juste', () => {
 test('tarot : pas son tour, pas sa carte', () => {
   const s = tarot.create(seats('a', 'b'), { start: 2 }, seeded());
   const [first, second] = s.order;
-  refused(() => tarot.act(s, second, { type: 'bid', bid: 0 }), /TOUR/);
+  refused(() => tarot.act(s, second, { type: 'bid', bid: 0 }), /TOUR/i);
   tarot.act(s, first, { type: 'bid', bid: 0 });
   tarot.act(s, second, { type: 'bid', bid: 0 });
   const other = s.players.find((p) => p.id === second).hand[0];
-  refused(() => tarot.act(s, first, { type: 'play', card: other }), /CARTE/);
+  refused(() => tarot.act(s, first, { type: 'play', card: other }), /CARTE/i);
 });
 
 test('tarot : la plus forte carte gagne le pli, l’Excuse vaut 0 ou 22', () => {
@@ -60,7 +60,7 @@ test('tarot : la plus forte carte gagne le pli, l’Excuse vaut 0 ou 22', () => 
   tarot.act(s, 'a', { type: 'bid', bid: 1 });
   tarot.act(s, 'b', { type: 'bid', bid: 1 });
   tarot.act(s, 'c', { type: 'bid', bid: 1 });
-  refused(() => tarot.act(s, 'a', { type: 'play', card: 0 }), /EXCUSE/);
+  refused(() => tarot.act(s, 'a', { type: 'play', card: 0 }), /EXCUSE/i);
   tarot.act(s, 'a', { type: 'play', card: 0, as: 22 });
   tarot.act(s, 'b', { type: 'play', card: 21 });
   tarot.act(s, 'c', { type: 'play', card: 10 });
