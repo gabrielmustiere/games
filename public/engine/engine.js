@@ -1,9 +1,9 @@
 /* MOTEUR — un canvas à la résolution des texels, agrandi par un facteur entier. Boucle, lumières, passes d'image,
-   qualité et mouvement réduit. Une scène de jeu ne manipule que `scene`, `fx`, `camera`, `lights` et `anim`. */
+   qualité et mouvement réduit. Le moteur montre un lieu à la fois (place.js) : `show(lieu)`. */
 import { WebGLRenderer, Scene, Vector2, Vector3, Raycaster, LinearSRGBColorSpace } from '../vendor/three.js';
 import { Pipeline } from './post/pipeline.js';
 import { IsoCamera } from './camera.js';
-import { Lights, LAYER } from './lights.js';
+import { Lights, LightRig, LAYER } from './lights.js';
 import { Animator } from './anim.js';
 import { Quality } from './quality.js';
 import { shared } from './materials.js';
@@ -14,10 +14,9 @@ const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)');
 const OVERSCAN = 1; // un texel de marge de chaque côté, pour le décalage sous le texel
 
 export class Engine {
-  /** host : élément qui contient le canvas (il le remplit). fit(w, h) : texels par unité selon la taille visible */
-  constructor(host, { fit = (w, h) => Math.floor(Math.min(w / 15.5, h / 10.2)), quality, onQuality = () => {}, onLost = () => {} } = {}) {
+  /** host : élément qui contient le canvas (il le remplit) */
+  constructor(host, { quality, onQuality = () => {}, onLost = () => {} } = {}) {
     this.host = host;
-    this.fit = fit;
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'hd-canvas';
     this.canvas.setAttribute('aria-hidden', 'true'); // tout ce qui compte est aussi dans le DOM
@@ -35,7 +34,9 @@ export class Engine {
     this.pipeline = new Pipeline(this.gl);
     this.anim = new Animator();
     this.quality = new Quality({ ...(quality ? { mode: quality } : {}), onChange: (t) => { this.invalidate(); onQuality(t); } });
-    this.updaters = new Set(); // fn(dt, time) à chaque image
+    this.updaters = new Set(); // fn(dt, time) à chaque image, quel que soit le lieu
+    this.place = null;
+    this.empty = new LightRig();
     this.time = 0;
     this.dirty = true;
     this.cpu = 0;
@@ -71,8 +72,25 @@ export class Engine {
     this.canvas.style.height = `${this.h * s.css}px`;
     this.pipeline.setSize(this.w, this.h);
     this.camera.setSize(this.w, this.h);
-    this.camera.ppu = this.basePpu = Math.max(8, this.fit(this.w, this.h));
-    this.onResize?.();
+    this.relayout();
+    this.invalidate();
+  }
+  /** Recalcule l'échelle et le cadrage du lieu (taille de l'écran, panneau ouvert ou fermé) */
+  relayout() {
+    if (!this.place || !this.w) return;
+    this.flight?.stop();
+    this.basePpu = Math.max(5, this.place.fit(this.w, this.h));
+    this.camera.ppu = this.basePpu;
+    this.camera.inset.x = this.camera.inset.y = 0;
+    this.place.layout(this);
+    this.camera.target.copy(this.place.target);
+    this.invalidate();
+  }
+  /** Montre un lieu ; le précédent est suspendu, pas détruit. `keep` garde la caméra où elle est (transition) */
+  show(place, { keep = false } = {}) {
+    if (this.place) { this.scene.remove(this.place.scene); this.fx.remove(this.place.fx); }
+    this.place = place;
+    if (place) { this.scene.add(place.scene); this.fx.add(place.fx); if (!keep) this.relayout(); }
     this.invalidate();
   }
   frame(now) {
@@ -89,7 +107,7 @@ export class Engine {
     if (!this.reduced) this.quality.frame(real);
     const t0 = performance.now();
     if (!this.reduced) this.time += dt / 1000;
-    for (const fn of this.updaters) fn(this.reduced ? 0 : dt, this.time);
+    for (const set of [this.place?.updaters, this.updaters]) if (set) for (const fn of [...set]) fn(this.reduced ? 0 : dt, this.time);
     this.draw();
     this.cpu = this.cpu * 0.9 + (performance.now() - t0) * 0.1;
   }
@@ -101,8 +119,9 @@ export class Engine {
     shared.uPpu.value = c.ppu;
     shared.uTime.value = this.time;
     this.scene.updateMatrixWorld();
-    lights.update(this.time, { lite, calm: this.reduced });
-    lights.render(this.scene, { lite });
+    const rig = this.place?.lights || this.empty;
+    lights.update(rig, this.time, { lite, calm: this.reduced });
+    lights.render(this.scene, rig, { lite });
     gl.setRenderTarget(p.gbuffer);
     gl.clear();
     gl.render(this.scene, c.cam);
@@ -132,8 +151,7 @@ export class Engine {
     cancelAnimationFrame(this.raf);
     this.observer.disconnect();
     prefersReduced.removeEventListener('change', this.onPrefers);
-    this.scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
-    this.fx.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
+    this.place?.dispose();
     this.lights.dispose(); this.pipeline.dispose(); this.gl.dispose();
     this.canvas.remove();
   }

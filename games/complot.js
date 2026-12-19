@@ -18,7 +18,7 @@ const FORCED_AT = 10; // à 10 pièces ou plus en début de tour : révolte obli
 
 // claim : personnage annoncé (contestable) · blockers : qui peut contrer · blockRoles : avec quel personnage
 const ACTIONS = {
-  revenu: { name: 'Complot', cost: 0, claim: null, target: false },
+  revenu: { name: 'REVENU', cost: 0, claim: null, target: false },
   collecte: { name: 'COLLECTE', cost: 0, claim: null, target: false, blockers: 'all', blockRoles: ['tresorier'] },
   revolte: { name: 'RÉVOLTE', cost: 7, claim: null, target: true },
   impot: { name: 'IMPÔT', cost: 0, claim: 'tresorier', target: false },
@@ -29,7 +29,7 @@ const ACTIONS = {
 
 const meta = {
   id: 'complot',
-  name: 'COMPLOT',
+  name: 'Complot',
   min: 2,
   max: 6,
   pitch: 'Bluffe sur tes personnages, conteste les menteurs, sois le dernier à la cour.',

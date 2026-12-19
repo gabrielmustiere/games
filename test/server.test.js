@@ -93,6 +93,13 @@ test('salon : deux joueurs, apparence partagée, partie de 8 américain, mains s
   b.close();
 });
 
+test('catalogue : chaque jeu garde son nom, et les actions de Complot les leurs', async () => {
+  const games = await fetch(base + '/api/games').then((r) => r.json());
+  assert.deepEqual(games.map((g) => g.name), ['Tarot africain', '8 américain', 'Yams', 'Minimax', 'Surchauffe', 'Oracles', 'Dés menteurs', 'Fréquence', 'Abysses', 'Complot', 'Mutinerie', 'Néon', 'Palette']);
+  const source = require('node:fs').readFileSync(require.resolve('../games/complot.js'), 'utf8');
+  assert.match(source, /revenu: \{ name: 'revenu'/i);
+});
+
 test('salon introuvable', async () => {
   const r = await fetch(`${base}/api/rooms/ZZZZZZ`);
   assert.equal(r.status, 404);
@@ -103,7 +110,7 @@ test('pages de l’application : accueil, salon, règles en vidéo, décor seul'
     const r = await fetch(base + path);
     assert.equal(r.status, 200, path);
     assert.match(r.headers.get('content-type'), /text\/html/, path);
-    assert.match(await r.text(), /<main id="app">/, path);
+    assert.match(await r.text(), /<div id="ui">/, path);
   }
   // rien d'autre ne tombe sur l'application : un chemin inconnu reste une 404
   assert.equal((await fetch(`${base}/regles/tarot/extra`)).status, 404);

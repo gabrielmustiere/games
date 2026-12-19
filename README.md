@@ -120,12 +120,12 @@ API :
 - `GET /api/games` → catalogue (méta des jeux)
 - `GET /api/demos/<jeu>` → règles en vidéo : `{ id, name, me, players, chapters: [{ title, lines, shots }] }`
 - `POST /api/rooms` `{ game? }` → `{ id }`
-- `GET /api/rooms/:id/stream?name=…` avec le cookie `pt_key` (clé secrète, jamais dans l'URL) → flux SSE (`hello`, `state`, `events`, `join`, `leave`, `signal`, `voice-leave`)
+- `GET /api/rooms/:id/stream?name=…` avec le cookie `pt_key` (clé secrète, jamais dans l'URL) → flux SSE, avec `&look=1-2-3-4-5` pour l'apparence (facultatif) (`hello`, `state`, `events`, `join`, `leave`, `signal`, `voice-leave`)
 - `POST /api/rooms/:id/lobby` `{ key, game?, options? }` : choix du jeu et des options, hors partie en cours
 - `POST /api/rooms/:id/start` `{ key, match? }` : lance (ou relance) la partie
 - `POST /api/rooms/:id/act` `{ key, match, action }` : action de jeu, par exemple `{ type: "play", card }`
 - `POST /api/rooms/:id/stop` `{ key, match }` : abandon, retour au salon (joueurs assis seulement, sauf si aucun n'est présent)
-- `POST /api/rooms/:id/rename` `{ key, name }`
+- `POST /api/rooms/:id/rename` `{ key, name, look? }`
 - `GET /api/rtc` → `{ iceServers, iceTransportPolicy? }` pour WebRTC
 - `POST /api/rooms/:id/voice` `{ key, cid, type }` : `join` (→ `{ peers }`), `leave`, `mute` `{ muted }`, `signal` `{ to, data }`. Le `cid` identifie la connexion SSE (événement `hello`). Les signaux arrivent par les événements SSE `signal` et `voice-leave`.
 

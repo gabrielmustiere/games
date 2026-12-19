@@ -26,7 +26,9 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s
 test('symboles : tous ceux de l’interface sont dans la police', async () => {
   const { GLYPHS, ALIAS } = await load();
   const missing = new Set();
-  for (const f of [...sources(path.join(ROOT, 'public')), ...sources(path.join(ROOT, 'games'))]) {
+  // la nouvelle interface (public/app, ui, engine, games) n'utilise pas cette police
+  const old = ['js', 'css', 'style.css', 'ancien.html'].flatMap((p) => { const f = path.join(ROOT, 'public', p); return fs.statSync(f).isDirectory() ? sources(f) : [f]; });
+  for (const f of [...old, ...sources(path.join(ROOT, 'games'))]) {
     for (const c of stripComments(fs.readFileSync(f, 'utf8'))) {
       if (!inMainFont(c.codePointAt(0)) && !GLYPHS[c] && !ALIAS[c]) missing.add(`${c} (${path.relative(ROOT, f)})`);
     }

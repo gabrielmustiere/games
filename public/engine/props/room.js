@@ -1,54 +1,91 @@
-/* SALLE — plancher, deux murs du fond, fenêtre sur la nuit, étagère à jeux, tapis, guirlande, chat endormi */
+/* PIÈCE — plancher, deux murs du fond, fenêtres sur la nuit, étagères à jeux, tapis, guirlande, plante, chat endormi.
+   Les murs sont les plans x = -mur (à gauche de l'écran) et z = -mur (à droite). */
 import { Group, Vector3 } from '../../vendor/three.js';
 import { C } from '../palette.js';
 import { planks, pixmap } from '../pixmap.js';
 import { build, MAP } from '../build.js';
 import { rng } from '../rng.js';
 
-const W = 7; // distance des murs au centre
 const TOP = 13;
 
-export function makeRoom(engine, { tapis = 'bordeaux' } = {}) {
+/** mur : distance des murs au centre ; long : leur longueur ; fenetres : centres en z sur le mur de gauche ;
+    etageres : centres en x sur le mur de droite ; tapis : 'bordeaux' | 'vert' | 'nuit' | null ;
+    densite : texels de plancher par unité */
+export function makeRoom(place, { mur: W = 7, long = 37, tapis = 'bordeaux', fenetres = [-0.3], etageres = [2.6], chat = [6.3, 0.1], plante = [-5.9, 3.6], guirlande = 12, densite = 9 } = {}) {
   const g = new Group();
+  const E = long - W; // bord avant du plancher
+  const M = long / 2 - W; // milieu des murs
   const floorTex = planks({ w: 64, h: 32, across: 8, tones: ['bois1', 'bois1', 'bois0'], gap: 'nuit1', grain: 'bois0', seed: 'sol' });
-  g.add(build((b) => b.quad([-W, 0, 30], [30, 0, 30], [30, 0, -W], [-W, 0, -W], MAP, [0, 0, ((30 + W) * 9) / 64, ((30 + W) * 9) / 32])).mesh({ map: floorTex }));
+  g.add(build((b) => b.quad([-W, 0, E], [E, 0, E], [E, 0, -W], [-W, 0, -W], MAP, [0, 0, (long * densite) / 64, (long * densite) / 32])).mesh({ map: floorTex }));
 
-  const tones = { bordeaux: ['vin1', 'vin2', 'laiton'], vert: ['feutre0', 'feutre1', 'laiton'], nuit: ['nuit2', 'nuit3', 'verre'] }[tapis];
-  g.add(build((b) => {
-    b.cyl(0, 0, 0, 5.9, 5.9, 0.03, 32, C[tones[0]], { top: C[tones[0]] });
-    b.ring(0, 0.035, 0, 5.2, 5.45, 32, C[tones[2]]);
-    b.ring(0, 0.035, 0, 4.4, 5.0, 32, C[tones[1]]);
-  }).mesh());
+  if (tapis) g.add(makeRug(tapis));
 
-  // mur de gauche (x = -W), percé d'une fenêtre ; mur de droite (z = -W)
-  const wall = C.nuit3; const win = { z0: -2, z1: 1.4, y0: 2.5, y1: 5.5 };
+  const wall = C.nuit3; const [y0, y1, half] = [2.5, 5.5, 1.7];
+  const wins = [...fenetres].sort((a, b) => a - b);
   g.add(build((b) => {
-    const { z0, z1, y0, y1 } = win; const x = -W - 0.2;
+    const x = -W - 0.2;
     const seg = (za, zb, ya, yb) => b.box(x, ya, (za + zb) / 2, 0.4, yb - ya, zb - za, wall);
-    seg(-W - 0.4, z0, 0, TOP); seg(z1, 30, 0, TOP); seg(z0, z1, 0, y0); seg(z0, z1, y1, TOP);
-    b.box(11.3, 0, -W - 0.2, 37.4, TOP, 0.4, wall);
+    let z = -W - 0.4;
+    for (const c of wins) { seg(z, c - half, 0, TOP); seg(c - half, c + half, 0, y0); seg(c - half, c + half, y1, TOP); z = c + half; }
+    seg(z, E, 0, TOP);
+    b.box(M, 0, -W - 0.2, long + 0.4, TOP, 0.4, wall);
     // soubassement et cimaise
-    b.box(-W + 0.06, 0, 11.5, 0.12, 1.9, 37, C.bois1); b.box(-W + 0.1, 1.9, 11.5, 0.2, 0.14, 37, C.bois2);
-    b.box(11.5, 0, -W + 0.06, 37, 1.9, 0.12, C.bois1); b.box(11.5, 1.9, -W + 0.1, 37, 0.14, 0.2, C.bois2);
-    for (let i = 0; i < 16; i++) { b.box(-W + 0.14, 0.1, -W + 1 + i * 1.5, 0.06, 1.7, 0.1, C.bois0); b.box(-W + 1 + i * 1.5, 0.1, -W + 0.14, 0.1, 1.7, 0.06, C.bois0); }
-    // encadrement et croisillons
+    b.box(-W + 0.06, 0, M, 0.12, 1.9, long, C.bois1); b.box(-W + 0.1, 1.9, M, 0.2, 0.14, long, C.bois2);
+    b.box(M, 0, -W + 0.06, long, 1.9, 0.12, C.bois1); b.box(M, 1.9, -W + 0.1, long, 0.14, 0.2, C.bois2);
+    for (let i = 0; 1 + i * 1.5 < Math.min(long, 48); i++) { b.box(-W + 0.14, 0.1, -W + 1 + i * 1.5, 0.06, 1.7, 0.1, C.bois0); b.box(-W + 1 + i * 1.5, 0.1, -W + 0.14, 0.1, 1.7, 0.06, C.bois0); }
+    // encadrements et croisillons
     const t = 0.16; const xf = -W + 0.02;
-    b.box(xf, y0 - t, (z0 + z1) / 2, 0.36, t, z1 - z0 + 0.5, C.bois3); b.box(xf, y1, (z0 + z1) / 2, 0.3, t, z1 - z0 + 0.4, C.bois2);
-    for (const z of [z0 - t / 2, z1 + t / 2]) b.box(xf, y0, z, 0.3, y1 - y0, t, C.bois2);
-    b.box(-W - 0.1, y0, (z0 + z1) / 2, 0.1, y1 - y0, 0.12, C.bois2); b.box(-W - 0.1, (y0 + y1) / 2, (z0 + z1) / 2, 0.1, 0.12, z1 - z0, C.bois2);
+    for (const c of wins) {
+      const [z0, z1] = [c - half, c + half];
+      b.box(xf, y0 - t, c, 0.36, t, z1 - z0 + 0.5, C.bois3); b.box(xf, y1, c, 0.3, t, z1 - z0 + 0.4, C.bois2);
+      for (const zz of [z0 - t / 2, z1 + t / 2]) b.box(xf, y0, zz, 0.3, y1 - y0, t, C.bois2);
+      b.box(-W - 0.1, y0, c, 0.1, y1 - y0, 0.12, C.bois2); b.box(-W - 0.1, (y0 + y1) / 2, c, 0.1, 0.12, z1 - z0, C.bois2);
+    }
   }).mesh());
-  // plafond invisible, qui ne compte que pour les ombres : la lune n'entre que par la fenêtre
-  g.add(build((b) => b.box(11.3, TOP, 11.3, 37.4, 0.2, 37.4, wall)).mesh({ visible: false }));
-  // dehors : ciel, étoiles, lune (ne font pas d'ombre)
-  const sky = pixmap(64, 64, C.nuit2).noise('ciel', C.nuit3, 0.02).noise('etoiles', C.creme, 0.012);
-  for (let y = 44; y < 64; y++) sky.rect(0, y, 64, 1, C.nuit1);
-  g.add(build((b) => { b.glow(0.3, () => b.quad([-W - 0.7, 1.5, 4], [-W - 0.7, 1.5, -4], [-W - 0.7, 8.4, -4], [-W - 0.7, 8.4, 4], MAP, [0, 0, 1, 1])); }).mesh({ map: sky, shadow: false }));
-  g.add(build((b) => { b.glow(0.3, () => b.at(-W - 0.6, 4.2, 0.1, { rz: -Math.PI / 2 }, () => b.cyl(0, 0, 0, 0.5, 0.5, 0.02, 14, C.verre))); }).mesh({ shadow: false }));
+  // plafond invisible, qui ne compte que pour les ombres : la lune n'entre que par les fenêtres
+  g.add(build((b) => b.box(M, TOP, M, long, 0.2, long, wall)).mesh({ visible: false }));
+  // dehors : ciel, étoiles, et la lune dans la première fenêtre (ne font pas d'ombre)
+  const sky = pixmap(64, 64, C.nuit2).noise('ciel', C.nuit3, 0.02).noise('etoiles', C.creme, 0.012).rect(0, 44, 64, 20, C.nuit1);
+  g.add(build((b) => b.glow(0.3, () => { for (const c of wins) b.quad([-W - 0.7, 1.5, c + 3.2], [-W - 0.7, 1.5, c - 3.2], [-W - 0.7, 8.4, c - 3.2], [-W - 0.7, 8.4, c + 3.2], MAP, [0, 0, 0.8, 1]); })).mesh({ map: sky, shadow: false }));
+  if (wins.length) g.add(build((b) => { b.glow(0.3, () => b.at(-W - 0.6, 4.2, wins.at(-1) + 0.4, { rz: -Math.PI / 2 }, () => b.cyl(0, 0, 0, 0.5, 0.5, 0.02, 14, C.verre))); }).mesh({ shadow: false }));
 
-  // étagère de la ludothèque, contre le mur de droite
-  const r = rng('boites');
+  for (const [i, x] of etageres.entries()) shelf(place, g, x, -W + 0.62, i);
+
+  // guirlande : ampoules le long des deux murs
+  if (guirlande) {
+    g.add(build((b) => {
+      const bulb = (x, y, z) => { b.box(x, y, z, 0.05, 0.12, 0.05, C.bois0); b.glow(1, () => b.box(x, y - 0.16, z, 0.16, 0.18, 0.16, C.lueur)); };
+      for (let i = 0; i < guirlande; i++) { const k = (i % 4) / 4; const sag = 6.9 - Math.sin(k * Math.PI) * 0.55; bulb(-W + 1 + i * 0.95, sag, -W + 0.3); bulb(-W + 0.3, sag, -W + 1 + i * 0.95); }
+    }).mesh({ shadow: false }));
+    place.lights.addPoint({ pos: new Vector3(-W + 1.4, 6.2, -W + 1.4), intensity: 0.5, range: 5.2 });
+  }
+  if (plante) {
+    const [px, pz] = plante;
+    g.add(build((b) => {
+      b.cyl(px, 0, pz, 0.36, 0.5, 0.8, 8, C.orange, { top: C.bois0 });
+      const rp = rng('plante');
+      for (let i = 0; i < 11; i++) b.at(px, 0.8, pz, { ry: i * 2.4, rx: rp.range(0.15, 0.75) }, () => b.box(0, 0, 0, 0.2, rp.range(0.9, 1.7), 0.06, rp.chance(0.5) ? C.feutre2 : C.feuille));
+    }).mesh());
+  }
+  if (chat) g.add(makeCat(place, ...chat));
+  place.scene.add(g);
+  return g;
+}
+
+export function makeRug(kind, r = 5.9) {
+  const tones = { bordeaux: ['vin1', 'vin2', 'laiton'], vert: ['feutre0', 'feutre1', 'laiton'], nuit: ['nuit2', 'nuit3', 'verre'] }[kind];
+  return build((b) => {
+    b.cyl(0, 0, 0, r, r, 0.03, 32, C[tones[0]], { top: C[tones[0]] });
+    b.ring(0, 0.035, 0, r - 0.7, r - 0.45, 32, C[tones[2]]);
+    b.ring(0, 0.035, 0, r - 1.5, r - 0.9, 32, C[tones[1]]);
+  }).mesh();
+}
+
+/** Étagère de la ludothèque, avec une bougie */
+function shelf(place, g, x0, z, n) {
+  const r = rng(n ? `boites${n}` : 'boites');
   g.add(build((b) => {
-    const [x0, z, w, h] = [2.6, -W + 0.62, 5.2, 5.6];
+    const [w, h] = [5.2, 5.6];
     b.box(x0, 0, z - 0.4, w, h, 0.08, C.bois0);
     for (const s of [-1, 1]) b.box(x0 + (s * w) / 2, 0, z, 0.16, h + 0.1, 0.9, C.bois2);
     for (const y of [0.1, 1.45, 2.8, 4.15, h]) b.box(x0, y, z, w, 0.13, 0.9, { top: C.bois3, side: C.bois2 });
@@ -67,23 +104,12 @@ export function makeRoom(engine, { tapis = 'bordeaux' } = {}) {
 
   // bougie sur l'étagère
   const candle = build((b) => { b.cyl(0, 0, 0, 0.14, 0.12, 0.42, 6, C.creme); b.glow(1, () => b.cyl(0, 0.44, 0, 0.09, 0, 0.26, 4, C.lueur)); }).mesh({ shadow: false });
-  candle.position.set(4.3, 5.75, -W + 0.6);
+  candle.position.set(x0 + 1.7, 5.75, z);
   g.add(candle);
-  engine.lights.addPoint({ pos: new Vector3(4.3, 6.5, -W + 1.3), intensity: 0.75, range: 4.6, flicker: 0.3 });
+  place.lights.addPoint({ pos: new Vector3(x0 + 1.7, 6.5, z + 0.7), intensity: 0.75, range: 4.6, flicker: 0.3 });
+}
 
-  // guirlande : ampoules le long des deux murs
-  g.add(build((b) => {
-    const bulb = (x, y, z) => { b.box(x, y, z, 0.05, 0.12, 0.05, C.bois0); b.glow(1, () => b.box(x, y - 0.16, z, 0.16, 0.18, 0.16, C.lueur)); };
-    for (let i = 0; i < 12; i++) { const k = (i % 4) / 4; const sag = 6.9 - Math.sin(k * Math.PI) * 0.55; bulb(-W + 1 + i * 0.95, sag, -W + 0.3); bulb(-W + 0.3, sag, -W + 1 + i * 0.95); }
-  }).mesh({ shadow: false }));
-  engine.lights.addPoint({ pos: new Vector3(-W + 1.4, 6.2, -W + 1.4), intensity: 0.5, range: 5.2 });
-
-  // plante, et le chat qui dort sur son coussin
-  g.add(build((b) => {
-    b.cyl(-5.9, 0, 3.6, 0.36, 0.5, 0.8, 8, C.orange, { top: C.bois0 });
-    const rp = rng('plante');
-    for (let i = 0; i < 11; i++) b.at(-5.9, 0.8, 3.6, { ry: i * 2.4, rx: rp.range(0.15, 0.75) }, () => b.box(0, 0, 0, 0.2, rp.range(0.9, 1.7), 0.06, rp.chance(0.5) ? C.feutre2 : C.feuille));
-  }).mesh());
+export function makeCat(place, x, z) {
   const cat = new Group();
   cat.add(build((b) => {
     b.cyl(0, 0, 0, 0.95, 0.9, 0.22, 12, C.lune, { top: C.lune });
@@ -97,9 +123,7 @@ export function makeRoom(engine, { tapis = 'bordeaux' } = {}) {
     });
     b.at(0.02, 0.2, 0.6, { ry: 0.25 }, () => { b.box(0, 0, 0, 0.8, 0.16, 0.2, C.orange); b.box(0.46, 0, 0, 0.16, 0.16, 0.2, C.creme); });
   }).mesh({ floor: 3 }));
-  cat.position.set(6.3, 0, 0.1);
-  g.add(cat);
-  engine.onFrame((dt, t) => { if (engine.reduced) return; cat.children[0].scale.y = Math.sin(t * 1.5) > 0.3 ? 1.06 : 1; });
-  engine.scene.add(g);
-  return g;
+  cat.position.set(x, 0, z);
+  place.onFrame((dt, t) => { if (!place.reduced) cat.children[0].scale.y = Math.sin(t * 1.5) > 0.3 ? 1.06 : 1; });
+  return cat;
 }
