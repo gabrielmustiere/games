@@ -2,7 +2,7 @@
    la taille du cadre, pas celle de la fenêtre. */
 .partie { position: fixed; z-index: 5; inset: 0 var(--jeu-droite, 0px) var(--jeu-bas, 0px) 0; container: jeu / size; pointer-events: none; overflow: hidden; }
 .partie > * { pointer-events: auto; }
-.partie > .etiquettes { position: absolute; pointer-events: none; }
+.partie > .etiquettes { position: absolute; z-index: 1; pointer-events: none; } /* sous les panneaux */
 .ancre { position: absolute; left: 0; top: 0; }
 .etiquette-joueur { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 1px; padding: 3px 8px; max-width: 12rem; background: var(--c-nuit0); border: solid var(--c-bois2); border-width: 0 0 var(--px); text-align: center; font-size: .9375rem; line-height: 1.25; }
 .etiquette-joueur .nom { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -28,7 +28,7 @@
 .manche { position: absolute; top: calc(var(--u) * .5); left: calc((100% - var(--cote, 0px)) / 2); transform: translateX(-50%); display: flex; align-items: baseline; gap: 4px calc(var(--u) * 2); padding: 0 var(--u); white-space: nowrap; font-size: 1rem; }
 .manche .titre { font-size: 1.25rem; color: var(--c-lueur); }
 .manche .annonces { color: var(--c-papier1); }
-.dock { position: absolute; left: 0; right: var(--cote, 0px); bottom: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)); pointer-events: none !important; padding-bottom: env(safe-area-inset-bottom); }
+.dock { position: absolute; z-index: 2; left: 0; right: var(--cote, 0px); bottom: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)); pointer-events: none !important; padding-bottom: env(safe-area-inset-bottom); }
 .dock > * { pointer-events: auto; }
 .statut { text-wrap: balance; font-size: 1.125rem; font-weight: 700; text-align: center; padding: 2px calc(var(--u) * 2); background: var(--c-nuit0); color: var(--c-papier1); max-width: 94%; }
 .statut.a-toi { background: var(--c-laiton); color: var(--c-nuit0); }
@@ -44,7 +44,7 @@
 .bid-pad .rang { justify-content: center; }
 .btn.chiffre { min-width: 56px; font: 400 1.375rem/1 var(--titre); }
 .resultats { display: grid; gap: var(--u); padding: 0 var(--u); }
-.resultats .btn { justify-self: center; }
+.resultats .btn { justify-self: center; position: sticky; bottom: 0; }
 .results { border-collapse: collapse; }
 .results th, .results td { padding: 2px calc(var(--u) * 1.5); text-align: center; }
 .results thead th { font-size: .9375rem; color: var(--c-papier1); font-weight: 400; }
@@ -60,8 +60,10 @@
 .gagnants .visage { width: calc(var(--px) * 24); height: calc(var(--px) * 24); outline: var(--px) solid var(--c-laiton); outline-offset: var(--px); margin: calc(var(--px) * 3); }
 .fin .resultats { border: 0; padding: 0; }
 
+/* la barre prend toute la largeur : le bandeau passe dessous */
+@container jeu (max-width: 899px) and (min-height: 480px) { .manche { top: calc(58px + env(safe-area-inset-top)); } .lecteur .manche { top: 4px; } }
 @container jeu (max-width: 699px) {
-  .manche { top: calc(58px + env(safe-area-inset-top)); flex-wrap: wrap; justify-content: center; width: max-content; max-width: 96%; white-space: normal; gap: 0 var(--u); }
+  .manche { flex-wrap: wrap; justify-content: center; width: max-content; max-width: 96%; white-space: normal; gap: 0 var(--u); }
   .moi { position: static; display: flex; justify-content: center; gap: calc(var(--u) * 2); width: max-content; margin: 0 auto; padding: 2px var(--u); border: 0; }
   .etiquette-joueur { font-size: .875rem; padding: 2px 5px; max-width: 7.5rem; }
   .results th, .results td { padding: 2px var(--u); }
@@ -75,7 +77,8 @@
   .statut { font-size: 1rem; }
   .pli-texte { position: static; width: auto; height: auto; clip-path: none; padding: 0 var(--u); background: var(--c-nuit0); font-weight: 700; }
   .pli-texte:empty { display: none; }
-  .resultats, .bid-pad { max-height: 60cqh; overflow-y: auto; }
+  .resultats, .bid-pad { max-height: calc(100cqh - 172px); overflow-y: auto; }
+  .resultats .btn.grand { min-height: 44px; font-size: 1rem; }
 }
 
 /* messages : sous la barre, jamais sur le bandeau de manche */

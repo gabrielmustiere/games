@@ -19,8 +19,9 @@ export class TrickScene {
   origin(o) { const s = this.place.seats.get(o.pid); const p = inFront(s, s.i === 0 ? 4.4 : 2.3); return { x: p.x, y: TABLE_H + (s.i === 0 ? 0.9 : 0.1), z: p.z, yaw: s.angle - YAW, up: s.i === 0 }; }
   /** Point libre du tapis, entre le joueur local et son voisin */
   spot(n, r = 2.72) { const a = YAW + (Math.PI / n) * 0.82; return new Vector3(Math.sin(a) * r, TABLE_H, Math.cos(a) * r); }
-  /** v : { round, trick, trickDone, trickWinner } ; from : point d'où l'on distribue ; start(o) : départ propre au jeu */
-  sync(v, items, { first, dealt = false, from, start = () => null }) {
+  /** leave(id) : où va un objet qui quitte la table (null : il disparaît, undefined : règle des plis).
+      v : { round, trick, trickDone, trickWinner } ; from : point d'où l'on distribue ; start(o) : départ propre au jeu */
+  sync(v, items, { first, dealt = false, from, start = () => null, leave = () => undefined }) {
     const { place } = this; const n = place.seats.size; const deal = { x: from.x, y: TABLE_H + 0.5, z: from.z, yaw: 0.2, up: false };
     const winner = v.trickWinner ?? this.lastWinner; this.lastWinner = winner;
     const done = this.director.sync(items.map((o) => {
@@ -30,7 +31,7 @@ export class TrickScene {
       if (!at && o.at === 'won') { const p = inFront(s, 1); at = { x: p.x, y: TABLE_H + 0.4, z: p.z, up: false }; }
       const show = o.kind === 'face' ? this.face(o.card) : this.back;
       return { id: o.id, face: show, pose: this.pose(o), from: first ? null : at, delay, make: () => new Card(show, this.back) };
-    }), { instant: first, exit: (id, p) => { // pli ramassé : vers celui qui l'a pris
+    }), { instant: first, exit: (id, p) => { const own = leave(id, p); if (own !== undefined) return own; // pli ramassé : vers celui qui l'a pris
       const s = id[0] === 'c' && place.seats.get(winner); if (!s) return { ...p, y: p.y + 0.2, x: from.x, z: from.z, up: false };
       const t = inFront(s, 2.4, -1.4); return { x: t.x, y: TABLE_H + 0.05, z: t.z, yaw: s.angle - YAW, up: false };
     } });

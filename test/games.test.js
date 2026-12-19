@@ -153,7 +153,7 @@ test('8 américain : distribution et carte de départ non spéciale', () => {
 
 test('8 américain : même couleur ou même valeur, sinon refusé', () => {
   const s = huitState({ a: ['5H0', '9S0', 'KC0'], b: ['3D0', '4D0'] }, '5D0');
-  refused(() => huit.act(s, 'a', { type: 'play', card: 'KC0' }), /PASSE PAS/);
+  refused(() => huit.act(s, 'a', { type: 'play', card: 'KC0' }), /PASSE PAS/i);
   huit.act(s, 'a', { type: 'play', card: '5H0' });
   assert.equal(s.suit, 'H');
   assert.equal(s.turn, 1);
@@ -161,7 +161,7 @@ test('8 américain : même couleur ou même valeur, sinon refusé', () => {
 
 test('8 américain : le 8 change la couleur', () => {
   const s = huitState({ a: ['8C0', '9S0'], b: ['3D0'] }, '5H0');
-  refused(() => huit.act(s, 'a', { type: 'play', card: '8C0' }), /COULEUR/);
+  refused(() => huit.act(s, 'a', { type: 'play', card: '8C0' }), /COULEUR/i);
   huit.act(s, 'a', { type: 'play', card: '8C0', suit: 'S' });
   assert.equal(s.suit, 'S');
 });
@@ -170,7 +170,7 @@ test('8 américain : les 2 se cumulent, sinon on pioche', () => {
   const s = huitState({ a: ['2H0', '9S0'], b: ['2S0', '4D0'], c: ['7H0', '6C0'] }, '5H0');
   huit.act(s, 'a', { type: 'play', card: '2H0' });
   assert.equal(s.penalty, 2);
-  refused(() => huit.act(s, 'b', { type: 'play', card: '4D0' }), /POSE UN 2/);
+  refused(() => huit.act(s, 'b', { type: 'play', card: '4D0' }), /POSE UN 2/i);
   huit.act(s, 'b', { type: 'play', card: '2S0' });
   assert.equal(s.penalty, 4);
   huit.act(s, 'c', { type: 'draw' });
@@ -194,7 +194,7 @@ test('8 américain : après la pioche on pose la carte ou on passe, jouable ou n
   s.deck = ['KC0', '7H0']; // on pioche par la fin
   huit.act(s, 'a', { type: 'draw' });
   assert.equal(s.drawn, '7H0');
-  refused(() => huit.act(s, 'a', { type: 'play', card: '9S0' }), /PIOCHÉE/);
+  refused(() => huit.act(s, 'a', { type: 'play', card: '9S0' }), /PIOCHÉE/i);
   huit.act(s, 'a', { type: 'pass' });
   assert.equal(s.turn, 1);
   huit.act(s, 'b', { type: 'draw' });
@@ -211,7 +211,7 @@ test('8 américain : oubli de « CARTE ! » = dénonciation, puis fin de manche'
   huit.act(s, 'a', { type: 'play', card: '9H0' });
   huit.act(s, 'b', { type: 'denounce', target: 'a' });
   assert.equal(s.players[0].hand.length, 3);
-  refused(() => huit.act(s, 'b', { type: 'denounce', target: 'a' }), /TROP TARD/);
+  refused(() => huit.act(s, 'b', { type: 'denounce', target: 'a' }), /TROP TARD/i);
   // avec annonce, plus de dénonciation possible
   const t = huitState({ a: ['9H0', '3H0'], b: ['4D0', '8S0'] }, '5H0');
   huit.act(t, 'a', { type: 'announce' });

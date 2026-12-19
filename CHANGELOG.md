@@ -10,6 +10,7 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 - **Tarot africain refait** — cartes à masques distribuées et retournées sur la table, carte tenue sur le front, vies en perles de laiton, et règles en vidéo jouées à la nouvelle table.
 - **Yams refait** — gobelet, piste et réglette de laiton pour les dés gardés, carnets de tous les joueurs à côté de la table, règles en vidéo rejouées.
 - **Abysses refait** — plis sur l'écran du sonar, sous-marin qui descend dans son profondimètre, missions et cartes révélées toujours sous les yeux.
+- **8 américain refait** — enseigne qui affiche la couleur demandée ou la pénalité, flèches du sens de jeu sur le tapis, addition en fin de manche avec les cartes de chacun.
 - **Salon d'attente** — les chaises se remplissent quand les joueurs arrivent.
 
 ### 🔧 Technique

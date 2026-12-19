@@ -22,9 +22,10 @@ export function handDock(c, { onPlay, label = 'Ta main', above = [], kind = '' }
   return {
     head, status, controls, spoken, mine, hand, dock,
     setStatus(text, yours) { if (status.textContent !== text) status.textContent = text; status.classList.toggle('a-toi', yours); },
-    /** À toi : un son, et le clavier arrive sur la bonne commande si rien d'autre n'a le focus. key change à chaque tour */
-    yourTurn(key, yours, first) {
-      if (yours && key !== turnKey) { if (!first) c.sfx.turn(); if (!c.demo && document.activeElement === document.body) (controls.querySelector('button:not(:disabled)') || hand.root.querySelector('button:not([aria-disabled])') || hand.root.querySelector('button'))?.focus({ preventScroll: true }); }
+    /** À toi : un son, et le clavier arrive sur la bonne commande si rien d'autre n'a le focus. key change à chaque tour.
+        cards : une carte jouable passe avant les commandes */
+    yourTurn(key, yours, first, { cards = false } = {}) {
+      if (yours && key !== turnKey) { if (!first) c.sfx.turn(); if (!c.demo && document.activeElement === document.body) ((cards && hand.root.querySelector('button:not([aria-disabled])')) || controls.querySelector('button:not(:disabled)') || hand.root.querySelector('button:not([aria-disabled])') || hand.root.querySelector('button'))?.focus({ preventScroll: true }); }
       turnKey = key;
     },
     dispose() { size.disconnect(); for (const e of [head, ...above, dock]) e.remove(); },

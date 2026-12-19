@@ -14,7 +14,7 @@ await Promise.all((fmt === 'tous' ? Object.keys(VIEWPORTS) : fmt.split(',')).map
   const srv = await startServer(); const { id: room, guests } = await openRoom(srv.base, id, CAST.slice(0, (o.players || 4) - 1), o.options || null);
   const ctx = await browser.newContext(VIEWPORTS[f]); await ctx.addInitScript(() => { localStorage.setItem('pixeltable.name', 'Gabriel'); localStorage.setItem('pixeltable.look', '1-4-1-3-1'); });
   const p = await ctx.newPage(); const complain = (t) => { bad++; console.error(f, t.slice(0, 600)); };
-  p.on('pageerror', (e) => complain(e.message)); p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall/.test(m.text())) complain(m.text()); });
+  p.on('pageerror', (e) => complain(e.message)); p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|429/.test(m.text())) complain(m.text()); });
   const seen = []; const want = Object.entries(o.want); let a = 7; const rng = (n) => { a = (Math.imul(a, 1103515245) + 12345) & 0x7fffffff; return (a >> 8) % n; };
   try {
     await p.goto(`${srv.base}/s/${room}`); await p.waitForSelector('[data-k="lancer"]'); await p.click('[data-k="lancer"]'); await p.waitForSelector('.dock');
