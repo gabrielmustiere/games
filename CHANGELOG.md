@@ -18,6 +18,7 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 - **Palette refait** — pots et pigments sur la table, un plateau par joueur, points et pénalités annoncés ligne par ligne avant de poser.
 - **Complot refait** — cinq portraits, annonces posées au centre de la table, « Tu l'as » ou « Bluff » sur chaque action, chronique de la cour.
 - **Mutinerie refait** — carte marine et navire sur la table, votes en jetons, cartes d'expédition mélangées puis retournées, rôle secret caché par défaut, journal de bord.
+- **Oracles refait** — grimoire de 25 tablettes, grille lisible en un coup d'œil, un emblème par guilde, indice vérifié pendant la saisie, liste des indices donnés.
 - **Salon d'attente** — les chaises se remplissent quand les joueurs arrivent.
 
 ### 🔧 Technique

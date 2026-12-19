@@ -42,7 +42,7 @@ export async function checkGame(id, { browser, only = null }) {
       const seqs = await Promise.all(players.map((x) => x.page.evaluate(() => window.pixeltable.seq))); const seq = Math.max(...seqs); let moved = false;
       for (const x of players) if (await move(x, players)) { moved = true; if (checks++ % 5 === 0) assert.deepEqual(await layout(x.page, g.boxes), [], `mise en page (${x.name})`); break; }
       // un coup joué : tout le monde reçoit l'état suivant ; sinon on attend qu'une commande apparaisse
-      if (moved) await Promise.all(players.map((x) => x.page.waitForFunction((s) => window.pixeltable.seq > s, seq, { timeout: 8000 }).catch(() => { throw new Error(`coup sans effet chez ${x.name} : ${g.next?.join(' ') || ''}`); })));
+      if (moved) await Promise.all(players.map((x) => x.page.waitForFunction((s) => window.pixeltable.seq > s, seq, { timeout: 8000 }).catch(async () => { const why = await x.page.evaluate(() => `${document.querySelector('.statut')?.textContent} | actif : ${document.activeElement?.outerHTML.slice(0, 160)} | messages : ${(window.vus || []).slice(-3).join(' / ')}`); throw new Error(`coup sans effet chez ${x.name} : ${why}`); })));
       else await Promise.race(players.map((x) => x.page.waitForFunction(([sel]) => document.querySelector(sel) || document.querySelector('.fin'), [[...(g.next || []), ...(g.wait || [])].join(', ')], { timeout: 8000 })));
     }
     throw new Error('la partie ne se termine pas');
