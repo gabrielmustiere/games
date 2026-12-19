@@ -67,6 +67,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--c-nuit
 
 /* --- barre du salon --- */
 .barre { position: fixed; z-index: 13; left: 0; top: 0; padding: max(var(--u), env(safe-area-inset-top)) var(--u) var(--u); display: flex; align-items: center; gap: calc(var(--u) * 1.5); }
+.barre .btn { white-space: nowrap; }
 .barre .connexion { background: var(--c-nuit0); padding: 2px var(--u); }
 .barre .connexion[data-etat="ok"] { color: var(--c-papier1); }
 
@@ -105,3 +106,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--c-nuit
 .message { font: 700 1rem/1.3 var(--texte); }
 @media (max-width: 899px) { .barre .connexion[data-etat="ok"] { display: none; } .barre .outils { margin-left: auto; } }
 @media (max-height: 519px) { .ecran-salon .barre:has(~ .partie) { right: auto; } }
+
+/* --- sans WebGL : la salle n'est pas dessinée, l'interface porte tout --- */
+.sans-image .scene { background: var(--c-nuit1); }
+.sans-image .hd-canvas { display: none; }
+.sans-image .table-zone { top: calc(var(--px) * -10); justify-content: center; height: auto; min-height: 96px; background: var(--c-nuit2); border-bottom: var(--px) solid var(--c-bois2); }
+.sans-image .aide { top: calc(var(--px) * -8); }
+.sans-image .table-zone .sous { display: block; background: none; }
+.sans-image .pli-texte:not(:empty) { position: static; width: auto; height: auto; clip-path: none; max-width: 94%; padding: 2px var(--u); background: var(--c-nuit0); text-align: center; }

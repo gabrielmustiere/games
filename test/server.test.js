@@ -62,7 +62,7 @@ test('salon : deux joueurs, apparence partagée, partie de 8 américain, mains s
     await until(() => look(b, a) === '');
   }
   await rename({ look: '2-2-2-2-2' });
-  await rename({ name: 'ALICE' }); // renommage sans apparence (ancienne page) : elle reste
+  await rename({ name: 'ALICE' }); // renommage sans apparence : elle reste
   await until(() => look(b, a) === '2-2-2-2-2');
 
   // un inconnu ne peut rien faire
@@ -268,11 +268,11 @@ test('statiques : compressés si le navigateur l’accepte, identiques après d�
   const get = (path, enc) => new Promise((ok, ko) => http.get(base + path, { headers: enc ? { 'accept-encoding': enc } : {} }, (r) => {
     const b = []; r.on('data', (d) => b.push(d)); r.on('end', () => ok({ h: r.headers, body: Buffer.concat(b) }));
   }).on('error', ko));
-  const plain = await get('/style.css');
+  const plain = await get('/ui/ui.css');
   assert.equal(plain.h['content-encoding'], undefined);
   for (const [enc, un] of [['br', zlib.brotliDecompressSync], ['gzip', zlib.gunzipSync]]) {
     for (let i = 0; i < 2; i++) { // la deuxième fois vient du cache
-      const r = await get('/style.css', enc);
+      const r = await get('/ui/ui.css', enc);
       assert.equal(r.h['content-encoding'], enc);
       assert.equal(r.h['content-type'], 'text/css; charset=utf-8');
       assert.ok(un(r.body).equals(plain.body));

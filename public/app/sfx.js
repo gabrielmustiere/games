@@ -11,8 +11,9 @@ function unlock() {
     ctx = new AC();
     out = ctx.createDynamicsCompressor(); out.connect(ctx.destination);
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state === 'suspended') ctx.resume().then(changed); else changed();
 }
+const watchers = new Set(); const changed = () => { for (const fn of watchers) fn(); };
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, unlock, { passive: true });
 const ready = () => !muted && ctx?.state === 'running';
 
@@ -43,7 +44,10 @@ const [C4, E4, G4, C5, D5, E5, G5, A5, C6, E6] = [262, 330, 392, 523, 587, 659, 
 export const sfx = {
   unlock,
   get muted() { return muted; },
-  toggle() { muted = !muted; try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch { /* mode privé */ } return muted; },
+  toggle() { muted = !muted; try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch { /* mode privé */ } changed(); return muted; },
+  /** Pour le fond sonore : le contexte une fois débloqué par un geste, et les changements de réglage */
+  audio: () => (ctx?.state === 'running' ? { ctx, out } : null), onChange(fn) { watchers.add(fn); },
+  crackle: (freq, vol) => brush(0.03, { vol, freq, q: 2 }),
   click: () => knock(0, 0.12, 260),
   hover: () => brush(0.03, { vol: 0.03, freq: 3200 }),
   card: () => { brush(0.09, { vol: 0.16, freq: 3800, to: 1400 }); knock(0.05, 0.07, 200); },

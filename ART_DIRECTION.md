@@ -85,12 +85,14 @@ Dans l'ordre (`engine/post/`) : g-buffer → contours et couleurs → lumières 
 
 - Les annonces des joueurs font clignoter leur étiquette (`c.flash`) ; une parole brève s'affiche devant eux (`c.say`), jamais sur leur visage.
 - Focus : liseré `lune`, toujours visible. Cibles d'au moins 44 px.
-- Tout nouveau couple texte / fond s'ajoute à `TEXT_PAIRS` ; le test refuse moins de 4,5:1.
+- Tout nouveau couple texte / fond s'ajoute à `TEXT_PAIRS` ; le test refuse moins de 4,5:1. `tools/audit.mjs` le revérifie à l'écran, pendant des parties entières, avec les noms, les cibles et le focus.
 - Un choix retenu est enfoncé **et** souligné de laiton : jamais la couleur seule.
 
 ## Mouvement et qualité
 
 - Mouvement réduit : les animations arrivent aussitôt à leur fin, la caméra ne glisse pas, rien n'est redessiné au repos.
+- Ambiance : `app/ambience.js`, un fond par lieu (`foyer`, `mer`, `pluie`, `radio`), synthétisé, coupé par défaut et muet avec les sons.
+- Sans WebGL : `engine.flat`. Rien n'est dessiné, tout le reste vit ; `.pli-texte` devient visible. Ce qui n'existe que sur la table doit donc aussi exister en texte.
 - Lite : ni tilt-shift, ni ombre de lune, ni poussière, bloom simplifié. Automatique après 2 s sous 40 i/s, réglable à la main.
 - Cartes : arc, rotation, petit rebond, 520 ms. Caméra : 760 ms.
 
@@ -123,8 +125,8 @@ Exemple complet : `public/games/tarot/`. Le cadre commun (places, étiquettes, b
 6. Ce qui se lit sur la table existe aussi en texte (`.pli-texte`), visible sur téléphone couché.
 7. Règles en vidéo : légendes en casse normale et sélecteurs de la nouvelle interface dans `games/demos/<jeu>.js`. `c.anchor(nom, point)` rend un objet de la scène désignable (`[data-a="nom"]`).
 8. Passer les textes et erreurs de `games/<jeu>.js` en casse normale, sans toucher aux règles.
-9. Ajouter le jeu à `READY` dans `games/registry.js`, puis décrire ses coups et ses captures dans `tools/games/<jeu>.mjs` : `npm run check:game -- <jeu>` et `npm run shots:game -- <jeu>` font le reste.
-10. Jeu de cartes : partir de `games/common/handdock.js` (bandeau, commandes, statut, main) et, s'il y a des plis, de `tricks.js`.
+9. Ajouter le jeu à `READY` (chargement à la demande) dans `games/registry.js`, puis décrire ses coups et ses captures dans `tools/games/<jeu>.mjs` : `npm run check:game -- <jeu>` et `npm run shots:game -- <jeu>` font le reste.
+10. Partir de `games/common/handdock.js` (bandeau, commandes, statut, main ou `body` au choix). Autres briques : `tricks.js` (plis), `desk.js` (pupitres), `portrait.js` (cartes à personnage).
 11. Jeu d'équipe : `title(view)` donne le titre de fin. Dans `tools/games/<jeu>.mjs`, `sees: true` fournit toutes les mains aux joueurs automatiques.
 12. Chiffre ou couleur à lire sur la table : `steady(mesh)`, et pas de chiffre s'il manque des pixels pour le dessiner.
 13. Styles propres au jeu : `games/<jeu>/<jeu>.css`, annoncé par `export const css`. Un panneau à droite se déclare avec `c.inset({ right })` ; le bandeau et le bas de l'écran se recentrent seuls.

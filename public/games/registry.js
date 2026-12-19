@@ -1,5 +1,4 @@
-/* REGISTRE des jeux côté client : habillage de chaque table et jeux déjà portés dans la nouvelle interface.
-   Un jeu absent de READY se joue encore dans l'ancienne page (/ancien.html). */
+/* REGISTRE des jeux côté client : le module de chacun, chargé quand on y joue. */
 export const READY = {
   tarot: () => import('./tarot/index.js'),
   frequence: () => import('./frequence/index.js'),
@@ -15,7 +14,6 @@ export const READY = {
   abysses: () => import('./abysses/index.js'),
   yams: () => import('./yams/index.js'),
 };
-export const isReady = (id) => Object.hasOwn(READY, id);
 const sheets = new Map();
 const sheet = (href) => { if (!sheets.has(href)) sheets.set(href, new Promise((ok, ko) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = ok; l.onerror = () => { sheets.delete(href); l.remove(); ko(new Error(href)); }; document.head.append(l); })); return sheets.get(href); };
 /** Module d'un jeu et sa feuille de style (export `css`, facultatif) : rien n'est chargé avant qu'on y joue */

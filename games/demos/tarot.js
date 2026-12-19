@@ -74,7 +74,7 @@ module.exports = (d) => {
   d.shot('Tu poses ton 20.', { same: true, click: '.hand [data-card="20"]', ms: 2400 });
   d.act(0, { type: 'play', card: 20 });
   d.shot('Le 20 est la plus forte : le pli est pour toi !', {
-    mark: '[data-a="gagnant"]', fx: { burst: '[data-a="gagnant"]', colors: ['#ffcd75', '#a7f070', '#f4f4f4'] },
+    mark: '[data-a="gagnant"]',
   });
   d.shot('Ton compteur passe à 1 pli, sur 2 annoncés. C’est toi qui entames le suivant.', { mark: '.moi .plis' });
   d.shot('Pour ne pas dépasser ton annonce, tu entames petit : ton 2.', { same: true, click: '.hand [data-card="2"]' });
@@ -95,7 +95,7 @@ module.exports = (d) => {
   d.shot('Ton 16 passe devant.', { same: true, click: '.hand [data-card="16"]', ms: 2400 });
   d.act(0, { type: 'play', card: 16 });
   d.act(1, { type: 'play', card: 11 });
-  d.shot('Deuxième pli : ton annonce est remplie.', { mark: '.moi .plis', fx: { burst: '[data-a="gagnant"]', colors: ['#ffcd75', '#f4f4f4'] } });
+  d.shot('Deuxième pli : ton annonce est remplie.', { mark: '.moi .plis' });
 
   // -------------------------------------------------------------------------
   d.chapter('3 · Compter les vies', [
@@ -110,7 +110,7 @@ module.exports = (d) => {
   d.shot('Fin de la manche : on compare les annonces et les plis.');
   d.shot('Toi : 2 annoncés, 2 gagnés. Parfait, aucune vie perdue.', { mark: '.results tbody tr:nth-child(1)' });
   d.shot('Zoé avait annoncé 1 pli et n’en fait aucun : une vie en moins.', {
-    mark: '.results tbody tr:nth-child(4)', fx: 'shake',
+    mark: '.results tbody tr:nth-child(4)',
   });
   d.shot('On passe à la manche suivante…', { same: true, click: '[data-next]', ms: 2600 });
   d.act(0, { type: 'next' });
@@ -137,7 +137,7 @@ module.exports = (d) => {
   d.act(2, { type: 'play', card: 5 });
   d.act(3, { type: 'play', card: 20 });
   d.shot('Même le 20 de Zoé s’incline : l’Excuse à 22 remporte le pli.', {
-    mark: '[data-a="gagnant"]', fx: { burst: '[data-a="gagnant"]', colors: ['#73eff7', '#ffcd75', '#f4f4f4'] },
+    mark: '[data-a="gagnant"]',
   });
   d.shot('À l’inverse, jouée à 0, elle perd toujours : idéal pour éviter un pli de trop.');
 
@@ -162,7 +162,7 @@ module.exports = (d) => {
   d.shot('Toi, tu vois ce 18 : tu ne feras pas le pli. Tu annonces 0.', { click: '[data-bid="0"]', ms: 4600 });
   d.act(0, { type: 'bid', bid: 0 });
   d.shot('On révèle : le 18 de Léa gagne le pli… elle qui avait annoncé 0 perd une vie.', {
-    mark: '[data-a="gagnant"]', fx: 'shake', ms: 5200,
+    mark: '[data-a="gagnant"]', ms: 5200,
   });
 
   // -------------------------------------------------------------------------

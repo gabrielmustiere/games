@@ -26,9 +26,8 @@ for (const id of Object.keys(GAMES)) {
         assert.ok(sh.caption.length >= 8 && sh.caption.length <= 130, `légende de 8 à 130 caractères : « ${sh.caption} »`);
         assert.ok(sh.same || (sh.view && typeof sh.view === 'object'), 'un plan a une vue, ou reprend la précédente');
         assert.ok(ids.has(sh.me), 'le plan est vu par un joueur de la démo');
-        for (const k of ['focus', 'mark']) {
-          for (const sel of [].concat(sh[k] ?? [])) assert.equal(typeof sel, 'string', `${k} : sélecteur CSS`);
-        }
+        for (const sel of [].concat(sh.mark ?? [])) assert.equal(typeof sel, 'string', 'mark : sélecteur CSS');
+        assert.ok(sh.fx == null || sh.fx === 'confetti', 'seul effet connu : confetti');
         for (const k of ['click', 'point']) if (sh[k] != null) assert.equal(typeof sh[k], 'string', `${k} : sélecteur CSS`);
       }
     }

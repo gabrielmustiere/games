@@ -12,10 +12,10 @@ button.perso.garde { background: var(--c-laiton); color: var(--c-nuit0); }
 .embleme { width: 39px; height: 33px; image-rendering: pixelated; flex: none; }
 .actions-cour { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 0; max-width: 100%; }
 .action { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 4px 6px; border: 0; border-bottom: var(--px) solid var(--c-bois2); background: var(--c-nuit2); color: var(--c-creme); text-align: left; cursor: pointer; font: 400 .875rem/1.2 var(--texte); }
-.action:hover { background: var(--c-nuit3); }
+.action:hover { background: var(--c-nuit1); box-shadow: inset 0 0 0 2px var(--c-laiton); }
 .action b { font-size: 1rem; }
 .action .dit { display: grid; min-width: 0; }
-.action:disabled { cursor: not-allowed; background: var(--c-nuit1); color: var(--c-papier0); border-color: var(--c-nuit2); }
+.action:disabled { box-shadow: none; cursor: not-allowed; background: var(--c-nuit1); color: var(--c-papier0); border-color: var(--c-nuit2); }
 .action:disabled .embleme { filter: brightness(.5); }
 .action.revolte { grid-column: 1 / -1; min-height: 46px; background: var(--c-vin1); border-color: var(--c-rouge); }
 .action.revolte:disabled { background: var(--c-nuit1); border-color: var(--c-nuit2); }

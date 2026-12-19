@@ -11,6 +11,8 @@ import { applyScale } from './scale.js';
 
 export const hasWebGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
 const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)');
+/** Sans WebGL, rien n'est dessiné mais tout vit : caméra, animations et étiquettes. L'interface suffit à jouer. */
+const blind = () => ({ gl: { info: { reset() {}, render: { calls: 0, triangles: 0 } }, setSize() {}, dispose() {} }, lights: { dim: 1, dispose() {} }, pipeline: { opts: {}, setSize() {}, dispose() {} } });
 const OVERSCAN = 1; // un texel de marge de chaque côté, pour le décalage sous le texel
 
 export class Engine {
@@ -21,17 +23,11 @@ export class Engine {
     this.canvas.className = 'hd-canvas';
     this.canvas.setAttribute('aria-hidden', 'true'); // tout ce qui compte est aussi dans le DOM
     host.prepend(this.canvas);
-    this.gl = new WebGLRenderer({ canvas: this.canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
-    this.gl.outputColorSpace = LinearSRGBColorSpace; // les couleurs de la palette sortent telles quelles
-    this.gl.autoClear = false;
-    this.gl.setPixelRatio(1);
-    this.gl.setClearColor(0x000000, 0);
-    this.gl.info.autoReset = false;
+    this.flat = !hasWebGL(); document.body.classList.toggle('sans-image', this.flat);
+    if (this.flat) Object.assign(this, blind()); else this.renderer();
     this.scene = new Scene();
     this.fx = new Scene();
     this.camera = new IsoCamera();
-    this.lights = new Lights(this.gl);
-    this.pipeline = new Pipeline(this.gl);
     this.anim = new Animator();
     this.quality = new Quality({ ...(quality ? { mode: quality } : {}), onChange: (t) => { this.invalidate(); onQuality(t); } });
     this.updaters = new Set(); // fn(dt, time) à chaque image, quel que soit le lieu
@@ -53,6 +49,17 @@ export class Engine {
     this.last = performance.now();
     this.frame = this.frame.bind(this);
     this.raf = requestAnimationFrame(this.frame);
+  }
+  /** Rendu : carte graphique, lumières, passes d'image */
+  renderer() {
+    this.gl = new WebGLRenderer({ canvas: this.canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+    this.gl.outputColorSpace = LinearSRGBColorSpace; // les couleurs de la palette sortent telles quelles
+    this.gl.autoClear = false;
+    this.gl.setPixelRatio(1);
+    this.gl.setClearColor(0x000000, 0);
+    this.gl.info.autoReset = false;
+    this.lights = new Lights(this.gl);
+    this.pipeline = new Pipeline(this.gl);
   }
   get lite() { return this.quality.tier === 'lite'; }
   setReduced(v) { this.reduced = v; this.anim.reduced = v; if (v) this.anim.flush(); this.invalidate(); }
@@ -104,7 +111,7 @@ export class Engine {
     this.anim.update(dt);
     if (this.reduced && !this.dirty && !moving) return;
     this.dirty = false;
-    if (!this.reduced) this.quality.frame(real);
+    if (!this.reduced && !this.flat) this.quality.frame(real);
     const t0 = performance.now();
     if (!this.reduced) this.time += dt / 1000;
     for (const set of [this.place?.updaters, this.updaters]) if (set) for (const fn of [...set]) fn(this.reduced ? 0 : dt, this.time);
@@ -115,6 +122,7 @@ export class Engine {
     const { gl, camera: c, lights, pipeline: p, lite } = this;
     gl.info.reset();
     c.update();
+    if (this.flat) { this.scene.updateMatrixWorld(); return; }
     shared.uTexel.value.set(((c.cell.x % 4) + 4) % 4, ((c.cell.y % 4) + 4) % 4);
     shared.uPpu.value = c.ppu;
     shared.uTime.value = this.time;

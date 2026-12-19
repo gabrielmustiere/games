@@ -2,8 +2,8 @@
    Un seul moteur vit d'un écran à l'autre ; la caméra fait la transition. */
 import { installSkin } from '../ui/skin.js';
 import { el, button, confirmDialog } from '../ui/components.js';
-import { Engine, hasWebGL } from '../engine/engine.js';
-import { loadGame, isReady } from '../games/registry.js';
+import { Engine } from '../engine/engine.js';
+import { loadGame } from '../games/registry.js';
 import { Match } from './match.js';
 import { openRules } from './rules.js';
 import { Hall } from './hall.js';
@@ -15,6 +15,7 @@ import { askProfile } from './profile.js';
 import { openSettings, applyMotion } from './settings.js';
 import { openPeople } from './people.js';
 import { voice } from './voice.js';
+import { ambience } from './ambience.js';
 import { $, api, me, sfx, toast } from './core.js';
 
 installSkin();
@@ -34,7 +35,7 @@ function ensureHall() {
 }
 function showHome() {
   document.title = 'Pixel Table';
-  ui.className = 'ecran-accueil';
+  ui.className = 'ecran-accueil'; ambience.scene(null);
   ensureHall();
   const off = renderHome(ui, {
     hall, games,
@@ -114,8 +115,7 @@ async function enterRoom(id, { place = null, fresh = false } = {}) {
     // « stop » est aussi un coup de certains jeux : c'est le salon qui arrête tout quand il ne reste plus de partie
     for (const e of events) { if (e.type === 'start' && e.by !== me.pid) { toast(`${nameOf(e.by)} lance la partie`); sfx.coin(); } if (e.type === 'stop' && !s.match) { toast(`${nameOf(e.by)} arrête la partie`); sfx.leave(); } }
     const g = s.match ? s.match.game : s.game;
-    // jeu pas encore porté : l'ancienne page prend le relais le temps de la partie
-    if (s.match && !isReady(g)) { dead = true; room.link.close(); location.replace(`/ancien.html?s=${id}`); return; }
+    ambience.scene(g);
     if (!room.place) { room.place = new TablePlace(engine, g); room.place.insets = lobbyInsets(); engine.show(room.place); room.place.reveal(); }
     if (room.mode !== !!s.match || first) { room.mode = !!s.match; tools(s); }
     if (s.match) {
@@ -185,7 +185,6 @@ function route() {
   const room = pathname.match(/^\/s\/([A-Za-z0-9]{6})\/?$/); const rules = pathname.match(/^\/regles(?:\/([a-z]+))?\/?$/);
   if (rules) {
     const g = games.find((x) => x.id === rules[1]) || games[0];
-    if (!isReady(g.id)) { location.replace(`/ancien.html?regles=${g.id}`); return; }
     const my = ++visit; leave(); leave = () => {}; ui.className = 'ecran-regles'; document.title = `${g.name} : les règles · Pixel Table`;
     // ouvertes dans un nouvel onglet depuis un salon : fermer l'onglet ramène à la partie
     return openRules(engine, ui, g, { onClose: () => { if (history.length <= 1) window.close(); go('/'); } }).then((h) => { if (my !== visit) h.close(); else leave = () => h.close(); });
@@ -202,11 +201,10 @@ addEventListener('keydown', (e) => {
 });
 
 (async () => {
-  if (!hasWebGL()) { location.replace(`/ancien.html${location.pathname.startsWith('/s/') ? `?s=${location.pathname.slice(3, 9)}` : ''}`); return; }
   engine = new Engine(stage, { onQuality: (t) => { if (t === 'lite') toast('Image allégée pour rester fluide'); }, onLost: () => toast('L’affichage se relance…', 4000) });
-  applyMotion(engine);
+  applyMotion(engine); if (engine.flat) toast('Affichage simplifié, sans la 3D', 5000);
   window.__engineStats = () => engine.stats();
-  window.pixeltable = { engine, get hall() { return hall; }, get seq() { return seq; }, get state() { return state; } }; // pour les contrôles automatiques
+  window.pixeltable = { engine, ambience, get hall() { return hall; }, get seq() { return seq; }, get state() { return state; } }; // pour les contrôles automatiques
   const r = await fetch('/api/games').then((x) => x.json()).catch(() => null);
   if (!r) { ui.replaceChildren(el('section', { class: 'panneau perdu', role: 'alert' }, el('h1', { text: 'La salle est fermée' }), el('p', { text: 'Le serveur ne répond pas. Vérifie ta connexion, puis réessaie.' }), button('Réessayer', () => location.reload(), { kind: 'laiton' }))); return; }
   games = r;
