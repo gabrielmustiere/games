@@ -1,17 +1,17 @@
-// Captures d'une vraie partie : node tools/game-shots.mjs jeu [formats|tous] [--docs]
+// Captures d'une vraie partie : node tools/game-shots.mjs jeu [formats|tous] [--docs] [--joueurs=8]
 // Le jeu décrit dans tools/games/<jeu>.mjs : shots = { players, options, bot(view, pid, rng), want: { nom: (view, pid) => bool }, before: { nom(page) }, covers: [plans où un panneau recouvre le jeu] }
 // --docs : range les captures dans docs/refonte/phase-3-<jeu>/, versionnées
 import { mkdirSync } from 'node:fs';
 import { startServer, launch, VIEWPORTS, ROOT, openRoom } from './lib.mjs';
 import { load, idle, layout } from './play.mjs';
-const args = process.argv.slice(2); const docs = args.includes('--docs'); const [id, fmt = 'tous'] = args.filter((a) => !a.startsWith('--'));
+const args = process.argv.slice(2); const docs = args.includes('--docs'); const many = Number(args.find((a) => a.startsWith('--joueurs='))?.slice(10)) || 0; const [id, fmt = 'tous'] = args.filter((a) => !a.startsWith('--'));
 const dir = docs ? `${ROOT}docs/refonte/phase-3-${id}` : `${ROOT}shots/${id}`; mkdirSync(dir, { recursive: true });
 // le serveur limite le débit par adresse : on attend qu'il accepte à nouveau
 const patient = async (fn) => { for (let i = 0; ; i++) try { return await fn(); } catch (e) { if (i > 40 || !/Trop de requêtes/.test(e.message)) throw e; await new Promise((r) => setTimeout(r, 250)); } };
 const g = await load(id); const o = g.shots; const browser = await launch(); let bad = 0;
 const CAST = [['Léa', '0-2-3-1-0'], ['Maximilien', '2-1-4-4-2'], ['Zoé', '0-7-7-2-3'], ['Noa', '1-5-2-7-0'], ['Inès', '2-5-0-5-4'], ['Tom', '0-1-5-6-1'], ['Jade', '1-2-6-0-5'], ['Hugo', '0-3-2-3-2'], ['Lina', '2-6-4-1-3']];
 await Promise.all((fmt === 'tous' ? Object.keys(VIEWPORTS) : fmt.split(',')).map(async (f) => {
-  const srv = await startServer(); const { id: room, guests } = await openRoom(srv.base, id, CAST.slice(0, (o.players || 4) - 1), o.options || null);
+  const srv = await startServer(); const { id: room, guests } = await openRoom(srv.base, id, CAST.slice(0, (many || o.players || 4) - 1), o.options || null);
   const ctx = await browser.newContext(VIEWPORTS[f]); await ctx.addInitScript(() => { localStorage.setItem('pixeltable.name', 'Gabriel'); localStorage.setItem('pixeltable.look', '1-4-1-3-1'); });
   const p = await ctx.newPage(); const complain = (t) => { bad++; console.error(f, t.slice(0, 600)); };
   p.on('pageerror', (e) => complain(e.message)); p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|429/.test(m.text())) complain(m.text()); });
@@ -23,7 +23,7 @@ await Promise.all((fmt === 'tous' ? Object.keys(VIEWPORTS) : fmt.split(',')).map
       for (const [name, when] of want) if (!seen.includes(name) && when(s.view, s.me, s.over)) {
         if (s.over) await p.waitForSelector('.fin'); await idle(p); await o.before?.[name]?.(p); await idle(p);
         const m = await layout(p, g.boxes); if (m.length && !s.over && !o.covers?.includes(name)) complain(`${name} : ${[...new Set(m)].join(', ')}`);
-        await p.screenshot({ path: `${dir}/${name}-${f}.png` }); await o.after?.[name]?.(p); seen.push(name); break;
+        await p.screenshot({ path: `${dir}/${name}-${f}${many ? `-${many}` : ''}.png` }); await o.after?.[name]?.(p); seen.push(name); break;
       }
       if (s.over) break;
       let acted = false; for (const gst of guests) while (gst.state.seq < s.seq) await new Promise((r) => setTimeout(r, 2));

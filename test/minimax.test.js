@@ -63,11 +63,11 @@ test('minimax : départ, 2 cartes chacun, le plus gros total commence', () => {
   s.players[0].cells[0].v = 1; s.players[0].cells[1].v = 2;
   s.players[1].cells[0].v = 10; s.players[1].cells[1].v = 11;
   s.players[2].cells[0].v = 12; s.players[2].cells[1].v = 9;
-  refused(() => mm.act(s, 'a', { type: 'draw' }), /2 CARTES/);
+  refused(() => mm.act(s, 'a', { type: 'draw' }), /2 CARTES/i);
   mm.act(s, 'a', { type: 'reveal', cell: 0 });
-  refused(() => mm.act(s, 'a', { type: 'reveal', cell: 0 }), /DÉJÀ VISIBLE/);
+  refused(() => mm.act(s, 'a', { type: 'reveal', cell: 0 }), /DÉJÀ VISIBLE/i);
   mm.act(s, 'a', { type: 'reveal', cell: 1 });
-  refused(() => mm.act(s, 'a', { type: 'reveal', cell: 2 }), /DÉJÀ RETOURNÉ/);
+  refused(() => mm.act(s, 'a', { type: 'reveal', cell: 2 }), /DÉJÀ RETOURNÉ/i);
   for (const id of ['b', 'c']) { mm.act(s, id, { type: 'reveal', cell: 0 }); }
   mm.act(s, 'b', { type: 'reveal', cell: 1 });
   assert.equal(s.phase, 'reveal');
@@ -80,7 +80,7 @@ test('minimax : départ, 2 cartes chacun, le plus gros total commence', () => {
 
 test('minimax : prendre la défausse oblige à échanger, la carte remplacée part à la défausse', () => {
   const s = playing({ a: grid12(() => down(7)), b: grid12(() => down(3)) }, { discard: [4, -2] });
-  refused(() => mm.act(s, 'b', { type: 'draw' }), /TOUR/);
+  refused(() => mm.act(s, 'b', { type: 'draw' }), /TOUR/i);
   mm.act(s, 'a', { type: 'swap', cell: 5, from: 'discard' });
   assert.deepEqual(s.players[0].cells[5], up(-2));
   assert.deepEqual(s.discard, [4, 7]);
@@ -89,13 +89,13 @@ test('minimax : prendre la défausse oblige à échanger, la carte remplacée pa
 
 test('minimax : piocher puis échanger, ou défausser et retourner une carte cachée', () => {
   const s = playing({ a: grid12((i) => (i === 0 ? up(9) : down(6))), b: grid12(() => down(3)) }, { deck: [11, 1] });
-  refused(() => mm.act(s, 'a', { type: 'flip', cell: 2 }), /PIOCHE/);
-  refused(() => mm.act(s, 'a', { type: 'swap', cell: 2 }), /PIOCHE/);
+  refused(() => mm.act(s, 'a', { type: 'flip', cell: 2 }), /PIOCHE/i);
+  refused(() => mm.act(s, 'a', { type: 'swap', cell: 2 }), /PIOCHE/i);
   mm.act(s, 'a', { type: 'draw' });
   assert.equal(s.drawn, 1);
   assert.equal(mm.view(s, 'b').drawn, 1);
-  refused(() => mm.act(s, 'a', { type: 'draw' }), /DÉJÀ PIOCHÉ/);
-  refused(() => mm.act(s, 'a', { type: 'swap', cell: 2, from: 'discard' }), /ÉCHANGE OU DÉFAUSSE/);
+  refused(() => mm.act(s, 'a', { type: 'draw' }), /DÉJÀ PIOCHÉ/i);
+  refused(() => mm.act(s, 'a', { type: 'swap', cell: 2, from: 'discard' }), /ÉCHANGE OU DÉFAUSSE/i);
   mm.act(s, 'a', { type: 'swap', cell: 0 });
   assert.deepEqual(s.players[0].cells[0], up(1));
   assert.equal(s.discard.at(-1), 9);
@@ -107,7 +107,7 @@ test('minimax : piocher puis échanger, ou défausser et retourner une carte cac
   assert.equal(s.discard.at(-1), 11);
   assert.equal(s.turn, 0);
   mm.act(s, 'a', { type: 'draw' });
-  refused(() => mm.act(s, 'a', { type: 'flip', cell: 0 }), /CACHÉE/);
+  refused(() => mm.act(s, 'a', { type: 'flip', cell: 0 }), /CACHÉE/i);
 });
 
 test('minimax : une colonne de 3 cartes visibles identiques disparaît', () => {
@@ -120,8 +120,8 @@ test('minimax : une colonne de 3 cartes visibles identiques disparaît', () => {
   assert.equal(s.players[0].cells[5], null);
   assert.equal(s.players[0].cells[9], null);
   assert.equal(mm.view(s, 'a').players[0].cells[9], null);
-  refused(() => mm.act(s, 'a', { type: 'swap', cell: 1, from: 'discard' }), /TOUR/);
-  refused(() => mm.act(s, 'b', { type: 'swap', cell: 12, from: 'discard' }), /CASE/);
+  refused(() => mm.act(s, 'a', { type: 'swap', cell: 1, from: 'discard' }), /TOUR/i);
+  refused(() => mm.act(s, 'b', { type: 'swap', cell: 12, from: 'discard' }), /CASE/i);
 });
 
 test('minimax : la pioche vide est refaite avec la défausse, sauf sa carte du dessus', () => {
@@ -207,15 +207,15 @@ test('minimax : la partie s’arrête à la limite, le plus petit total gagne', 
   assert.deepEqual(s.winners, ['b']);
   assert.deepEqual(ev.find((e) => e.type === 'over'), { type: 'over', winners: ['b'] });
   assert.ok(mm.isOver(s));
-  refused(() => mm.act(s, 'a', { type: 'draw' }), /TERMINÉE/);
-  refused(() => mm.act(s, 'a', { type: 'next' }), /PAS FINIE/);
+  refused(() => mm.act(s, 'a', { type: 'draw' }), /TERMINÉE/i);
+  refused(() => mm.act(s, 'a', { type: 'next' }), /PAS FINIE/i);
 });
 
 test('minimax : un absent ne bloque ni le départ ni son tour', () => {
   const s = mm.create(seats('a', 'b', 'c'), {}, seeded());
   const off = new Set(['c']);
   const env = { online: (id) => !off.has(id) };
-  refused(() => mm.act(s, 'a', { type: 'afk' }, seeded(), { online: () => true }), /PERSONNE/);
+  refused(() => mm.act(s, 'a', { type: 'afk' }, seeded(), { online: () => true }), /PERSONNE/i);
   mm.act(s, 'a', { type: 'reveal', cell: 0 });
   mm.act(s, 'a', { type: 'reveal', cell: 1 });
   mm.act(s, 'b', { type: 'reveal', cell: 0 });
@@ -226,7 +226,7 @@ test('minimax : un absent ne bloque ni le départ ni son tour', () => {
   assert.equal(s.phase, 'play');
   // c'est à c ? on force son tour
   s.turn = 2;
-  refused(() => mm.act(s, 'a', { type: 'afk' }, seeded(), { online: () => true }), /ATTENDS/);
+  refused(() => mm.act(s, 'a', { type: 'afk' }, seeded(), { online: () => true }), /ATTENDS/i);
   const ev = mm.act(s, 'a', { type: 'afk' }, seeded(), env);
   assert.ok(ev.some((e) => e.auto));
   assert.equal(s.turn, 0);
@@ -236,6 +236,6 @@ test('minimax : un absent ne bloque ni le départ ni son tour', () => {
 test('minimax : options bornées', () => {
   assert.equal(mm.create(seats('a', 'b'), { limit: 999 }, seeded()).limit, 200);
   assert.equal(mm.create(seats('a', 'b'), { limit: 1 }, seeded()).limit, 50);
-  refused(() => mm.act(mm.create(seats('a', 'b'), {}, seeded()), 'x', { type: 'reveal', cell: 0 }), /NE JOUES PAS/);
-  refused(() => mm.act(mm.create(seats('a', 'b'), {}, seeded()), 'a', { type: 'reveal', cell: 12 }), /CASE/);
+  refused(() => mm.act(mm.create(seats('a', 'b'), {}, seeded()), 'x', { type: 'reveal', cell: 0 }), /NE JOUES PAS/i);
+  refused(() => mm.act(mm.create(seats('a', 'b'), {}, seeded()), 'a', { type: 'reveal', cell: 12 }), /CASE/i);
 });

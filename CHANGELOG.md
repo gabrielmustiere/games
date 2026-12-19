@@ -11,6 +11,7 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 - **Yams refait** — gobelet, piste et réglette de laiton pour les dés gardés, carnets de tous les joueurs à côté de la table, règles en vidéo rejouées.
 - **Abysses refait** — plis sur l'écran du sonar, sous-marin qui descend dans son profondimètre, missions et cartes révélées toujours sous les yeux.
 - **8 américain refait** — enseigne qui affiche la couleur demandée ou la pénalité, flèches du sens de jeu sur le tapis, addition en fin de manche avec les cartes de chacun.
+- **Minimax refait** — un pupitre par joueur, tuiles colorées comme une température, aperçu de chaque échange avant de le faire.
 - **Salon d'attente** — les chaises se remplissent quand les joueurs arrivent.
 
 ### 🔧 Technique

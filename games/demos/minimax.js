@@ -1,4 +1,4 @@
-// Règles en vidéo de MINIMAX : de vraies manches jouées avec le vrai moteur, grilles truquées pour montrer chaque règle.
+// Règles en vidéo de Minimax : de vraies manches jouées avec le vrai moteur, grilles truquées pour montrer chaque règle.
 
 const up = (v) => ({ v, up: true });
 const down = (v) => ({ v, up: false });
@@ -31,35 +31,36 @@ function stack(s, deck) {
   s.deck.push(...[...deck].reverse());
 }
 
-const ICE = ['#f4fcff', '#c8ecf8', '#8fd0ea', '#5aa0d4'];
+const cell = (i) => `.grille [data-cell="${i}"]`;
+const seat = (pid) => `.etiquette-joueur[data-pid="${pid}"]`;
+const row = (pid) => `.resultats tr[data-pid="${pid}"]`;
+const [DECK, DISCARD, DRAWN] = ['pioche', 'defausse', 'piochee'].map((a) => `[data-a="${a}"]`);
 
 module.exports = (d) => {
   // -------------------------------------------------------------------------
-  d.chapter('LE BUT DU JEU', [
-    'CHACUN A DEVANT LUI 12 CARTES FACE CACHÉE : 3 LIGNES DE 4.',
-    'CHAQUE CARTE VAUT DE -2 À 12, COMME UNE TEMPÉRATURE : PLUS C’EST FROID, MIEUX C’EST.',
-    'TON SCORE EST LA SOMME DE TES CARTES. LE PLUS PETIT TOTAL GAGNE.',
+  d.chapter('Le but du jeu', [
+    'Chacun a devant lui 12 cartes face cachée : 3 lignes de 4.',
+    'Chaque carte vaut de -2 à 12, comme une température : plus c’est froid, mieux c’est.',
+    'Ton score est la somme de tes cartes. Le plus petit total gagne.',
   ]);
   d.start({ players: 4 });
-  d.shot('MINIMAX : 12 CARTES CACHÉES SOUS LA GLACE, DEVANT CHAQUE JOUEUR. DE 2 À 8 JOUEURS.', { ms: 3800 });
-  d.shot('VOICI TA GRILLE : 3 LIGNES DE 4 CARTES, TOUTES FACE CACHÉE.', { same: true, focus: '.mm-mine' });
+  d.shot('Minimax : 12 cartes cachées devant chaque joueur. De 2 à 8 joueurs.', { ms: 3800 });
+  d.shot('Voici ta grille : 3 lignes de 4 cartes, toutes face cachée.', { same: true, mark: '.grille' });
   setup(d, [
     [-2, 0, [5], 3, 7, 12, [1], 1, [6], 9, 5, -1],
     [4, [2], 1, [3], [5], 0, 2, [1], 3, [6], [4], 2],
     [[7], 6, [2], 10, 3, [5], [8], 1, [4], 2, 11, [3]],
     [0, [1], 5, [2], [3], -1, [4], 8, 2, [6], [1], 4],
   ], { turn: 1, round: 3, discard: [4], totals: [18, 25, 41, 30] });
-  d.shot('CHAQUE CARTE EST UNE TEMPÉRATURE : DU -2 GLACIAL AU 12 BRÛLANT. LE THERMOMÈTRE DE LA TUILE LE RAPPELLE.', {
-    focus: '.mm-mine', mark: ['.mm-mine [data-cell="0"]', '.mm-mine [data-cell="5"]'], ms: 5400,
-  });
-  d.shot('TON SCORE, C’EST LA SOMME DE TES CARTES. LE BUT : EN AVOIR LE MOINS POSSIBLE.', { focus: ['.my-zone .seat', '.mm-mine'], mark: '.mm-me .mm-stats' });
-  d.shot('LES GRILLES DES AUTRES SONT SOUS TES YEUX : LEURS CARTES VISIBLES, LEUR TOTAL.', { focus: '.seats' });
+  d.shot('Chaque carte est une température : du -2 glacial au 12 brûlant. Sa couleur te le rappelle.', { mark: [cell(0), cell(5)], ms: 5400 });
+  d.shot('Ton score, c’est la somme de tes cartes. Le but : en avoir le moins possible.', { mark: '.moi' });
+  d.shot('Les grilles des autres sont sur leurs pupitres : leurs cartes visibles, et leur total au-dessus d’eux.', { mark: [seat('p1'), seat('p2'), seat('p3')] });
 
   // -------------------------------------------------------------------------
-  d.chapter('LA MISE EN PLACE', [
-    'CHACUN REÇOIT 12 CARTES CACHÉES. UNE CARTE EST RETOURNÉE AU CENTRE : LA DÉFAUSSE.',
-    'TOUT LE MONDE RETOURNE 2 CARTES DE SON CHOIX.',
-    'CELUI QUI MONTRE LE PLUS GROS TOTAL COMMENCE.',
+  d.chapter('La mise en place', [
+    'Chacun reçoit 12 cartes cachées. Une carte est retournée au centre : la défausse.',
+    'Tout le monde retourne 2 cartes de son choix.',
+    'Celui qui montre le plus gros total commence.',
   ]);
   d.start({ players: 4, seed: 7 });
   [
@@ -70,86 +71,76 @@ module.exports = (d) => {
   ].forEach((g, i) => { d.s.players[i].cells = g.map(down); });
   d.s.discard = [6];
   stack(d.s, [2, 8, 10, 1, 0, 3, 12, 11, 4, 1, -2]);
-  d.shot('AU DÉBUT DE CHAQUE MANCHE, TU RETOURNES 2 CARTES DE TON CHOIX.', { focus: ['.status', '.mm-mine'] });
-  d.shot('CLIQUE SUR UN BLOC DE GLACE POUR LE RETOURNER.', { same: true, focus: '.mm-mine', click: '.mm-mine [data-cell="5"]', ms: 3000 });
+  d.shot('Au début de chaque manche, tu retournes 2 cartes de ton choix.', { mark: '.grille' });
+  d.shot('Clique sur une carte cachée pour la retourner.', { same: true, click: cell(5), ms: 3000 });
   d.act(0, { type: 'reveal', cell: 5 });
-  d.shot('LA GLACE SE FEND : UN 4. ENCORE UNE CARTE.', {
-    focus: '.mm-mine', click: '.mm-mine [data-cell="10"]', fx: { burst: '.mm-mine [data-cell="5"]', colors: ICE, count: 14 }, ms: 3200,
-  });
+  d.shot('Un 4. Encore une carte.', { click: cell(10), ms: 3200 });
   d.act(0, { type: 'reveal', cell: 10 });
-  d.shot('UN 9… TU MONTRES 13 POINTS. LES AUTRES RETOURNENT AUSSI LEURS 2 CARTES.', {
-    focus: ['.my-zone .seat', '.mm-mine'], mark: '.mm-me .mm-stats', fx: { burst: '.mm-mine [data-cell="10"]', colors: ICE, count: 14 },
-  });
+  d.shot('Un 9… Tu montres 13 points. Les autres retournent aussi leurs 2 cartes.', { mark: '.moi' });
   for (const i of [1, 2, 3]) { d.act(i, { type: 'reveal', cell: 0 }); d.act(i, { type: 'reveal', cell: 1 }); }
-  d.shot('LÉA MONTRE LE PLUS GROS TOTAL, 21 : C’EST ELLE QUI COMMENCE.', {
-    focus: '.seats', mark: '.mm-seat[data-pid="p1"]', toast: 'LÉA COMMENCE (PLUS GROS TOTAL : 21)',
-  });
+  d.shot('Léa montre le plus gros total, 21 : c’est elle qui commence.', { mark: seat('p1') });
 
   // -------------------------------------------------------------------------
-  d.chapter('1 · PIOCHER ET ÉCHANGER', [
-    'À TON TOUR, TU PRENDS UNE CARTE : CELLE DE LA PIOCHE OU CELLE DE LA DÉFAUSSE.',
-    'LA CARTE PIOCHÉE PEUT REMPLACER N’IMPORTE QUELLE CARTE DE TA GRILLE, CACHÉE OU NON.',
-    'LA CARTE REMPLACÉE PART SUR LA DÉFAUSSE, FACE VISIBLE.',
+  d.chapter('1 · Piocher et échanger', [
+    'À ton tour, tu prends une carte : celle de la pioche ou celle de la défausse.',
+    'La carte piochée peut remplacer n’importe quelle carte de ta grille, cachée ou non.',
+    'La carte remplacée part sur la défausse, face visible.',
   ]);
   d.act(1, { type: 'draw' });
-  d.act(1, { type: 'swap', cell: 0 }); // LÉA remplace son 12 par un 2
+  d.act(1, { type: 'swap', cell: 0 }); // Léa remplace son 12 par un 2
   d.act(2, { type: 'draw' });
   d.act(2, { type: 'flip', cell: 5 });
   d.act(3, { type: 'draw' });
   d.act(3, { type: 'flip', cell: 4 });
-  d.shot('À TON TOUR. PREMIER CHOIX : LA PIOCHE, CE TROU DANS LA GLACE.', { focus: '.mm-felt', mark: '.mm-deck' });
-  d.shot('TU PIOCHES…', { same: true, focus: '.mm-felt', click: '[data-draw]', ms: 2400 });
+  d.shot('À ton tour. Premier choix : la pioche.', { mark: DECK });
+  d.shot('Tu pioches…', { same: true, click: '[data-draw]', ms: 2400 });
   d.act(0, { type: 'draw' });
-  d.shot('…UN 1 ! LA CARTE PIOCHÉE S’AFFICHE AU CENTRE, À LA VUE DE TOUS.', { focus: '.mm-felt', mark: '.mm-drawn' });
-  d.shot('SOUS CHAQUE CARTE, UN APERÇU DE L’ÉCHANGE : -8 SUR TON 9, « ? » SUR UNE CARTE CACHÉE.', {
-    same: true, focus: '.mm-mine', mark: ['.mm-mine [data-cell="10"] .mm-hint', '.mm-mine [data-cell="9"] .mm-hint'], ms: 5200,
-  });
-  d.shot('TU REMPLACES TON 9 PAR CE 1.', { same: true, focus: ['.mm-felt', '.mm-mine'], click: '.mm-mine [data-cell="10"]', ms: 2800 });
+  d.shot('… un 1 ! La carte piochée s’affiche au centre, à la vue de tous.', { mark: DRAWN });
+  d.shot('Sur chaque carte, un aperçu de l’échange : -8 sur ton 9, « ? » sur une carte cachée.', { same: true, mark: [cell(10), cell(9)], ms: 5200 });
+  d.shot('Tu remplaces ton 9 par ce 1.', { same: true, click: cell(10), ms: 2800 });
   d.act(0, { type: 'swap', cell: 10 });
-  d.shot('LE 9 PART SUR LA DÉFAUSSE, FACE VISIBLE. TON TOUR EST FINI : 8 POINTS DE MOINS.', { focus: ['.mm-felt', '.mm-mine'], mark: '.mm-disc' });
+  d.shot('Le 9 part sur la défausse, face visible. Ton tour est fini : 8 points de moins.', { mark: DISCARD });
 
   // -------------------------------------------------------------------------
-  d.chapter('2 · … OU DÉFAUSSER ET RETOURNER', [
-    'LA CARTE PIOCHÉE NE TE PLAÎT PAS ? TU PEUX LA DÉFAUSSER.',
-    'TU DOIS ALORS RETOURNER UNE DE TES CARTES CACHÉES.',
+  d.chapter('2 · … ou défausser et retourner', [
+    'La carte piochée ne te plaît pas ? Tu peux la défausser.',
+    'Tu dois alors retourner une de tes cartes cachées.',
   ]);
   d.act(1, { type: 'draw' });
-  d.act(1, { type: 'swap', cell: 1 }); // LÉA remplace son 9 par un 0
+  d.act(1, { type: 'swap', cell: 1 }); // Léa remplace son 9 par un 0
   d.act(2, { type: 'draw' });
   d.act(2, { type: 'swap', cell: 5 });
   d.act(3, { type: 'draw' });
   d.act(3, { type: 'flip', cell: 5 });
   d.act(0, { type: 'draw' });
-  d.shot('AU TOUR SUIVANT, TU PIOCHES UN 11. BRÛLANT : TU N’EN VEUX PAS.', { focus: '.mm-felt', mark: '.mm-drawn' });
-  d.shot('CHOISIS « DÉFAUSSER ET RETOURNER ».', { same: true, focus: ['.mm-felt', '.actions-row'], click: '[data-mode="flip"]', ms: 3000 });
-  d.shot('PUIS UN BLOC DE GLACE : SEULES TES CARTES CACHÉES SONT PROPOSÉES.', { same: true, focus: '.mm-mine', click: '.mm-mine [data-cell="0"]' });
+  d.shot('Au tour suivant, tu pioches un 11. Brûlant : tu n’en veux pas.', { mark: DRAWN });
+  d.shot('Choisis « Défausser et retourner ».', { same: true, click: '[data-mode="flip"]', ms: 3000 });
+  d.shot('Puis une carte : seules tes cartes cachées sont proposées.', { same: true, click: cell(0) });
   d.act(0, { type: 'flip', cell: 0 });
-  d.shot('LE 11 PART À LA DÉFAUSSE, ET TU DÉCOUVRES UN 2. PAS MAL !', {
-    focus: ['.mm-felt', '.mm-mine'], mark: '.mm-mine [data-cell="0"]', fx: { burst: '.mm-mine [data-cell="0"]', colors: ICE, count: 14 },
-  });
+  d.shot('Le 11 part à la défausse, et tu découvres un 2. Pas mal !', { mark: cell(0) });
 
   // -------------------------------------------------------------------------
-  d.chapter('3 · PRENDRE LA DÉFAUSSE', [
-    'AU LIEU DE PIOCHER, TU PEUX PRENDRE LA CARTE VISIBLE DE LA DÉFAUSSE.',
-    'TU DOIS ALORS L’ÉCHANGER AVEC UNE CARTE DE TA GRILLE : PAS QUESTION DE LA REJETER.',
+  d.chapter('3 · Prendre la défausse', [
+    'Au lieu de piocher, tu peux prendre la carte visible de la défausse.',
+    'Tu dois alors l’échanger avec une carte de ta grille : pas question de la rejeter.',
   ]);
   d.act(1, { type: 'draw' });
   d.act(1, { type: 'flip', cell: 4 });
   d.act(2, { type: 'draw' });
   d.act(2, { type: 'swap', cell: 0 });
   d.act(3, { type: 'draw' });
-  d.act(3, { type: 'swap', cell: 0 }); // ZOÉ pioche un -2 et le met à la place de son 0
-  d.shot('ZOÉ VIENT DE REMPLACER SON 0 PAR UN -2 : LE 0 EST SUR LA DÉFAUSSE. IL T’INTÉRESSE !', { focus: ['.mm-felt', '.seats'], mark: '.mm-disc' });
-  d.shot('CLIQUE SUR LA DÉFAUSSE POUR LE PRENDRE…', { same: true, focus: '.mm-felt', click: '[data-discard]', ms: 3000 });
-  d.shot('…PUIS SUR LA CARTE À REMPLACER. TON 4 : L’APERÇU ANNONCE -4.', { same: true, focus: '.mm-mine', click: '.mm-mine [data-cell="5"]' });
+  d.act(3, { type: 'swap', cell: 0 }); // Zoé pioche un -2 et le met à la place de son 0
+  d.shot('Zoé vient de remplacer son 0 par un -2 : le 0 est sur la défausse. Il t’intéresse !', { mark: DISCARD });
+  d.shot('Clique sur « Prendre le 0 »…', { same: true, click: '[data-discard]', ms: 3000 });
+  d.shot('… puis sur la carte à remplacer. Ton 4 : l’aperçu annonce -4.', { same: true, click: cell(5) });
   d.act(0, { type: 'swap', cell: 5, from: 'discard' });
-  d.shot('RETIENS : UNE CARTE PRISE À LA DÉFAUSSE DOIT ÊTRE POSÉE DANS TA GRILLE.', { focus: ['.mm-felt', '.mm-mine'], mark: '.mm-mine [data-cell="5"]' });
+  d.shot('Retiens : une carte prise à la défausse doit être posée dans ta grille.', { mark: cell(5) });
 
   // -------------------------------------------------------------------------
-  d.chapter('LA COLONNE DE TROIS', [
-    'TROIS CARTES VISIBLES IDENTIQUES DANS UNE MÊME COLONNE : LA COLONNE DISPARAÎT.',
-    'ELLE NE COMPTE PLUS : ELLE VAUT 0.',
-    'MÊME DE GROSSES CARTES PEUVENT AINSI DEVENIR UNE AUBAINE.',
+  d.chapter('La colonne de trois', [
+    'Trois cartes visibles identiques dans une même colonne : la colonne disparaît.',
+    'Elle ne compte plus : elle vaut 0.',
+    'Même de grosses cartes peuvent ainsi devenir une aubaine.',
   ]);
   setup(d, [
     [2, 8, [5], 1, [3], 8, 0, [7], -1, 6, [4], 3],
@@ -157,22 +148,20 @@ module.exports = (d) => {
     [[6], 4, 9, [2], 5, [7], 3, 1, [8], 6, [2], 4],
     [1, 0, [3], 4, [2], 5, 1, [6], 3, [1], 2, 0],
   ], { turn: 0, round: 2, discard: [7], deck: [8], totals: [9, 14, 20, 11] });
-  d.shot('TU AS DEUX 8 DANS LA MÊME COLONNE. 16 POINTS… POUR L’INSTANT.', { focus: '.mm-mine', mark: ['.mm-mine [data-cell="1"]', '.mm-mine [data-cell="5"]'] });
-  d.shot('TU PIOCHES…', { same: true, focus: ['.mm-felt', '.mm-mine'], click: '[data-draw]', ms: 2400 });
+  d.shot('Tu as deux 8 dans la même colonne. 16 points… pour l’instant.', { mark: [cell(1), cell(5)] });
+  d.shot('Tu pioches…', { same: true, click: '[data-draw]', ms: 2400 });
   d.act(0, { type: 'draw' });
-  d.shot('…UN TROISIÈME 8 ! SOUS LE 6, L’APERÇU CLIGNOTE : « COLONNE ! ».', { focus: ['.mm-felt', '.mm-mine'], mark: '.mm-mine [data-cell="9"] .mm-hint' });
-  d.shot('TU LE POSES À LA PLACE DU 6.', { same: true, focus: '.mm-mine', click: '.mm-mine [data-cell="9"]', ms: 2800 });
+  d.shot('… un troisième 8 ! Sur le 6, l’aperçu annonce « Colonne ! ».', { mark: cell(9) });
+  d.shot('Tu le poses à la place du 6.', { same: true, click: cell(9), ms: 2800 });
   d.act(0, { type: 'swap', cell: 9 });
-  d.shot('TROIS 8 ALIGNÉS : LA COLONNE VOLE EN ÉCLATS. 22 POINTS DE MOINS D’UN SEUL COUP !', {
-    focus: '.mm-mine', toast: 'TU ÉLIMINES UNE COLONNE DE 8 !', fx: { burst: '.mm-mine [data-cell="5"]', colors: ICE, count: 46, speed: 2.6 }, ms: 5200,
-  });
+  d.shot('Trois 8 alignés : la colonne disparaît. 22 points de moins d’un seul coup !', { mark: [cell(1), cell(5), cell(9)], toast: 'Tu élimines une colonne !', ms: 5200 });
 
   // -------------------------------------------------------------------------
-  d.chapter('FERMER LA MANCHE', [
-    'DÈS QU’UN JOUEUR A TOUTES SES CARTES VISIBLES, IL FERME LA MANCHE.',
-    'CHACUN DES AUTRES JOUE ENCORE UN TOUR, PUIS ON RETOURNE TOUT ET ON COMPTE.',
-    'SI LE FERMEUR N’A PAS LE PLUS PETIT SCORE DE LA MANCHE, SES POINTS SONT DOUBLÉS.',
-    'À ÉGALITÉ AUSSI, IL EST DOUBLÉ. UN SCORE NUL OU NÉGATIF N’EST JAMAIS DOUBLÉ.',
+  d.chapter('Fermer la manche', [
+    'Dès qu’un joueur a toutes ses cartes visibles, il ferme la manche.',
+    'Chacun des autres joue encore un tour, puis on retourne tout et on compte.',
+    'Si le fermeur n’a pas le plus petit score de la manche, ses points sont doublés.',
+    'À égalité aussi, il est doublé. Un score nul ou négatif n’est jamais doublé.',
   ]);
   setup(d, [
     [0, 1, -1, 2, 1, [3], 0, 2, 3, 1, [2], -2],
@@ -180,61 +169,49 @@ module.exports = (d) => {
     [5, [6], 4, 7, [8], 3, 6, [2], 5, [9], 1, 4],
     [2, 3, [4], 1, 0, [5], 2, 3, [1], 2, 6, 0],
   ], { turn: 1, round: 3, discard: [7], deck: [5, 9, 4, 0], totals: [12, 20, 25, 18] });
-  d.shot('LÉA N’A PLUS QU’UNE CARTE CACHÉE. SI ELLE LA RETOURNE, ELLE FERME LA MANCHE.', { focus: '.seats', mark: '.mm-seat[data-pid="p1"]' });
+  d.shot('Léa n’a plus qu’une carte cachée. Si elle la retourne, elle ferme la manche.', { mark: seat('p1') });
   d.act(1, { type: 'draw' });
   d.act(1, { type: 'flip', cell: 11 });
-  d.shot('C’EST FAIT : TOUT EST VISIBLE CHEZ ELLE. DERNIER TOUR POUR LES AUTRES !', {
-    focus: ['.seats', '.mm-felt'], mark: '.mm-last', toast: 'LÉA A TOUT RETOURNÉ : DERNIER TOUR !', fx: { rain: 'snow', ms: 2200, shake: true }, ms: 4600,
-  });
+  d.shot('C’est fait : tout est visible chez elle. Dernier tour pour les autres !', { mark: '.dernier', ms: 4600 });
   d.act(2, { type: 'draw' });
   d.act(2, { type: 'flip', cell: 1 });
   d.act(3, { type: 'draw' });
   d.act(3, { type: 'swap', cell: 10 });
-  d.shot('MAX ET ZOÉ ONT JOUÉ. À TOI : TA DERNIÈRE CHANCE DE BAISSER TON SCORE.', { focus: ['.mm-felt', '.mm-mine'], click: '[data-draw]' });
+  d.shot('Max et Zoé ont joué. À toi : ta dernière chance de baisser ton score.', { click: '[data-draw]' });
   d.act(0, { type: 'draw' });
-  d.shot('UN 0 : TU LE METS À LA PLACE DE TON 3.', { focus: ['.mm-felt', '.mm-mine'], click: '.mm-mine [data-cell="8"]', ms: 3200 });
+  d.shot('Un 0 : tu le mets à la place de ton 3.', { click: cell(8), ms: 3200 });
   d.act(0, { type: 'swap', cell: 8 });
-  d.shot('LA MANCHE EST FINIE : TOUTES LES CARTES ENCORE CACHÉES SE RETOURNENT, ET ON COMPTE.', { focus: '.mm-mine' });
-  d.shot('TU MARQUES 9 POINTS : LE PLUS PETIT SCORE DE LA MANCHE.', { focus: '.mm-results', mark: '.mm-results tr[data-pid="p0"]' });
-  d.shot('LÉA A FERMÉ AVEC 18 : CE N’EST PAS LE PLUS BAS. SES POINTS SONT DOUBLÉS : 36 !', {
-    focus: '.mm-results', mark: '.mm-results tr[data-pid="p1"]', toast: 'LÉA : POINTS DOUBLÉS !', fx: { rain: 'snow', ms: 1400, shake: true }, ms: 5200,
-  });
-  d.shot('LES POINTS S’AJOUTENT AU TOTAL DE CHACUN. EN ROUTE POUR LA MANCHE SUIVANTE.', { same: true, focus: ['.mm-results', '[data-next]'], click: '[data-next]' });
+  d.shot('La manche est finie : toutes les cartes encore cachées se retournent, et on compte.', { mark: '.resultats' });
+  d.shot('Tu marques 9 points : le plus petit score de la manche.', { same: true, mark: row('p0') });
+  d.shot('Léa a fermé avec 18 : ce n’est pas le plus bas. Ses points sont doublés : 36 !', { same: true, mark: row('p1'), ms: 5200 });
+  d.shot('Les points s’ajoutent au total de chacun. En route pour la manche suivante.', { same: true, click: '[data-next]' });
 
   // -------------------------------------------------------------------------
-  d.chapter('LA FIN DE LA PARTIE', [
-    'ON ENCHAÎNE LES MANCHES : LES POINTS S’ADDITIONNENT.',
-    'DÈS QU’UN JOUEUR ATTEINT LA LIMITE (100 POINTS, RÉGLABLE), LA PARTIE S’ARRÊTE.',
-    'LE PLUS PETIT TOTAL GAGNE.',
+  d.chapter('La fin de la partie', [
+    'On enchaîne les manches : les points s’additionnent.',
+    'Dès qu’un joueur atteint la limite (100 points, réglable), la partie s’arrête.',
+    'Le plus petit total gagne.',
   ]);
   d.act(0, { type: 'next' });
-  d.shot('NOUVELLE MANCHE, NOUVELLES CARTES. LES TOTAUX RESTENT : LE THERMOMÈTRE DE CHACUN GRIMPE.', {
-    focus: '.seats', mark: '.mm-seat[data-pid="p2"] .mm-gauge', toast: 'MANCHE 4 : RETOURNEZ 2 CARTES !',
-  });
+  d.shot('Nouvelle manche, nouvelles cartes. Les totaux restent, et celui de Max grimpe.', { mark: seat('p2') });
   setup(d, [
     [0, -1, 1, 0, -2, 2, 0, 1, 1, 0, -1, [0]],
     [3, [5], 2, 4, 1, 6, [2], 3, 5, 2, 4, 1],
     [6, 5, [7], 3, [4], 8, 2, 6, 3, [9], 5, 1],
     [1, 2, [3], 0, 4, [1], 3, 2, [5], 1, 2, 3],
   ], { turn: 0, round: 5, discard: [8], deck: [6, 7, 10, 3] });
-  d.shot('PLUS TARD… MAX EST À 85 POINTS, TOUT PRÈS DE LA LIMITE DE 100. IL TE RESTE UNE CARTE CACHÉE.', {
-    focus: ['.seats', '.mm-mine'], mark: ['.mm-seat[data-pid="p2"] .mm-stats', '.mm-mine [data-cell="11"]'], ms: 5400,
-  });
+  d.shot('Plus tard… Max est à 85 points, tout près de la limite de 100. Il te reste une carte cachée.', { mark: [seat('p2'), cell(11)], ms: 5400 });
   d.act(0, { type: 'draw' });
-  d.shot('TU PIOCHES UN 6 : TU LE DÉFAUSSES…', { focus: ['.mm-felt', '.actions-row'], click: '[data-mode="flip"]', ms: 3200 });
-  d.shot('…ET TU RETOURNES TA DERNIÈRE CARTE.', { same: true, focus: '.mm-mine', click: '.mm-mine [data-cell="11"]', ms: 3000 });
+  d.shot('Tu pioches un 6 : tu le défausses…', { click: '[data-mode="flip"]', ms: 3200 });
+  d.shot('… et tu retournes ta dernière carte.', { same: true, click: cell(11), ms: 3000 });
   d.act(0, { type: 'flip', cell: 11 });
-  d.shot('TOUT EST VISIBLE : TU FERMES AVEC 1 SEUL POINT. LES AUTRES JOUENT LEUR DERNIER TOUR.', {
-    focus: ['.mm-felt', '.mm-mine'], mark: '.mm-last', fx: { rain: 'snow', ms: 2000 },
-  });
+  d.shot('Tout est visible : tu fermes avec 1 seul point. Les autres jouent leur dernier tour.', { mark: '.dernier' });
   d.act(1, { type: 'draw' });
   d.act(1, { type: 'flip', cell: 1 });
   d.act(2, { type: 'draw' });
   d.act(2, { type: 'flip', cell: 2 });
   d.act(3, { type: 'draw' });
   d.act(3, { type: 'swap', cell: 4 });
-  d.shot('MAX DÉPASSE 100 POINTS : LA PARTIE S’ARRÊTE. TOI, TU AS LE PLUS PETIT SCORE : PAS DE DOUBLE.', {
-    focus: '.mm-results', mark: '.mm-results tr[data-pid="p2"]', ms: 5400,
-  });
-  d.shot('LE PLUS PETIT TOTAL L’EMPORTE : 22 POINTS, C’EST TOI. VICTOIRE !', { focus: ['.over', '.mm-results'], fx: 'confetti', ms: 5600 });
+  d.shot('Max dépasse 100 points : la partie s’arrête. Toi, tu as le plus petit score : pas de double.', { mark: row('p2'), ms: 5400 });
+  d.shot('Le plus petit total l’emporte : 22 points, c’est toi. Victoire !', { fx: 'confetti', ms: 5600 });
 };

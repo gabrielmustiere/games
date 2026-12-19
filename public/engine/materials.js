@@ -106,6 +106,9 @@ export function material({ map = null, double = false, points = false, floor = 0
   return m;
 }
 
+/** Surface qui porte une information (pupitre, écran) : sa couleur est celle de la palette, à l'ombre comme sous la lampe */
+export function steady(mesh) { const u = mesh.material.uniforms; u.uGlow.value = -20; u.uFloor.value = 4; return mesh; }
+
 /** Profondeur seule, pour les ombres portées */
 export const depthMaterial = () => new ShaderMaterial({
   glslVersion: GLSL3, side: DoubleSide, blending: NoBlending,

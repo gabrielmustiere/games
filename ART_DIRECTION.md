@@ -126,4 +126,5 @@ Exemple complet : `public/games/tarot/`. Le cadre commun (places, étiquettes, b
 9. Ajouter le jeu à `READY` dans `games/registry.js`, puis décrire ses coups et ses captures dans `tools/games/<jeu>.mjs` : `npm run check:game -- <jeu>` et `npm run shots:game -- <jeu>` font le reste.
 10. Jeu de cartes : partir de `games/common/handdock.js` (bandeau, commandes, statut, main) et, s'il y a des plis, de `tricks.js`.
 11. Jeu d'équipe : `title(view)` donne le titre de fin. Dans `tools/games/<jeu>.mjs`, `sees: true` fournit toutes les mains aux joueurs automatiques.
-12. Styles propres au jeu : `games/<jeu>/<jeu>.css`, annoncé par `export const css`. Un panneau à droite se déclare avec `c.inset({ right })` ; le bandeau et le bas de l'écran se recentrent seuls.
+12. Chiffre ou couleur à lire sur la table : `steady(mesh)`, et pas de chiffre s'il manque des pixels pour le dessiner.
+13. Styles propres au jeu : `games/<jeu>/<jeu>.css`, annoncé par `export const css`. Un panneau à droite se déclare avec `c.inset({ right })` ; le bandeau et le bas de l'écran se recentrent seuls.
