@@ -63,8 +63,9 @@ Dans l'ordre (`engine/post/`) : g-buffer → contours et couleurs → lumières 
 
 ## Typographie
 
-- **Pixelify Sans** : titres, noms de jeux, boutons, scores.
-- **Atkinson Hyperlegible** : tout le texte courant, les mots, la saisie. 16 px au minimum, 14 pour une mention.
+- **Pixelify Sans** : grands titres et noms de jeux, à partir de 18 px.
+- **Silkscreen** : tous les chiffres en police pixel. Ceux de Pixelify se confondent avec des lettres (5 et S, 2 et Z).
+- **Atkinson Hyperlegible** : tout le reste, boutons, pseudos et codes compris. 16 px au minimum, 14 pour une mention.
 - Dans la scène : police 5×7 de `engine/pixmap.js`, pour les chiffres des cartes et les plaques.
 - Jamais de Press Start 2P.
 
@@ -92,15 +93,25 @@ Dans l'ordre (`engine/post/`) : g-buffer → contours et couleurs → lumières 
 - Lite : ni tilt-shift, ni ombre de lune, ni poussière, bloom simplifié. Automatique après 2 s sous 40 i/s, réglable à la main.
 - Cartes : arc, rotation, petit rebond, 520 ms. Caméra : 760 ms.
 
+## Lieux
+
+Un seul moteur vit d'un écran à l'autre et montre un **lieu** à la fois (`engine/place.js`) : objets, lumières, mises à jour. `engine.show(lieu)` suspend le précédent ; `lieu.dispose()` rend la mémoire.
+
+- `app/hall.js` : la salle. Colonnes selon la largeur, défilement si besoin, plongeon vers une table.
+- `app/table.js` : la table vue de près. Chaises, joueurs, tour en cours, étiquettes. Sert au salon et à la partie.
+- `app/profile.js` : le personnage de « Qui es-tu ? ».
+
+L'habillage des tables (feutrine, forme, tapis, objets signature) est dans `games/dressings.js`.
+
 ## Créer la scène d'un jeu
 
-Modèle complet : `public/dev/scene.js`.
+Modèle du moteur seul : `public/dev/scene.js`.
 
-1. Créer `Engine(host, { fit })`. `fit` renvoie les texels par unité selon la place ; `camera.inset` décale le centre quand l'interface couvre un bord.
-2. Poser le décor : `makeRoom`, `makeTable({ felt, cotes })`, `Lamp`, `Dust`, puis les objets signature avec `build((b) => …)`.
+1. Partir du `TablePlace` reçu ; `setInsets` indique la place prise par l'interface.
+2. Compléter l'habillage dans `games/dressings.js`, et les objets propres à la partie avec `build((b) => …)`.
 3. Asseoir les joueurs avec `seatAt(i, n, distance)` ; la place 0 est en bas, un peu en retrait. `inFront(place, r)` donne un point de la table devant eux.
 4. Décrire les objets mobiles à partir de l'état : `[{ id, pose, face, from, make }]`, puis `director.sync(liste)`. Le régisseur anime la différence ; même état, mêmes poses.
 5. Dés : `die.roll(anim, { from, to, value, seed })`, avec la valeur du serveur et une graine tirée du tour.
 6. Dessiner les faces de cartes en `Pixmap` : la même image sert à la table et à la main.
 7. Vérifier dans les quatre formats avec `npm run shots`, en lite, en mouvement réduit et au clavier.
-8. À la sortie, appeler `engine.dispose()`.
+8. À la sortie, libérer ce que le jeu a ajouté au lieu.

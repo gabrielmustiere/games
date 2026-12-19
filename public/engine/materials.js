@@ -54,9 +54,9 @@ uniform float uBounce, uLampI, uLampRange, uLampTexel, uMoonI, uRimI, uMoonOn, u
 uniform mat4 uLampMat, uMoonMat; uniform sampler2D uLampMap, uMoonMap;
 uniform int uPointN; uniform vec3 uPointPos[${MAX_POINTS}]; uniform vec2 uPointK[${MAX_POINTS}];
 ${BAYER}
-float shade(sampler2D map, mat4 mat, vec3 p, float bias, float t){
+float shade(sampler2D map, mat4 mat, vec3 p, float bias, float t, float outside){
   vec4 c = mat * vec4(p,1.); vec3 q = c.xyz/c.w*.5+.5;
-  if(c.w<=0. || q.x<=0.||q.y<=0.||q.x>=1.||q.y>=1.||q.z>=1.) return 1.;
+  if(c.w<=0. || q.x<=0.||q.y<=0.||q.x>=1.||q.y>=1.||q.z>=1.) return outside;
   float s=0.;
   for(int i=0;i<4;i++){ vec2 o = vec2(i&1, i>>1)-.5; s += step(q.z-bias, texture(map, q.xy+o*t).r); }
   return s*.25;
@@ -72,7 +72,7 @@ void main(){
     float cone = smoothstep(uLampCone.x, uLampCone.y, dot(-l, uLampDir));
     float att = uLampI / (1. + d*d/(uLampRange*uLampRange));
     float W = att * cone * (.1 + .9*max(dot(n,l),0.));
-    if(W > .01) W *= shade(uLampMap, uLampMat, vW + n*.05, .0006, uLampTexel);
+    if(W > .01) W *= shade(uLampMap, uLampMat, vW + n*.05, .0006, uLampTexel, 1.);
     // rebond : la table éclairée renvoie un peu de chaleur autour d'elle, même dans l'ombre et de dos
     W += uBounce * uLampI * smoothstep(9.5, 2., length(vW.xz - uLampPos.xz)) * (.55 + .45*dot(n, vec3(.612,.5,.612)));
     for(int i=0;i<uPointN;i++){
@@ -81,7 +81,7 @@ void main(){
     }
     float md = max(dot(n,-uMoonDir),0.);
     float M = uAmbient*(.7+.3*dot(n, vec3(.612,.5,.612))) + uRimI*md;
-    if(uMoonOn>.5 && md>.01) M += uMoonI*md*shade(uMoonMap, uMoonMat, vW + n*.05, .002, 1./1024.);
+    if(uMoonOn>.5 && md>.01) M += uMoonI*md*shade(uMoonMap, uMoonMat, vW + n*.05, .002, 1./1024., 0.);
     float b = bayer(gl_FragCoord.xy + uTexel);
     cool = step(W + (b-.5)*.06, M);
     // la plus forte des deux lumières domine ; l'autre ne fait que l'adoucir

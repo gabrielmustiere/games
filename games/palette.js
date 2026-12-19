@@ -24,20 +24,20 @@ const colorAt = (row, col) => (col - row + COLORS) % COLORS;
 
 const meta = {
   id: 'palette',
-  name: 'PALETTE',
+  name: 'Palette',
   min: 2,
   max: 4,
-  pitch: 'PIOCHE DES PIGMENTS, COMPLÈTE TA FRESQUE PIXEL.',
+  pitch: 'Pioche des pigments, complète ta fresque pixel.',
   options: [],
   rules: [
-    'CHAQUE MANCHE, LES POTS SE REMPLISSENT DE 4 PIGMENTS TIRÉS DU SAC.',
-    'À TON TOUR : PRENDS TOUS LES PIGMENTS D’UNE COULEUR DANS UN POT (LE RESTE VA AU CENTRE) OU AU CENTRE.',
-    'LE PREMIER QUI SE SERT AU CENTRE PREND LE PINCEAU : IL COMMENCE LA MANCHE SUIVANTE MAIS IL OCCUPE UNE CASE DE SON SOL.',
-    'RANGE-LES SUR UNE LIGNE DE PRÉPARATION (1 À 5 CASES), UNE SEULE COULEUR PAR LIGNE, ET PAS UNE COULEUR DÉJÀ PEINTE SUR CETTE LIGNE DE LA FRESQUE.',
-    'LE SURPLUS TOMBE AU SOL : -1 -1 -2 -2 -2 -3 -3. TU PEUX AUSSI TOUT JETER AU SOL.',
-    'QUAND POTS ET CENTRE SONT VIDES : CHAQUE LIGNE COMPLÈTE PEINT 1 CASE DE LA FRESQUE, LE RESTE DE LA LIGNE EST JETÉ.',
-    'CASE ISOLÉE = 1 PT. SINON : CASES ALIGNÉES EN LIGNE (SI 2+) + CASES ALIGNÉES EN COLONNE (SI 2+).',
-    'FIN À LA MANCHE OÙ UNE LIGNE DE FRESQUE EST COMPLÈTE. BONUS : LIGNE +2, COLONNE +7, COULEUR ×5 +10.',
+    'Chaque manche, les pots se remplissent de 4 pigments tirés du sac.',
+    'À ton tour : prends tous les pigments d’une couleur dans un pot (le reste va au centre) ou au centre.',
+    'Le premier qui se sert au centre prend le pinceau : il commence la manche suivante, mais le pinceau occupe une case de son sol.',
+    'Range-les sur une ligne de préparation (1 à 5 cases), une seule couleur par ligne, et pas une couleur déjà peinte sur cette ligne de la fresque.',
+    'Le surplus tombe au sol : -1 -1 -2 -2 -2 -3 -3. Tu peux aussi tout jeter au sol.',
+    'Quand pots et centre sont vides : chaque ligne complète peint 1 case de la fresque, le reste de la ligne est jeté.',
+    'Case isolée = 1 pt. Sinon : cases alignées en ligne (si 2+) et cases alignées en colonne (si 2+).',
+    'Fin à la manche où une ligne de fresque est complète. Bonus : ligne +2, colonne +7, couleur ×5 +10.',
   ],
 };
 

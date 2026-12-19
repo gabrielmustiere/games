@@ -133,7 +133,7 @@ function start() {
         button('Ouvrir un dialogue', async () => { if (await confirmDialog({ title: 'Abandonner la partie ?', text: 'Tout le monde revient au salon.', yes: 'Abandonner', no: 'Rester', kind: 'rouge' })) message('Partie abandonnée'); }))));
   const tag = el('div', { class: 'bulle' }, el('span', { class: 'plaque', text: PLAYERS[2].name }));
   stage.append(tag);
-  pin(engine, tag, demo.seats[2].pos.clone().setY(4.75));
+  pin(demo.place, tag, demo.seats[2].pos.clone().setY(4.75));
 
   function setOpen(v, { focus = true } = {}) {
     drawer.hidden = !v; open.hidden = v; open.setAttribute('aria-expanded', String(v));

@@ -22,23 +22,23 @@ const RATINGS = [
 
 const meta = {
   id: 'frequence',
-  name: 'FRÉQUENCE',
+  name: 'Fréquence',
   min: 2,
   max: 10,
-  pitch: 'UN INDICE, UN BOUTON À TOURNER : TROUVEZ LA FRÉQUENCE CACHÉE.',
+  pitch: 'Un indice, un bouton à tourner : trouvez la fréquence cachée.',
   options: [
-    { key: 'mode', label: 'MODE', min: 0, max: 1, default: 0, labels: ['COOP', 'ÉQUIPES'] },
-    { key: 'rounds', label: 'MANCHES (COOP)', min: 4, max: 15, default: 8 },
+    { key: 'mode', label: 'Mode', min: 0, max: 1, default: 0, labels: ['Coop', 'Équipes'] },
+    { key: 'rounds', label: 'Manches (coop)', min: 4, max: 15, default: 8 },
   ],
   rules: [
-    'À CHAQUE MANCHE, UN ÉMETTEUR (À TOUR DE RÔLE) VOIT UNE FRÉQUENCE SECRÈTE ENTRE LES DEUX EXTRÊMES DU SPECTRE.',
-    'IL ÉCRIT UN INDICE LIBRE QUI, SELON LUI, SE SITUE À CET ENDROIT DU SPECTRE. IL PEUT CHANGER DE SPECTRE UNE FOIS.',
-    'LES AUTRES DISCUTENT ET TOURNENT ENSEMBLE LE BOUTON (GLISSER OU FLÈCHES), PUIS QUELQU’UN VERROUILLE L’AIGUILLE.',
-    'ÉCART ≤ 3 : 4 PTS · ≤ 8 : 3 PTS · ≤ 13 : 2 PTS · AU-DELÀ : 0.',
-    'COOP : TOUT LE MONDE JOUE ENSEMBLE. 60 % DU SCORE MAXIMUM POUR GAGNER.',
-    'ÉQUIPES (4+) : ONDES COURTES CONTRE ONDES LONGUES, EN ALTERNANCE. APRÈS LE VERROUILLAGE, L’ÉQUIPE ADVERSE PARIE : CIBLE À GAUCHE OU À DROITE ? +1 SI ELLE A RAISON.',
-    'ÉQUIPES : LA PREMIÈRE À 10 POINTS GAGNE. ÉGALITÉ À 10 OU PLUS : ON JOUE UNE MANCHE DE PLUS.',
-    'L’ÉMETTEUR NE DOIT NI DONNER DE NOMBRE NI COMMENTER LE RÉGLAGE !',
+    'À chaque manche, un émetteur (à tour de rôle) voit une fréquence secrète entre les deux extrêmes du spectre.',
+    'Il écrit un indice libre qui, selon lui, se situe à cet endroit du spectre. Il peut changer de spectre une fois.',
+    'Les autres discutent et tournent ensemble le bouton (glisser ou flèches), puis quelqu’un verrouille l’aiguille.',
+    'Écart ≤ 3 : 4 pts · ≤ 8 : 3 pts · ≤ 13 : 2 pts · au-delà : 0.',
+    'Coop : tout le monde joue ensemble. 60 % du score maximum pour gagner.',
+    'Équipes (4+) : Ondes courtes contre Ondes longues, en alternance. Après le verrouillage, l’équipe adverse parie : cible à gauche ou à droite ? +1 si elle a raison.',
+    'Équipes : la première à 10 points gagne. Égalité à 10 ou plus : on joue une manche de plus.',
+    'L’émetteur ne doit ni donner de nombre ni commenter le réglage !',
   ],
 };
 

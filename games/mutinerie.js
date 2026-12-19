@@ -11,24 +11,24 @@ const MAX_REFUSALS = 5;
 
 const meta = {
   id: 'mutinerie',
-  name: 'MUTINERIE',
+  name: 'Mutinerie',
   min: 5,
   max: 10,
-  pitch: 'DES MUTINS SE CACHENT À BORD. QUI ENVOIES-TU EN EXPÉDITION ?',
+  pitch: 'Des mutins se cachent à bord. Qui envoies-tu en expédition ?',
   options: [
-    { key: 'vigie', label: 'VIGIE', min: 0, max: 1, default: 1, labels: ['NON', 'OUI'] },
+    { key: 'vigie', label: 'Vigie', min: 0, max: 1, default: 1, labels: ['Non', 'Oui'] },
   ],
   rules: [
-    'LOYAUX CONTRE MUTINS. LES MUTINS (2 À 4) SE CONNAISSENT, LES LOYAUX NE SAVENT RIEN.',
-    'VIGIE (OPTION) : UN LOYAL QUI CONNAÎT LES MUTINS. IL DOIT LES TRAHIR SANS SE FAIRE REPÉRER.',
-    '5 EXPÉDITIONS. LE CAPITAINE (À TOUR DE RÔLE) CHOISIT L’ÉQUIPAGE, LUI COMPRIS S’IL VEUT.',
-    'TOUT LE MONDE VOTE POUR OU CONTRE. LES VOTES SONT RÉVÉLÉS QUAND TOUS ONT VOTÉ.',
-    'MAJORITÉ DE POUR : L’ÉQUIPAGE PART. SINON LE CAPITAINE SUIVANT PROPOSE.',
-    '5 REFUS D’AFFILÉE : LA POUDRE EXPLOSE, LES MUTINS GAGNENT.',
-    'EN EXPÉDITION, CHAQUE MEMBRE JOUE EN SECRET RÉUSSITE OU SABOTAGE. LES LOYAUX NE PEUVENT PAS SABOTER.',
-    'UN SEUL SABOTAGE FAIT RATER L’EXPÉDITION (DÈS 7 JOUEURS, IL EN FAUT 2 À LA 4E).',
-    '3 RÉUSSITES : LES LOYAUX GAGNENT... SAUF SI LES MUTINS DÉMASQUENT LA VIGIE.',
-    '3 ÉCHECS : LES MUTINS PRENNENT LE NAVIRE.',
+    'Loyaux contre mutins. Les mutins (2 à 4) se connaissent, les loyaux ne savent rien.',
+    'Vigie (option) : un loyal qui connaît les mutins. Il doit les trahir sans se faire repérer.',
+    '5 expéditions. Le capitaine (à tour de rôle) choisit l’équipage, lui compris s’il veut.',
+    'Tout le monde vote pour ou contre. Les votes sont révélés quand tous ont voté.',
+    'Majorité de pour : l’équipage part. Sinon le capitaine suivant propose.',
+    '5 refus d’affilée : la poudre explose, les mutins gagnent.',
+    'En expédition, chaque membre joue en secret réussite ou sabotage. Les loyaux ne peuvent pas saboter.',
+    'Un seul sabotage fait rater l’expédition (dès 7 joueurs, il en faut 2 à la 4e).',
+    '3 réussites : les loyaux gagnent… sauf si les mutins démasquent la vigie.',
+    '3 échecs : les mutins prennent le navire.',
   ],
 };
 

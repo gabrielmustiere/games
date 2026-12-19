@@ -39,7 +39,8 @@ function geometry(size) {
     const p = (x, z) => new Vector3(x, s, z).applyMatrix4(m.makeRotationFromQuaternion(q)).toArray();
     b.quad(p(-s, s), p(s, s), p(s, -s), p(-s, -s), MAP, [(v - 1) / 6, 0, v / 6, 1]);
   }
-  geos.set(size, b.geometry());
+  const g = b.geometry(); g.userData.shared = true;
+  geos.set(size, g);
   return geos.get(size);
 }
 const halfHeight = (q, s) => { const m = new Matrix4().makeRotationFromQuaternion(q).elements; return (Math.abs(m[1]) + Math.abs(m[5]) + Math.abs(m[9])) * s; };
