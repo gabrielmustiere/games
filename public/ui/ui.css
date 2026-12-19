@@ -104,6 +104,7 @@ select.champ option { background: var(--c-nuit1); }
 .carte:not([aria-disabled="true"]):hover, .carte:focus-visible { transform: translateY(calc(var(--px) * -6)); z-index: 2; position: relative; }
 .carte[aria-disabled="true"] { cursor: default; }
 .carte[aria-disabled="true"] img { filter: brightness(.72); }
+.calme-main .carte[aria-disabled="true"] img { filter: none; }
 
 /* --- info-bulle, messages, dialogue --- */
 .bulle { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; display: grid; justify-items: center; text-align: center; }

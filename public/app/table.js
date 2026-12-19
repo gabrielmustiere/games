@@ -49,7 +49,10 @@ export class TablePlace extends Place {
     const { px } = this.engine; const i = this.insets;
     const fw = w - (i.left + i.right) / px; const fh = h - (i.top + i.bottom) / px;
     const tall = fh > fw;
-    return { tall, ppu: Math.max(10, Math.floor(Math.min(fw / (tall ? 10.3 : 11.6), fh / 9.4))), inset: { x: Math.round((i.left - i.right) / 2 / px), y: Math.round((i.bottom - i.top) / 2 / px) } };
+    // autour du centre de la table : 5 unités au-dessus (joueur d'en face et son étiquette), 3,3 en dessous
+    const ppu = Math.max(10, Math.floor(Math.min(fw / (tall ? 10.3 : 11.6), fh / 8.3)));
+    const drop = fh / ppu < 9.6 ? Math.round(0.85 * ppu) : 0; // place comptée : la table descend, le dos du joueur local passe sous sa main
+    return { tall, ppu, inset: { x: Math.round((i.left - i.right) / 2 / px), y: Math.round((i.bottom - i.top) / 2 / px) - drop } };
   }
   setInsets(i) { const a = JSON.stringify(this.insets); this.insets = { ...this.insets, ...i }; if (a !== JSON.stringify(this.insets) && this.visible) this.engine.relayout(); }
 
@@ -73,8 +76,9 @@ export class TablePlace extends Place {
     await this.lamp.dimTo(1, 360);
   }
   /** Range ou ressort les objets signature (une partie libère le centre de la table) */
-  showProps(on) {
+  showProps(on, { instant = false } = {}) {
     if (this.propsOn === on) return; this.propsOn = on; const p = this.props;
+    if (instant) { p.visible = on; p.scale.setScalar(1); this.invalidate(); return; }
     if (on) p.visible = true;
     this.anim.run(320, (k) => { p.scale.setScalar(Math.max(0.01, on ? k : 1 - k)); if (!on && k >= 1) p.visible = false; });
   }
@@ -84,7 +88,7 @@ export class TablePlace extends Place {
     const n = Math.max(total, list.length, 2);
     if (this.places.length !== n) {
       for (const p of this.places) { this.scene.remove(p.chair); free(p.chair); }
-      this.places = Array.from({ length: n }, (_, i) => { const s = seatAt(i, n, i === 0 ? 5.2 : 4.42); const chair = makeChair(); chair.position.copy(s.pos); chair.rotation.y = s.yaw; this.scene.add(chair); return { ...s, chair }; });
+      this.places = Array.from({ length: n }, (_, i) => { const s = seatAt(i, n, i === 0 ? 5.6 : 4.42); const chair = makeChair(); chair.position.copy(s.pos); chair.rotation.y = s.yaw; this.scene.add(chair); return { ...s, chair }; });
     }
     const first = !this.seated; this.seated = true;
     const here = new Set(list.map((p) => p.id));
@@ -104,14 +108,15 @@ export class TablePlace extends Place {
   }
   setAway(s, away) {
     if (s.away === away) return; s.away = away;
-    s.avatar.head.rotation.x = away ? 0.5 : 0; // endormi
+    s.avatar.head.rotation.x = away ? 0.3 : 0; // tête baissée
     for (const m of [s.avatar.body, s.avatar.head.children[0]]) { m.material.uniforms.uFloor.value = away ? 2 : 3; m.material.uniforms.uLift.value = away ? -1 : 0; }
   }
   /** Tour en cours : repère, halo, lampe inclinée, regards. null = personne */
   setTurn(pid) {
     if (this.turn === pid) return; this.turn = pid;
     const s = this.seats.get(pid);
-    this.marker.visible = this.halo.visible = !!s;
+    this.marker.visible = !!s && s.i !== 0; // ton propre tour est annoncé au-dessus de ta main
+    this.halo.visible = !!s;
     this.lamp.aimAt(s ? s.pos : null);
     for (const [id, o] of this.seats) {
       if (o.away) continue;
@@ -126,7 +131,7 @@ export class TablePlace extends Place {
     for (const [pid, t] of this.tags) if (!pids.includes(pid)) { t.off(); t.el.remove(); this.tags.delete(pid); }
     for (const pid of pids) {
       let t = this.tags.get(pid); const s = this.seats.get(pid); if (!s) continue;
-      if (!t) { t = { el: make(pid), at: new Vector3() }; layer.append(t.el); t.off = pin(this, t.el, t.at); this.tags.set(pid, t); }
+      if (!t) { t = { el: make(pid), at: new Vector3() }; layer.append(t.el); t.off = pin(this, t.el, t.at, { top: () => this.insets.top }); this.tags.set(pid, t); }
       const back = this.places.length > 5 && s.pos.x + s.pos.z > 1.5; // vu de dos : l'étiquette descend, elle ne cache pas le visage derrière
       t.at.copy(s.pos).setY(back ? height - 2.1 : height);
       fill?.(t.el, pid);

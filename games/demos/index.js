@@ -26,7 +26,7 @@
 //   seated: false = vue d'un spectateur
 const GAMES = require('../index');
 
-const NAMES = ['TOI', 'LÉA', 'MAX', 'ZOÉ', 'NOA', 'INÈS', 'TOM', 'JADE', 'HUGO', 'LINA'];
+const NAMES = ['Toi', 'Léa', 'Max', 'Zoé', 'Noa', 'Inès', 'Tom', 'Jade', 'Hugo', 'Lina'];
 
 // rng(n) -> entier dans [0, n), déterministe
 function seeded(seed = 1) {

@@ -102,3 +102,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--c-nuit
 }
 .etoile { display: inline-block; width: calc(var(--px) * 7); height: calc(var(--px) * 7); margin-right: 4px; background: var(--i-etoile) 0 0 / 100% 100%; image-rendering: pixelated; vertical-align: -10%; }
 @media (max-width: 899px) { .messages { top: calc(64px + env(safe-area-inset-top)); } }
+.message { font: 700 1rem/1.3 var(--texte); }
+@media (max-width: 899px) { .barre .connexion[data-etat="ok"] { display: none; } .barre .outils { margin-left: auto; } }
+@media (max-height: 519px) { .ecran-salon .barre:has(~ .partie) { right: auto; } }

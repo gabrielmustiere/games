@@ -104,25 +104,25 @@ function nextInOrder(s, pid) {
 
 function act(s, pid, a, rng = defaultRng) {
   const me = byId(s, pid);
-  assert(me, 'TU NE JOUES PAS CETTE PARTIE');
+  assert(me, 'Tu ne joues pas cette partie');
   const events = [];
 
   if (a.type === 'next') {
-    assert(s.phase === 'score', 'LA MANCHE N’EST PAS FINIE');
+    assert(s.phase === 'score', 'La manche n’est pas finie');
     startRound(s, rng);
     events.push({ type: 'round', round: s.round, cards: s.cards });
     return events;
   }
 
-  assert(s.phase !== 'over', 'PARTIE TERMINÉE');
-  assert(s.turn === pid, 'CE N’EST PAS TON TOUR');
+  assert(s.phase !== 'over', 'Partie terminée');
+  assert(s.turn === pid, 'Ce n’est pas ton tour');
 
   if (a.type === 'bid') {
-    assert(s.phase === 'bid', 'PAS LE MOMENT D’ANNONCER');
+    assert(s.phase === 'bid', 'Ce n’est pas le moment d’annoncer');
     const bid = num(a.bid);
-    assert(Number.isInteger(bid) && bid >= 0 && bid <= s.cards, 'ANNONCE INVALIDE');
+    assert(Number.isInteger(bid) && bid >= 0 && bid <= s.cards, 'Annonce invalide');
     const f = forbiddenBid(s);
-    assert(bid !== f, `INTERDIT : LE TOTAL FERAIT ${s.cards}`);
+    assert(bid !== f, `Interdit : le total ferait ${s.cards}`);
     me.bid = bid;
     events.push({ type: 'bid', pid, bid });
     const last = s.order[s.order.length - 1];
@@ -146,9 +146,9 @@ function act(s, pid, a, rng = defaultRng) {
   }
 
   if (a.type === 'excuse') {
-    assert(s.phase === 'excuse', 'PAS LE MOMENT');
+    assert(s.phase === 'excuse', 'Ce n’est pas le moment');
     const v = num(a.as);
-    assert(v === 0 || v === 22, 'L’EXCUSE VAUT 0 OU 22');
+    assert(v === 0 || v === 22, 'L’Excuse vaut 0 ou 22');
     s.excuseAs = v;
     events.push({ type: 'excuse', pid, as: v });
     resolveBlind(s, events);
@@ -156,13 +156,13 @@ function act(s, pid, a, rng = defaultRng) {
   }
 
   if (a.type === 'play') {
-    assert(s.phase === 'play', 'PAS LE MOMENT DE JOUER');
+    assert(s.phase === 'play', 'Ce n’est pas le moment de jouer');
     const card = num(a.card);
-    assert(me.hand.includes(card), 'TU N’AS PAS CETTE CARTE');
+    assert(me.hand.includes(card), 'Tu n’as pas cette carte');
     let value = card;
     if (card === EXCUSE) {
       value = num(a.as);
-      assert(value === 0 || value === 22, 'CHOISIS : L’EXCUSE VAUT 0 OU 22');
+      assert(value === 0 || value === 22, 'Choisis : l’Excuse vaut 0 ou 22');
     }
     if (s.trickDone) {
       s.trick = [];
@@ -191,7 +191,7 @@ function act(s, pid, a, rng = defaultRng) {
     return events;
   }
 
-  assert(false, 'ACTION INCONNUE');
+  assert(false, 'Action inconnue');
 }
 
 function resolveBlind(s, events) {

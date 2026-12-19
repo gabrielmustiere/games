@@ -40,10 +40,10 @@ export function invite(id) {
 }
 
 /** Tiroir « Salon » pendant une partie : joueurs, vocal, lien, abandon */
-export function openPeople(getState, { id, onProfile, onStop, canStop }) {
+export function openPeople(getState, { id, onProfile, onStop, onSettings, canStop }) {
   const body = el('div', { class: 'dialogue' });
   const d = el('dialog', { class: 'panneau tiroir-salon', 'aria-label': 'Salon' }, body);
-  const paint = () => { const s = getState(); if (!s) { d.close(); return; } swap(body, el('div', { class: 'tete' }, el('h2', { text: 'Salon' }), button('Fermer', () => d.close(), { kind: 'nuit', 'data-k': 'fermer' })), peopleList(s, { onProfile: () => { d.close(); onProfile(); } }), voiceBar(s), invite(id), canStop(s) && button('Abandonner la partie', () => { d.close(); onStop(); }, { kind: 'rouge', 'data-k': 'stop' })); };
+  const paint = () => { const s = getState(); if (!s) { d.close(); return; } swap(body, el('div', { class: 'tete' }, el('h2', { text: 'Salon' }), button('Fermer', () => d.close(), { kind: 'nuit', 'data-k': 'fermer' })), peopleList(s, { onProfile: () => { d.close(); onProfile(); } }), voiceBar(s), invite(id), button('Réglages', () => { d.close(); onSettings(); }, { kind: 'nuit', 'data-k': 'reglages' }), canStop(s) && button('Abandonner la partie', () => { d.close(); onStop(); }, { kind: 'rouge', 'data-k': 'stop' })); };
   d.paint = paint;
   d.addEventListener('close', () => d.remove());
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
