@@ -4,6 +4,10 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 
 ## [Unreleased]
 
+### 🔧 Technique
+- **Socle de la refonte HD-2D** — moteur de rendu isométrique, design system et bac à sable (`/dev/sandbox.html`). Aucune page du site ne les utilise encore.
+- **Fichiers statiques compressés** — Brotli ou gzip selon le navigateur.
+
 ## [1.2.1] - 2026-12-15 — Parallaxe fluide
 
 ### ✨ Fonctionnel

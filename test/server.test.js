@@ -239,3 +239,25 @@ test('sécurité : en-têtes, clé hors URL, limite de création de salons', asy
   for (let i = 0; i < 20 && !limited; i++) limited = (await post('/api/rooms', {})).status === 429;
   assert.ok(limited, 'la création de salons est limitée par IP');
 });
+
+test('statiques : compressés si le navigateur l’accepte, identiques après décompression, polices typées', async () => {
+  const zlib = require('node:zlib');
+  const http = require('node:http');
+  const get = (path, enc) => new Promise((ok, ko) => http.get(base + path, { headers: enc ? { 'accept-encoding': enc } : {} }, (r) => {
+    const b = []; r.on('data', (d) => b.push(d)); r.on('end', () => ok({ h: r.headers, body: Buffer.concat(b) }));
+  }).on('error', ko));
+  const plain = await get('/style.css');
+  assert.equal(plain.h['content-encoding'], undefined);
+  for (const [enc, un] of [['br', zlib.brotliDecompressSync], ['gzip', zlib.gunzipSync]]) {
+    for (let i = 0; i < 2; i++) { // la deuxième fois vient du cache
+      const r = await get('/style.css', enc);
+      assert.equal(r.h['content-encoding'], enc);
+      assert.equal(r.h['content-type'], 'text/css; charset=utf-8');
+      assert.ok(un(r.body).equals(plain.body));
+      assert.ok(r.body.length < plain.body.length / 2);
+    }
+  }
+  const font = await get('/fonts/pixelify-sans-latin-wght-normal.woff2', 'br');
+  assert.equal(font.h['content-type'], 'font/woff2');
+  assert.equal(font.h['content-encoding'], undefined);
+});

@@ -1,0 +1,22 @@
+html, body { margin: 0; height: 100%; background: var(--c-nuit0, #0b0d1c); overflow: hidden; }
+.stage { position: fixed; inset: 0; overflow: hidden; }
+.entete { position: fixed; left: 0; top: 0; z-index: 10; padding: calc(var(--u) * 2); display: flex; gap: calc(var(--u) * 2); align-items: center; pointer-events: none; }
+.entete > * { pointer-events: auto; }
+.tiroir { position: fixed; z-index: 20; right: var(--u); top: var(--u); bottom: var(--u); width: 23rem; display: flex; flex-direction: column; }
+.tiroir-corps { overflow-y: auto; display: grid; gap: calc(var(--u) * 2.5); align-content: start; flex: 1; min-height: 0; padding: var(--px); scrollbar-color: var(--c-bois2) var(--c-nuit1); }
+.tiroir section { display: grid; gap: var(--u); }
+.rangee { display: flex; flex-wrap: wrap; gap: var(--u); align-items: center; }
+.des { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--px); }
+.des select { text-align: center; padding: 0; }
+.zone-main { position: fixed; left: 0; right: 23.5rem; bottom: 0; z-index: 10; pointer-events: none; }
+.plein .zone-main { right: 0; }
+.etat-moteur { font-size: .8125rem; color: var(--c-papier1); font-variant-numeric: tabular-nums; }
+#ouvrir { position: fixed; right: calc(var(--u) * 2); top: calc(var(--u) * 2); z-index: 15; }
+@media (max-width: 899px) {
+  .entete { padding: var(--u); }
+  .entete h1 { font-size: 1.5rem; }
+  .tiroir { left: 0; right: 0; width: auto; top: 22%; bottom: 0; }
+  .zone-main { right: 0; }
+  #ouvrir { right: var(--u); top: var(--u); }
+}
+.entete h1.plaque { color: var(--c-nuit0); font-size: 1.25rem; }

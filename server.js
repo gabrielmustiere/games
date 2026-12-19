@@ -9,6 +9,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 const GAMES = require('./games');
 const DEMOS = require('./games/demos');
@@ -180,6 +181,7 @@ const MIME = {
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
   '.json': 'application/json',
@@ -308,6 +310,19 @@ function cookie(req, name) {
   return null;
 }
 
+// Fichiers texte compressés une fois (Brotli, sinon gzip), gardés en mémoire tant que le fichier ne change pas.
+// Seuls les statiques passent ici : ni l'API ni les flux SSE.
+const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.svg', '.json']);
+const packed = new Map();
+function pack(full, data, encoding, done) {
+  const key = `${encoding}:${full}`;
+  const hit = packed.get(key);
+  if (hit && hit.src.equals(data)) return done(hit.out);
+  const end = (err, out) => { if (err) return done(null); packed.set(key, { src: data, out }); done(out); };
+  if (encoding === 'br') zlib.brotliCompress(data, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }, end);
+  else zlib.gzip(data, end);
+}
+
 function serveStatic(req, res, pathname) {
   // Les routes non-fichier renvoient l'app (SPA) : /, /s/CODE, /regles/JEU (règles en vidéo), /scene/JEU (décor seul)
   const spa = pathname === '/' || /^\/(s|regles|scene)\/[A-Za-z0-9]{1,16}\/?$/.test(pathname) || pathname === '/regles';
@@ -322,11 +337,16 @@ function serveStatic(req, res, pathname) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('404');
       return;
     }
-    res.writeHead(200, {
-      'Content-Type': MIME[path.extname(full)] || 'application/octet-stream',
-      'Cache-Control': 'no-cache',
+    const headers = { 'Content-Type': MIME[path.extname(full)] || 'application/octet-stream', 'Cache-Control': 'no-cache' };
+    const accept = String(req.headers['accept-encoding'] || '');
+    const encoding = /\bbr\b/.test(accept) ? 'br' : /\bgzip\b/.test(accept) ? 'gzip' : null;
+    if (!COMPRESSIBLE.has(path.extname(full))) return res.writeHead(200, headers).end(data);
+    headers.Vary = 'Accept-Encoding';
+    if (!encoding) return res.writeHead(200, headers).end(data);
+    pack(full, data, encoding, (out) => {
+      if (out) headers['Content-Encoding'] = encoding;
+      res.writeHead(200, headers).end(out || data);
     });
-    res.end(data);
   });
 }
 

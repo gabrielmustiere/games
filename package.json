@@ -10,7 +10,8 @@
     "test": "node --test test/",
     "vendor": "node tools/vendor-three.mjs",
     "measure": "node tools/measure.mjs",
-    "shots": "node tools/shots.mjs"
+    "shots": "node tools/shots.mjs",
+    "check:ui": "node tools/check.mjs"
   },
   "engines": {
     "node": ">=18"
