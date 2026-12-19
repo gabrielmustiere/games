@@ -31,7 +31,7 @@ export class TarotScene extends TrickScene {
       if (!k) { k = new Stack({ seed: p.id, radius: 0.2 }); place.scene.add(k.object); this.lives.set(p.id, k); }
       k.object.position.copy(inFront(s, s.i === 0 ? 2.75 : 2.35, s.i === 0 ? -0.8 : 1.45));
       const lives = Math.max(0, p.lives); if (k.count !== lives) k.set(lives, first ? null : place.anim);
-      if (!p.alive && !s.out) { s.out = true; place.setAway(s, true); }
+      if (!p.alive) place.setAway(s, true); // à refaire à chaque état : la table remet chacun droit
     }
     return r;
   }
