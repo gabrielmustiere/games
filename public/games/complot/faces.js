@@ -2,6 +2,7 @@
 import { C } from '../../engine/palette.js';
 import { pixmap } from '../../engine/pixmap.js';
 import { CARD, cardBase, cardBack } from '../../engine/props/card.js';
+import { bust, head } from '../common/portrait.js';
 
 export const BACK = cardBack({ fond: 'vin0', motif: 'vin1', filet: 'laiton' });
 const BG = { tresorier: 'feutre1', empoisonneuse: 'violet', corsaire: 'lune', alchimiste: 'orange', garde: 'nuit3', revenu: 'bois1', collecte: 'bois1', revolte: 'vin2' };
@@ -20,10 +21,6 @@ const big = (p, rows, x, y, k) => rows.forEach((row, j) => [...row].forEach((ch,
 const memo = new Map(); const once = (k, fn) => { if (!memo.has(k)) memo.set(k, fn()); return memo.get(k); };
 const copy = (src) => pixmap(src.w, src.h).blit(src, 0, 0);
 
-/** Épaules, à partir de la ligne y */
-function bust(p, y, c, dark) { [9, 13, 17, 19, 21, 22, 23, 23, 23, 23].forEach((w, j) => { const x = 15 - (w >> 1); p.rect(x, y + j, w, 1, C[c]).rect(x + w - Math.ceil(w / 4), y + j, Math.ceil(w / 4), 1, C[dark]); }); }
-/** Visage de face, lumière à gauche */
-function head(p, y, s, sd, { eye = 'nuit0', mouth = 'vin2' } = {}) { p.rect(11, y + 1, 9, 8, C[s]).rect(12, y, 7, 10, C[s]).rect(18, y + 1, 2, 8, C[sd]).rect(13, y + 10, 5, 2, C[sd]).set(13, y + 4, C[eye]).set(17, y + 4, C[eye]).set(15, y + 6, C[sd]).rect(14, y + 8, 3, 1, C[mouth]); }
 const PORTRAIT = {
   tresorier(p) {
     bust(p, 21, 'vin2', 'vin1'); p.rect(9, 22, 13, 2, C.papier0); for (let x = 10; x < 21; x += 2) p.set(x, 25 + (Math.abs(15 - x) < 3 ? 1 : 0), C.laiton); p.rect(14, 27, 3, 3, C.laiton);
