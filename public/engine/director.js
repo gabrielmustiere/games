@@ -32,7 +32,8 @@ export class Director {
       if (seen.has(id)) continue;
       this.actors.delete(id);
       const gone = () => { this.parent.remove(a.actor.object); a.actor.dispose?.(); };
-      if (exit && !instant) moves.push(this.move(a, exit(id, a.pose), {}).then(gone)); else { a.run?.stop(); gone(); }
+      const out = exit && !instant ? exit(id, a.pose) : null;
+      if (out) moves.push(this.move(a, out, {}).then(gone)); else { a.run?.stop(); gone(); }
     }
     this.engine.invalidate();
     return Promise.all(moves);

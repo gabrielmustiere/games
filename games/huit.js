@@ -124,44 +124,44 @@ function draw(s, p, k, rng) {
 
 function act(s, pid, a, rng = defaultRng) {
   const idx = s.players.findIndex((p) => p.id === pid);
-  assert(idx >= 0, 'TU NE JOUES PAS CETTE PARTIE');
+  assert(idx >= 0, 'Tu ne joues pas cette partie');
   const me = s.players[idx];
   const events = [];
 
   if (a.type === 'next') {
-    assert(s.phase === 'score', 'LA MANCHE N’EST PAS FINIE');
+    assert(s.phase === 'score', 'La manche n’est pas finie');
     startManche(s, rng);
     events.push({ type: 'manche', manche: s.manche });
     return events;
   }
-  assert(s.phase === 'play', 'PAS LE MOMENT');
+  assert(s.phase === 'play', 'Ce n’est pas le moment');
 
   // Hors tour : annoncer ou dénoncer
   if (a.type === 'announce') {
-    assert(me.hand.length === 1 || (me.hand.length === 2 && s.turn === idx), 'ON ANNONCE AVEC 1 CARTE (OU 2 AVANT DE JOUER)');
-    assert(!me.announced, 'DÉJÀ ANNONCÉ');
+    assert(me.hand.length === 1 || (me.hand.length === 2 && s.turn === idx), 'On annonce avec 1 carte (ou 2 avant de jouer)');
+    assert(!me.announced, 'Déjà annoncé');
     me.announced = true;
     events.push({ type: 'announce', pid });
     return events;
   }
   if (a.type === 'denounce') {
     const target = byId(s, a.target);
-    assert(target && target !== me, 'JOUEUR INCONNU');
-    assert(target.hand.length === 1 && !target.announced, 'TROP TARD OU DÉJÀ ANNONCÉ');
+    assert(target && target !== me, 'Joueur inconnu');
+    assert(target.hand.length === 1 && !target.announced, 'Trop tard, ou déjà annoncé');
     draw(s, target, 2, rng);
     events.push({ type: 'denounce', pid, target: target.id });
     return events;
   }
 
-  assert(s.turn === idx, 'CE N’EST PAS TON TOUR');
+  assert(s.turn === idx, 'Ce n’est pas ton tour');
 
   if (a.type === 'play') {
     const card = str(a.card);
-    assert(me.hand.includes(card), 'TU N’AS PAS CETTE CARTE');
-    assert(!s.drawn || card === s.drawn, 'POSE LA CARTE PIOCHÉE OU PASSE');
-    assert(canPlay(s, card), s.penalty > 0 ? `POSE UN 2 OU PIOCHE ${s.penalty}` : 'CETTE CARTE NE PASSE PAS');
+    assert(me.hand.includes(card), 'Tu n’as pas cette carte');
+    assert(!s.drawn || card === s.drawn, 'Pose la carte piochée ou passe');
+    assert(canPlay(s, card), s.penalty > 0 ? `Pose un 2 ou pioche ${s.penalty}` : 'Cette carte ne passe pas');
     const r = rankOf(card);
-    if (r === '8') assert(SUITS.includes(a.suit), 'CHOISIS UNE COULEUR');
+    if (r === '8') assert(SUITS.includes(a.suit), 'Choisis une couleur');
     me.hand = me.hand.filter((c) => c !== card);
     s.discard.push(card);
     s.suit = r === '8' ? a.suit : suitOf(card);
@@ -187,7 +187,7 @@ function act(s, pid, a, rng = defaultRng) {
   }
 
   if (a.type === 'draw') {
-    assert(!s.drawn, 'TU AS DÉJÀ PIOCHÉ');
+    assert(!s.drawn, 'Tu as déjà pioché');
     if (s.penalty > 0) {
       const got = draw(s, me, s.penalty, rng);
       events.push({ type: 'draw', pid, count: got.length, penalty: true });
@@ -205,14 +205,14 @@ function act(s, pid, a, rng = defaultRng) {
   }
 
   if (a.type === 'pass') {
-    assert(s.drawn, 'PIOCHE D’ABORD');
+    assert(s.drawn, 'Pioche d’abord');
     s.drawn = null;
     events.push({ type: 'pass', pid });
     s.turn = step(s, idx);
     return events;
   }
 
-  assert(false, 'ACTION INCONNUE');
+  assert(false, 'Action inconnue');
 }
 
 function endManche(s, winner, events) {

@@ -2,7 +2,7 @@
 
 À lire en premier pour reprendre le chantier sans contexte. Direction artistique et mode d'emploi du moteur : `ART_DIRECTION.md`.
 
-**Phase en cours : 3.** Les PR s'empilent : socle (n° 2) → coque (n° 3) → Tarot (n° 4) → Yams (n° 5) → Abysses → … Tarot validé par Gabriel (« reprends »), les autres jeux s'enchaînent, une PR par jeu.
+**Phase en cours : 3.** Les PR s'empilent : socle (n° 2) → coque (n° 3) → Tarot (n° 4) → Yams (n° 5) → Abysses (n° 6) → 8 américain → … Tarot validé par Gabriel (« reprends »), les autres jeux s'enchaînent, une PR par jeu.
 
 Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps réel, ni au modèle de données. Chaque phase se termine par un arrêt et un « go » de Gabriel.
 
@@ -30,11 +30,15 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
   - écran de sonar au centre, profondimètre et son sous-marin, missions toujours visibles, cartes révélées posées devant leur joueur ;
   - `public/games/common/` : bas de l'écran (`handdock.js`) et plis (`tricks.js`), partagés avec le Tarot ;
   - main sur deux rangs quand il resterait moins de 36 px visibles par carte.
+- **Phase 3, 8 américain** :
+  - talon, défausse, enseigne lumineuse (couleur demandée ou pénalité), flèches du sens de jeu sur le tapis ;
+  - cartes françaises (V, D, R) ; les quatre cartes spéciales portent leur effet sur un panneau de couleur ;
+  - les panneaux passent devant les bulles et les étiquettes, pour tous les jeux.
 
 ## Reste à faire
 
 - **Phase 3** — une PR par écran ou par jeu, dans cet ordre :
-  1. 8 américain, Minimax, Surchauffe, Dés menteurs, Néon, Palette, Complot, Mutinerie, Oracles, Fréquence.
+  1. Minimax, Surchauffe, Dés menteurs, Néon, Palette, Complot, Mutinerie, Oracles, Fréquence.
   2. Polish et suppression complète de l'ancien style.
 
 ## Décisions prises
@@ -53,7 +57,7 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
 ## Points ouverts
 
 - **Textes en capitales** : restent à réécrire, jeu par jeu, les messages d'erreur de `games/*.js` et les légendes des démos.
-- **Règles en vidéo** : les démos des 10 jeux restants visent les sélecteurs de l'ancienne interface ; à réécrire avec chaque jeu. Le cadrage (`focus`, `zoom`) ne sert plus.
+- **Règles en vidéo** : les démos des 9 jeux restants visent les sélecteurs de l'ancienne interface ; à réécrire avec chaque jeu. Le cadrage (`focus`, `zoom`) ne sert plus.
 - **Tarot, joueur absent** : comme avant la refonte, rien ne permet de jouer à sa place ; la partie attend ou s'abandonne. Le changer toucherait aux règles.
 - `test/symbols.test.js` vérifie Press Start 2P : à supprimer avec l'ancien style.
 
@@ -88,6 +92,10 @@ L'accueil actuel varie de 43 à 49 fps sur mobile bridé selon les passages. Le 
 | Abysses (phase 3) | JS gzip | CSS gzip | fps desktop | fps mobile ÷4 | Image, GPU compris |
 |---|---|---|---|---|---|
 | Partie à 3 | 223 Ko | 9 Ko | 60 | 60 | 1,6 ms desktop, 2,3 ms mobile |
+
+| 8 américain (phase 3) | JS gzip | CSS gzip | fps desktop | fps mobile ÷4 | Image, GPU compris |
+|---|---|---|---|---|---|
+| Partie à 2 | 223 Ko | 9 Ko | 60 | 60 | 1,8 ms desktop, 2,1 ms mobile |
 
 ## Commandes
 

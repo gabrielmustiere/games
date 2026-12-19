@@ -1,0 +1,15 @@
+/* 8 AMÉRICAIN — couleur demandée, pénalité, addition */
+.signe { width: calc(var(--px) * 9); height: calc(var(--px) * 9); image-rendering: pixelated; }
+.demande { display: inline-flex; align-items: center; gap: 6px; align-self: center; }
+.penalite { align-self: center; padding: 2px 8px; background: var(--c-vin2); color: var(--c-creme); font: 400 1.25rem/1.2 var(--titre); animation: clignote 1s steps(2) 3; }
+.inverse { color: var(--c-verre); font-weight: 700; }
+.btn.couleur { min-width: 60px; min-height: 56px; }
+.couleur .signe { width: calc(var(--px) * 12); height: calc(var(--px) * 12); }
+.crie { padding: 0 6px; background: var(--c-laiton); color: var(--c-nuit0); }
+.derniere { color: var(--c-orange); }
+.addition { justify-items: center; }
+.restes { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 17rem; }
+.restante { height: 26px; image-rendering: pixelated; }
+.addition .ecart { color: var(--c-feuille); }
+@container jeu (max-width: 699px) { .restes { max-width: 9rem; } .restante { height: 19.5px; } .manche .annonces { display: none; } .addition { padding: 0; } .addition .visage { display: none; } .results th, .results td { padding: 2px 5px; } }
+@container jeu (max-height: 479px) { .restes { max-width: 24rem; } }
