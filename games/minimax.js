@@ -13,23 +13,23 @@ const START_REVEAL = 2;
 
 const meta = {
   id: 'minimax',
-  name: 'MINIMAX',
+  name: 'Minimax',
   min: 2,
   max: 8,
-  pitch: '12 CARTES CACHÉES. VISE LE SCORE LE PLUS BAS.',
+  pitch: '12 cartes cachées. Vise le score le plus bas.',
   options: [
-    { key: 'limit', label: 'FIN À', min: 50, max: 200, step: 10, default: 100 },
+    { key: 'limit', label: 'Fin à', min: 50, max: 200, step: 10, default: 100 },
   ],
   rules: [
-    '132 CARTES DE -2 À 12. CHACUN A UNE GRILLE DE 12 CARTES CACHÉES (3 × 4).',
-    'DÉPART : CHACUN RETOURNE 2 CARTES. LE PLUS GROS TOTAL COMMENCE.',
-    'À TON TOUR : PRENDS LA CARTE DE LA DÉFAUSSE ET ÉCHANGE-LA AVEC UNE CARTE DE TA GRILLE (CACHÉE OU NON)…',
-    '…OU PIOCHE : ÉCHANGE LA CARTE PIOCHÉE, OU DÉFAUSSE-LA ET RETOURNE UNE DE TES CARTES CACHÉES.',
-    'LA CARTE REMPLACÉE VA SUR LA DÉFAUSSE, FACE VISIBLE.',
-    'UNE COLONNE DE 3 CARTES VISIBLES IDENTIQUES DISPARAÎT : ELLE VAUT 0.',
-    'QUAND QUELQU’UN A TOUT RETOURNÉ, LES AUTRES JOUENT UN DERNIER TOUR.',
-    'ON RETOURNE TOUT ET ON COMPTE. CELUI QUI A FERMÉ VOIT SES POINTS DOUBLÉS S’IL N’A PAS LE PLUS PETIT SCORE (ET UN SCORE POSITIF).',
-    'LA PARTIE S’ARRÊTE QUAND QUELQU’UN ATTEINT LA LIMITE. LE PLUS PETIT TOTAL GAGNE.',
+    '132 cartes de -2 à 12. Chacun a une grille de 12 cartes cachées (3 × 4).',
+    'Départ : chacun retourne 2 cartes. Le plus gros total commence.',
+    'À ton tour : prends la carte de la défausse et échange-la avec une carte de ta grille, cachée ou non…',
+    '…ou pioche : échange la carte piochée, ou défausse-la et retourne une de tes cartes cachées.',
+    'La carte remplacée va sur la défausse, face visible.',
+    'Une colonne de 3 cartes visibles identiques disparaît : elle vaut 0.',
+    'Quand quelqu’un a tout retourné, les autres jouent un dernier tour.',
+    'On retourne tout et on compte. Celui qui a fermé voit ses points doublés s’il n’a pas le plus petit score (et un score positif).',
+    'La partie s’arrête quand quelqu’un atteint la limite. Le plus petit total gagne.',
   ],
 };
 

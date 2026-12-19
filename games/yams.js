@@ -11,17 +11,17 @@ const BONUS = 35;
 
 const meta = {
   id: 'yams',
-  name: 'YAMS',
+  name: 'Yams',
   min: 1,
   max: 8,
-  pitch: '5 DÉS, 3 LANCERS, 13 CASES À REMPLIR.',
+  pitch: '5 dés, 3 lancers, 13 cases à remplir.',
   options: [],
   rules: [
-    '3 LANCERS PAR TOUR. CLIQUE SUR UN DÉ POUR LE GARDER.',
-    'INSCRIS TON RÉSULTAT DANS UNE CASE LIBRE (UN 0 SI ÇA NE COLLE PAS).',
-    '1 À 6 : SOMME DES DÉS DE CETTE VALEUR. 63+ = BONUS 35.',
-    'BRELAN, CARRÉ, CHANCE : SOMME DES 5 DÉS.',
-    'FULL 25 · PETITE SUITE (4) 30 · GRANDE SUITE (5) 40 · YAMS 50.',
+    '3 lancers par tour. Choisis les dés que tu gardes.',
+    'Inscris ton résultat dans une case libre (un 0 si ça ne colle pas).',
+    '1 à 6 : somme des dés de cette valeur. 63 ou plus : bonus de 35.',
+    'Brelan, carré, chance : somme des 5 dés.',
+    'Full 25 · petite suite (4) 30 · grande suite (5) 40 · yams 50.',
   ],
 };
 

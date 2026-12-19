@@ -10,21 +10,21 @@ const EXCUSE = 0; // carte 0 = l'Excuse, 1..21 = atouts
 
 const meta = {
   id: 'tarot',
-  name: 'TAROT AFRICAIN',
+  name: 'Tarot africain',
   min: 2,
   max: 5,
-  pitch: 'ANNONCE TES PLIS. À 1 CARTE, ELLE EST SUR TON FRONT.',
+  pitch: 'Annonce tes plis. À 1 carte, elle est sur ton front.',
   options: [
-    { key: 'lives', label: 'VIES', min: 1, max: 15, default: 5 },
-    { key: 'start', label: 'CARTES AU DÉPART', min: 1, max: 5, default: 5 },
+    { key: 'lives', label: 'Vies', min: 1, max: 15, default: 5 },
+    { key: 'start', label: 'Cartes au départ', min: 1, max: 5, default: 5 },
   ],
   rules: [
-    '22 CARTES : ATOUTS 1 À 21 + L’EXCUSE (0 OU 22, AU CHOIX).',
-    'CHACUN ANNONCE SON NOMBRE DE PLIS. LE DERNIER NE PEUT PAS FAIRE TOMBER LE TOTAL JUSTE.',
-    'LA PLUS FORTE CARTE REMPORTE LE PLI. PAS D’OBLIGATION DE MONTER.',
-    'UNE VIE PERDUE PAR PLI D’ÉCART. À 0 VIE, ÉLIMINÉ.',
-    'LES MANCHES DESCENDENT : 5, 4, 3, 2, 1 CARTE, PUIS ON RECOMMENCE.',
-    'À 1 CARTE : TU VOIS CELLES DES AUTRES, PAS LA TIENNE !',
+    '22 cartes : atouts 1 à 21, plus l’Excuse (0 ou 22, au choix).',
+    'Chacun annonce son nombre de plis. Le dernier ne peut pas faire tomber le total juste.',
+    'La plus forte carte remporte le pli. Pas d’obligation de monter.',
+    'Une vie perdue par pli d’écart. À 0 vie, on est éliminé.',
+    'Les manches descendent : 5, 4, 3, 2, 1 carte, puis on recommence.',
+    'À 1 carte, tu vois celles des autres, pas la tienne !',
   ],
 };
 

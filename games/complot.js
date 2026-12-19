@@ -18,7 +18,7 @@ const FORCED_AT = 10; // à 10 pièces ou plus en début de tour : révolte obli
 
 // claim : personnage annoncé (contestable) · blockers : qui peut contrer · blockRoles : avec quel personnage
 const ACTIONS = {
-  revenu: { name: 'REVENU', cost: 0, claim: null, target: false },
+  revenu: { name: 'Complot', cost: 0, claim: null, target: false },
   collecte: { name: 'COLLECTE', cost: 0, claim: null, target: false, blockers: 'all', blockRoles: ['tresorier'] },
   revolte: { name: 'RÉVOLTE', cost: 7, claim: null, target: true },
   impot: { name: 'IMPÔT', cost: 0, claim: 'tresorier', target: false },
@@ -32,18 +32,18 @@ const meta = {
   name: 'COMPLOT',
   min: 2,
   max: 6,
-  pitch: 'BLUFFE SUR TES PERSONNAGES, CONTESTE LES MENTEURS, SOIS LE DERNIER À LA COUR.',
+  pitch: 'Bluffe sur tes personnages, conteste les menteurs, sois le dernier à la cour.',
   options: [],
   rules: [
-    '2 PERSONNAGES CACHÉS (TES 2 INFLUENCES) ET 2 PIÈCES D’OR. LE DERNIER EN JEU GAGNE.',
-    'À TON TOUR, UNE ACTION. REVENU : +1. COLLECTE : +2. RÉVOLTE : PAIE 7, LA CIBLE PERD UNE INFLUENCE.',
-    'TRÉSORIER : IMPÔT +3. EMPOISONNEUSE : POISON (PAIE 3), LA CIBLE PERD UNE INFLUENCE.',
-    'CORSAIRE : PILLAGE, PRENDS 2 OR À LA CIBLE. ALCHIMISTE : TRANSMUTATION, PIOCHE 2 CARTES ET GARDE CE QUE TU VEUX.',
-    'CONTRES : TRÉSORIER CONTRE LA COLLECTE. GARDE ROYAL CONTRE LE POISON. CORSAIRE OU ALCHIMISTE CONTRENT LE PILLAGE.',
-    'TU PEUX ANNONCER UN PERSONNAGE QUE TU N’AS PAS : C’EST DU BLUFF !',
-    'CONTESTER : SI L’AUTRE AVAIT LE PERSONNAGE, IL LE MONTRE, EN REPIOCHE UN, ET C’EST TOI QUI PERDS UNE INFLUENCE. SINON IL PERD UNE INFLUENCE ET SON COUP EST ANNULÉ.',
-    'PERDRE UNE INFLUENCE : TU RÉVÈLES UNE DE TES CARTES, AU CHOIX. 2 CARTES RÉVÉLÉES : ÉLIMINÉ.',
-    'À 10 PIÈCES OU PLUS, RÉVOLTE OBLIGATOIRE. L’OR DU POISON EST PERDU MÊME SI LE COUP ÉCHOUE.',
+    '2 personnages cachés (tes 2 influences) et 2 pièces d’or. Le dernier en jeu gagne.',
+    'À ton tour, une action. Revenu : +1. Collecte : +2. Révolte : paie 7, la cible perd une influence.',
+    'Trésorier : impôt +3. Empoisonneuse : poison (paie 3), la cible perd une influence.',
+    'Corsaire : pillage, prends 2 or à la cible. Alchimiste : transmutation, pioche 2 cartes et garde ce que tu veux.',
+    'Contres : Trésorier contre la collecte. Garde royal contre le poison. Corsaire ou Alchimiste contrent le pillage.',
+    'Tu peux annoncer un personnage que tu n’as pas : c’est du bluff !',
+    'Contester : si l’autre avait le personnage, il le montre, en repioche un, et c’est toi qui perds une influence. Sinon il perd une influence et son coup est annulé.',
+    'Perdre une influence : tu révèles une de tes cartes, au choix. 2 cartes révélées : éliminé.',
+    'À 10 pièces ou plus, révolte obligatoire. L’or du poison est perdu même si le coup échoue.',
   ],
 };
 
