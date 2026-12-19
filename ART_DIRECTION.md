@@ -83,6 +83,7 @@ Dans l'ordre (`engine/post/`) : g-buffer → contours et couleurs → lumières 
 | Main | `Hand` : mêmes images que sur la table, flèches ← → puis Entrée |
 | Messages | `message()`, `confirmDialog()` (remplace `confirm()`), `pin()` (colle un élément à un objet) |
 
+- Les annonces des joueurs font clignoter leur étiquette (`c.flash`) ; une parole brève s'affiche devant eux (`c.say`), jamais sur leur visage.
 - Focus : liseré `lune`, toujours visible. Cibles d'au moins 44 px.
 - Tout nouveau couple texte / fond s'ajoute à `TEXT_PAIRS` ; le test refuse moins de 4,5:1.
 - Un choix retenu est enfoncé **et** souligné de laiton : jamais la couleur seule.
@@ -103,15 +104,23 @@ Un seul moteur vit d'un écran à l'autre et montre un **lieu** à la fois (`eng
 
 L'habillage des tables (feutrine, forme, tapis, objets signature) est dans `games/dressings.js`.
 
-## Créer la scène d'un jeu
+## Porter un jeu
 
-Modèle du moteur seul : `public/dev/scene.js`.
+Exemple complet : `public/games/tarot/`. Le cadre commun (places, étiquettes, bulles, fin de partie) est dans `app/match.js`.
 
-1. Partir du `TablePlace` reçu ; `setInsets` indique la place prise par l'interface.
-2. Compléter l'habillage dans `games/dressings.js`, et les objets propres à la partie avec `build((b) => …)`.
-3. Asseoir les joueurs avec `seatAt(i, n, distance)` ; la place 0 est en bas, un peu en retrait. `inFront(place, r)` donne un point de la table devant eux.
-4. Décrire les objets mobiles à partir de l'état : `[{ id, pose, face, from, make }]`, puis `director.sync(liste)`. Le régisseur anime la différence ; même état, mêmes poses.
-5. Dés : `die.roll(anim, { from, to, value, seed })`, avec la valeur du serveur et une graine tirée du tour.
-6. Dessiner les faces de cartes en `Pixmap` : la même image sert à la table et à la main.
-7. Vérifier dans les quatre formats avec `npm run shots`, en lite, en mouvement réduit et au clavier.
-8. À la sortie, libérer ce que le jeu a ajouté au lieu.
+| Fichier | Rôle |
+|---|---|
+| `present.js` | Pur, sans DOM ni three : vue du serveur → statut, commandes, objets à poser. Testé sous Node. |
+| `faces.js` | Cartes et pièces dessinées en `Pixmap` : la même image sert à la table et à la main. |
+| `scene.js` | Objets → poses, confiées au régisseur (`Director`). |
+| `index.js` | `create(c)` → `{ update(view, events, { first }), tag(pid), recap(view), dispose() }`. |
+
+1. Compléter `games/dressings.js` si la table a besoin d'autres objets.
+2. Donner à chaque objet un identifiant stable (`c20` de la main au pli) : le régisseur anime la différence. Même état, mêmes poses. `first` : tout se pose d'un coup.
+3. Ne jamais montrer une valeur que le serveur n'a pas révélée. Le test de présentation le vérifie sur toutes les vues.
+4. Dés : `die.roll(anim, { from, to, value, seed })`, valeur du serveur, graine tirée du tour.
+5. Interface : `.manche` en haut, `.dock` en bas (commandes, statut, main). `c.inset({ top, bottom })` donne à la table la place qui reste. Les mises en page suivent la taille du cadre (`@container jeu`), pas celle de la fenêtre.
+6. Ce qui se lit sur la table existe aussi en texte (`.pli-texte`), visible sur téléphone couché.
+7. Règles en vidéo : légendes en casse normale et sélecteurs de la nouvelle interface dans `games/demos/<jeu>.js`. `c.anchor(nom, point)` rend un objet de la scène désignable (`[data-a="nom"]`).
+8. Passer les textes et erreurs de `games/<jeu>.js` en casse normale, sans toucher aux règles.
+9. Ajouter le jeu à `READY` dans `games/registry.js`, puis un contrôle de partie complète sur le modèle de `tools/check-tarot.mjs`.

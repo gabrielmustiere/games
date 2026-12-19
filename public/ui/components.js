@@ -60,21 +60,23 @@ export class Hand {
   }
   focus(i) { const list = [...this.root.querySelectorAll('button')]; list.forEach((b, k) => { b.tabIndex = k === i ? 0 : -1; }); list[i]?.focus(); }
   /** cards : [{ id, pix: Pixmap, label, playable }]. Le clavier garde sa place quand une carte part. */
-  sync(cards) {
+  sync(cards, { calm = false } = {}) {
+    this.root.classList.toggle('calme-main', calm); // pas ton tour : les cartes restent bien lisibles
     const list = [...this.root.querySelectorAll('button')];
     const had = list.indexOf(document.activeElement);
     this.count = cards.length;
     this.fit();
     this.root.replaceChildren(...cards.map((c, i) => el('li', {}, el('button', {
       type: 'button', class: 'carte', 'aria-label': c.label, 'aria-disabled': c.playable ? null : 'true', tabindex: i === Math.max(0, Math.min(had, cards.length - 1)) ? '0' : '-1',
-      onclick: () => { if (c.playable) this.onPlay(c.id); },
+      onclick: () => { if (c.playable) this.onPlay(c.id); }, ...Object.fromEntries(Object.entries(c.data || {}).map(([k, v]) => [`data-${k}`, String(v)])),
     }, el('img', { src: c.pix.toURL(), alt: '' })))));
     if (had >= 0 && cards.length) this.focus(Math.min(had, cards.length - 1));
   }
 }
 
 let box = null;
-export function message(text, ms = 2600) {
+export function message(raw, ms = 2600) {
+  const text = String(raw).replace(/ ([!?:;»])/g, '\u00a0$1'); // jamais de ponctuation seule à la ligne
   box ??= document.body.appendChild(el('div', { class: 'messages', role: 'status', 'aria-live': 'polite' }));
   const m = el('div', { class: 'plaque message', text });
   box.append(m);
@@ -95,15 +97,16 @@ export function confirmDialog({ title, text, yes = 'Continuer', no = 'Annuler', 
   });
 }
 
-/** Colle un élément du DOM à un point de la scène, sans le laisser sortir de l'écran. `place` : un lieu du moteur */
-export function pin(place, element, point) {
-  const { engine } = place; let w = 0; let h = 0; let last = '';
+/** Colle un élément du DOM à un point de la scène, sans le laisser sortir de l'écran.
+    place : un lieu du moteur ; top() : hauteur à ne pas dépasser, en pixels */
+export function pin(place, element, point, { top = () => 4 } = {}) {
+  const { engine } = place; const box = element.parentElement; let w = 0; let h = 0; let last = '';
   const size = new ResizeObserver(() => { w = element.offsetWidth; h = element.offsetHeight; place.invalidate(); });
   size.observe(element);
   const off = place.onFrame(() => {
     const p = engine.toScreen(point);
-    const x = Math.round(Math.max(4, Math.min(engine.host.clientWidth - w - 4, p.x - w / 2)));
-    const y = Math.round(Math.max(4, Math.min(engine.host.clientHeight - h - 4, p.y - h)));
+    const x = Math.round(Math.max(4, Math.min((box.clientWidth || engine.host.clientWidth) - w - 4, p.x - w / 2)));
+    const y = Math.round(Math.max(top(), Math.min((box.clientHeight || engine.host.clientHeight) - h - 4, p.y - h)));
     const t = `translate(${x}px, ${y}px)`;
     if (t !== last) element.style.transform = last = t;
   });

@@ -19,13 +19,15 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
   - `public/app/` (aiguillage dans `main.js`), `public/games/registry.js` et `dressings.js` ;
   - champ `look` côté serveur, accordé par Gabriel : `stream?look=`, `rename { look }`, `players[].look` ;
   - noms, accroches, options et règles des 13 jeux en casse normale.
+- **Phase 3, Tarot africain (jeu pilote)** — en attente du « ok » de Gabriel :
+  - cadre commun `app/match.js`, jeu `games/tarot/`, règles en vidéo `app/rules.js` ;
+  - scénario réécrit en casse normale, avec les repères de la nouvelle interface.
 
 ## Reste à faire
 
 - **Phase 3** — une PR par écran ou par jeu, dans cet ordre :
-  1. Jeu pilote : Tarot africain. Captures, puis « ok » attendu avant de généraliser.
-  2. Yams, Abysses, 8 américain, Minimax, Surchauffe, Dés menteurs, Néon, Palette, Complot, Mutinerie, Oracles, Fréquence.
-  3. Polish et suppression complète de l'ancien style.
+  1. Yams, Abysses, 8 américain, Minimax, Surchauffe, Dés menteurs, Néon, Palette, Complot, Mutinerie, Oracles, Fréquence.
+  2. Polish et suppression complète de l'ancien style.
 
 ## Décisions prises
 
@@ -43,7 +45,8 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
 ## Points ouverts
 
 - **Textes en capitales** : restent à réécrire, jeu par jeu, les messages d'erreur de `games/*.js` et les légendes des démos.
-- **Règles en vidéo** : 865 directives de `games/demos/*.js` visent des sélecteurs CSS de l'ancienne interface ; à réécrire avec chaque jeu.
+- **Règles en vidéo** : les démos des 12 jeux restants visent les sélecteurs de l'ancienne interface ; à réécrire avec chaque jeu. Le cadrage (`focus`, `zoom`) ne sert plus.
+- **Tarot, joueur absent** : comme avant la refonte, rien ne permet de jouer à sa place ; la partie attend ou s'abandonne. Le changer toucherait aux règles.
 - `test/symbols.test.js` vérifie Press Start 2P : à supprimer avec l'ancien style.
 
 ## Mesures
@@ -66,7 +69,14 @@ L'accueil actuel varie de 43 à 49 fps sur mobile bridé selon les passages. Le 
 |---|---|---|---|---|---|
 | La salle | 199 Ko | 5 Ko | 60 | 60 | 3,4 ms desktop, 3,2 ms mobile |
 
+| Tarot africain (phase 3) | JS gzip | CSS gzip | fps desktop | fps mobile ÷4 | Image, GPU compris |
+|---|---|---|---|---|---|
+| Partie | 220 Ko, dont 12 pour le jeu | 8 Ko | 60 | 60 | 2,5 ms desktop, 2,2 ms mobile |
+
 ## Commandes
+
+- `npm run check:tarot` : partie complète à deux navigateurs (souris, clavier, mouvement réduit), revanche, spectateur, abandon, règles en vidéo.
+- `node tools/tarot-shots.mjs dossier tous` : captures d'une vraie partie à 4.
 
 - `npm run check:app` : parcours complet à deux joueurs, de la salle à l'ancienne page et retour.
 - `npm run shots:app -- dossier formats` : captures des écrans hors jeu.
