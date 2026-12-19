@@ -46,9 +46,10 @@ function geometry(size) {
 const halfHeight = (q, s) => { const m = new Matrix4().makeRotationFromQuaternion(q).elements; return (Math.abs(m[1]) + Math.abs(m[5]) + Math.abs(m[9])) * s; };
 
 export class Die {
-  constructor({ value = 1, size = DIE, couleurs } = {}) {
+  /** faces : six dessins de 14 × 14, à la place des points */
+  constructor({ value = 1, size = DIE, couleurs, faces = null } = {}) {
     const strip = pixmap(N * 6, N);
-    for (let v = 1; v <= 6; v++) strip.blit(dieFace(v, couleurs), (v - 1) * N, 0);
+    for (let v = 1; v <= 6; v++) strip.blit(faces?.[v - 1] || dieFace(v, couleurs), (v - 1) * N, 0);
     this.size = size;
     this.object = asMesh(geometry(size), material({ map: texture(strip) }));
     this.value = value;

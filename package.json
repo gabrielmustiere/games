@@ -1,7 +1,7 @@
 {
   "name": "pixel-table",
   "version": "1.2.1",
-  "description": "Salon de jeux de société en ligne (13 jeux de cartes, de dés, de mots et de bluff), synchronisé en temps réel, en pixel art isométrique.",
+  "description": "Salon de jeux de société en ligne (14 jeux de cartes, de dés, de mots et de bluff), synchronisé en temps réel, en pixel art isométrique.",
   "main": "server.js",
   "private": true,
   "scripts": {

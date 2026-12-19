@@ -1,6 +1,6 @@
 # PIXEL TABLE 🃏
 
-Un salon de 13 jeux de société à plusieurs dans le navigateur, dans le même esprit que Pixel Roll. On ouvre un salon, on partage le lien, et tout le monde joue en temps réel. On peut enchaîner plusieurs jeux avec les mêmes potes.
+Un salon de 14 jeux de société à plusieurs dans le navigateur, dans le même esprit que Pixel Roll. On ouvre un salon, on partage le lien, et tout le monde joue en temps réel. On peut enchaîner plusieurs jeux avec les mêmes potes.
 
 Le salon est une **salle de jeux, la nuit**, vue en isométrique : des lampes chaudes sur les tables, la lune par la fenêtre, un chat qui dort. Chaque jeu est une table de cette salle, avec ses pièces, ses cartes et ses gestes. Chaque jeu s'apprend en regardant ses **règles en vidéo**, jouées sur la vraie table. Tout est dessiné par le code : aucun fichier image.
 
@@ -34,14 +34,15 @@ npm test             # tests des règles et du serveur (node:test)
 | **Mutinerie** | 5‑10 | Rôles cachés sur un navire : les loyaux veulent réussir 3 expéditions, les mutins les saboter. Vote des équipages, sabotages anonymes, et une vigie qui connaît les mutins. |
 | **Néon** | 1‑8 | Roll & write : 4 tubes à allumer de gauche à droite avec les dés. Tout le monde joue à chaque lancer. On ferme un tube après 5 cases, la partie s'arrête à 2 tubes fermés ou 4 pénalités. |
 | **Palette** | 2‑4 | On prend des pigments dans des pots, on les range sur ses lignes de préparation, et chaque ligne complète peint une case de sa fresque. Points d'adjacence, malus du sol, bonus de fin. |
+| **Piment** | 3‑8 | Jeu de plis à pénalités : 4 couleurs de 1 à 10 et 20 piments de 1 à 20, sans atout. On refile des cartes à son voisin à l'aveugle, puis le dé désigne le Piment du diable (un 7 qui vaut 40). Chaque piment ramassé coûte sa valeur, le plus petit total gagne. |
 
-Options réglables dans le salon : vies et cartes de départ (tarot), taille de la main et limite de points (8 américain), fin de partie (Minimax, Surchauffe, Abysses), nombre de dés, Pile et palifico (Dés menteurs), mode et manches (Fréquence), vigie (Mutinerie).
+Options réglables dans le salon : vies et cartes de départ (tarot), taille de la main et limite de points (8 américain), fin de partie (Minimax, Surchauffe, Abysses), nombre de dés, Pile et palifico (Dés menteurs), mode et manches (Fréquence), vigie (Mutinerie), fin par manches ou par points (Piment).
 
 Un joueur hors ligne ne bloque pas la partie (sauf au Tarot, où elle attend ou s'abandonne) : un bouton permet de le faire jouer (ou passer) à sa place. Un joueur n'est considéré absent qu'après 20 secondes sans onglet ouvert : une page rechargée ou un téléphone en veille ne laisse pas les autres jouer à sa place. Les mécaniques s'inspirent de jeux connus, mais les noms, thèmes et visuels sont originaux.
 
 ## La salle
 
-- **Accueil** : treize tables habillées. La caméra plonge vers celle qu'on choisit.
+- **Accueil** : quatorze tables habillées. La caméra plonge vers celle qu'on choisit.
 - **Avatar** : « Qui es-tu ? » compose un personnage (peau, coiffure, habit, accessoire), assis ensuite autour des tables.
 - **Réglages** : sons, ambiance (le feu, la mer, la pluie… coupée par défaut), qualité d'image, mouvement réduit.
 - **Qualité** : l'image passe seule en version allégée si l'appareil peine. Sans WebGL, la salle n'est pas dessinée mais l'interface permet de tout jouer.

@@ -5,7 +5,7 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 ## [Unreleased]
 
 ### ✨ Fonctionnel
-- **La salle de jeux de nuit** — nouvel accueil isométrique : 13 tables habillées, la caméra plonge vers celle qu'on choisit.
+- **La salle de jeux de nuit** — nouvel accueil isométrique : 14 tables habillées, la caméra plonge vers celle qu'on choisit.
 - **Avatar au choix** — « Qui es-tu ? » compose un personnage, assis ensuite autour des tables et visible des autres.
 - **Tarot africain refait** — cartes à masques distribuées et retournées sur la table, carte tenue sur le front, vies en perles de laiton, et règles en vidéo jouées à la nouvelle table.
 - **Yams refait** — gobelet, piste et réglette de laiton pour les dés gardés, carnets de tous les joueurs à côté de la table, règles en vidéo rejouées.
@@ -20,9 +20,11 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 - **Mutinerie refait** — carte marine et navire sur la table, votes en jetons, cartes d'expédition mélangées puis retournées, rôle secret caché par défaut, journal de bord.
 - **Oracles refait** — grimoire de 25 tablettes, grille lisible en un coup d'œil, un emblème par guilde, indice vérifié pendant la saisie, liste des indices donnés.
 - **Fréquence refait** — un vieux poste de radio sur la table, une réglette à glisser du doigt, secteurs qui s'ouvrent à la révélation, journal d'antenne.
+- **Piment** — nouveau jeu de plis à pénalités, de 3 à 8 joueurs (proposé par Romain Gautier) : un gril qui chauffe avec les points du pli, le dé du Piment du diable, 20 piments à refiler aux autres.
+- **Mains serrées** — la carte survolée ne recouvre plus sa voisine : la souris n'en saute plus aucune.
 - **Ambiance sonore** — le feu dans la salle, la mer, la pluie ou la friture selon la table ; coupée par défaut, dans les réglages.
 - **Sans carte graphique** — la salle n'est plus dessinée mais tout reste jouable, au lieu de l'ancienne interface.
-- **Plus lisible pour tous** — contrastes, noms des commandes, taille des cibles et focus vérifiés pendant des parties entières des treize jeux.
+- **Plus lisible pour tous** — contrastes, noms des commandes, taille des cibles et focus vérifiés pendant des parties entières des quatorze jeux.
 - **Salon d'attente** — les chaises se remplissent quand les joueurs arrivent.
 
 ### 🔧 Technique

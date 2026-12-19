@@ -95,7 +95,7 @@ test('salon : deux joueurs, apparence partagée, partie de 8 américain, mains s
 
 test('catalogue : chaque jeu garde son nom, et les actions de Complot les leurs', async () => {
   const games = await fetch(base + '/api/games').then((r) => r.json());
-  assert.deepEqual(games.map((g) => g.name), ['Tarot africain', '8 américain', 'Yams', 'Minimax', 'Surchauffe', 'Oracles', 'Dés menteurs', 'Fréquence', 'Abysses', 'Complot', 'Mutinerie', 'Néon', 'Palette']);
+  assert.deepEqual(games.map((g) => g.name), ['Tarot africain', '8 américain', 'Yams', 'Minimax', 'Surchauffe', 'Oracles', 'Dés menteurs', 'Fréquence', 'Abysses', 'Complot', 'Mutinerie', 'Néon', 'Palette', 'Piment']);
   const source = require('node:fs').readFileSync(require.resolve('../games/complot.js'), 'utf8');
   assert.match(source, /revenu: \{ name: 'revenu'/i);
 });

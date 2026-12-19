@@ -1,0 +1,21 @@
+/* PIMENT — Piment du diable, écart, braises */
+.epice { height: calc(var(--px) * 13); image-rendering: pixelated; flex: none; }
+.sept { display: inline-flex; align-items: center; align-self: center; gap: 6px; padding: 2px 6px 2px 2px; background: var(--c-vin1); color: var(--c-lueur); font-weight: 700; }
+.manche:has(.sept) { align-items: center; }
+.resultats > .discret { margin: 0; text-align: center; }
+.sept b { font: 400 1.125rem/1 var(--titre); color: var(--c-creme); }
+.diable { width: calc(var(--px) * 9); height: calc(var(--px) * 9); image-rendering: pixelated; vertical-align: middle; margin-left: 6px; }
+.etiquette-joueur .diable, .moi .diable { width: 18px; height: 18px; margin-left: 4px; }
+.donnees { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 4px var(--u); background: var(--c-nuit0); }
+.a-donne { color: var(--c-feuille); font-weight: 700; }
+.carte[data-diable] img { outline: var(--px) solid var(--c-orange); outline-offset: calc(var(--px) * -1); }
+.carte[data-diable] .note { background: var(--c-orange); }
+.carte[aria-pressed="true"] img { outline: var(--px) solid var(--c-laiton); outline-offset: calc(var(--px) * -1); }
+.results .tete-de-course b { color: var(--c-feuille); }
+/* une main de vingt cartes prend toute la largeur : mes points passent au-dessus */
+@container jeu (min-width: 700px) { .piment .moi { bottom: calc(100% + var(--u)); } }
+/* à six et plus, les cartes du pli sont serrées : on les écrit */
+.pli-texte.montre { position: static; width: auto; height: auto; clip-path: none; max-width: min(94%, 62rem); padding: 2px var(--u); background: var(--c-nuit0); text-align: center; text-wrap: balance; }
+.pli-texte.montre:empty { display: none; }
+@container jeu (max-width: 699px) { .pli-texte.montre { font-size: .9375rem; line-height: 1.35; } .foule .etiquette-joueur .donneur { display: none; } .epice { height: 26px; } .sept span { display: none; } .sept { padding: 0 6px 0 2px; } .moi { align-items: center; } }
+@container jeu (max-height: 479px) { .foule .etiquette-joueur .donneur { display: none; } .piment .moi { display: flex; align-items: center; gap: var(--u); padding: 2px var(--u); border: 0; } .pli-texte.montre { font-size: .875rem; } .epice { height: 26px; } .sept span { display: none; } }
