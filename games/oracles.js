@@ -1,5 +1,5 @@
 // ORACLES
-// Deux guildes de mages (SOLEIL et LUNE) se disputent un grimoire de 25 mots.
+// Deux guildes de mages (Soleil et Lune) se disputent un grimoire de 25 mots.
 // Chaque guilde a un oracle, le seul à voir quels mots sont ses runes.
 // L'oracle donne un indice d'un seul mot et un nombre ; sa guilde révèle des mots.
 // Bon mot : on continue (nombre + 1 essais max). Mot neutre ou adverse : fin du tour.
@@ -8,29 +8,29 @@ const { defaultRng, shuffle, assert, cleanText, fold, num, str } = require('./co
 const WORDS = require('./data/oracles-mots');
 
 const TEAMS = ['sun', 'moon'];
-const TEAM_NAME = { sun: 'SOLEIL', moon: 'LUNE' };
+const TEAM_NAME = { sun: 'Soleil', moon: 'Lune' };
 const other = (t) => (t === 'sun' ? 'moon' : 'sun');
 const INF = 'inf';
 
 const meta = {
   id: 'oracles',
-  name: 'ORACLES',
+  name: 'Oracles',
   min: 4,
   max: 10,
-  pitch: 'DEUX GUILDES DE MAGES. UN INDICE, UN NOMBRE, ET GARE AU MOT MAUDIT.',
+  pitch: 'Deux guildes de mages. Un indice, un nombre, et gare au mot maudit.',
   options: [],
   rules: [
-    'DEUX GUILDES : SOLEIL ET LUNE. CHACUNE A UN ORACLE, LES AUTRES SONT SES MAGES.',
-    'LE GRIMOIRE : 25 MOTS. 9 RUNES POUR LA GUILDE QUI COMMENCE, 8 POUR L’AUTRE, 7 NEUTRES, 1 MAUDIT.',
-    'SEULS LES ORACLES VOIENT À QUI APPARTIENT CHAQUE MOT.',
-    'À SON TOUR, L’ORACLE DONNE UN INDICE : UN SEUL MOT + UN NOMBRE (0 À 9 OU ∞).',
-    'L’INDICE NE PEUT PAS ÊTRE UN MOT DE LA GRILLE, NI EN CONTENIR UN, NI Y ÊTRE CONTENU.',
-    'LES MAGES CLIQUENT UN MOT POUR LE POINTER, PUIS RECLIQUENT POUR LE RÉVÉLER.',
-    'BONNE RUNE : ON CONTINUE, JUSQU’À NOMBRE + 1 ESSAIS (ILLIMITÉ AVEC 0 OU ∞).',
-    'MOT NEUTRE OU RUNE ADVERSE : FIN DU TOUR. LA RUNE ADVERSE COMPTE POUR L’ADVERSAIRE.',
-    'MOT MAUDIT : LA GUILDE PERD AUSSITÔT.',
-    'ON PEUT PASSER APRÈS AU MOINS UN MOT RÉVÉLÉ.',
-    'LA PREMIÈRE GUILDE DONT TOUTES LES RUNES SONT RÉVÉLÉES GAGNE.',
+    'Deux guildes : Soleil et Lune. Chacune a un oracle, les autres sont ses mages.',
+    'Le grimoire : 25 mots. 9 runes pour la guilde qui commence, 8 pour l’autre, 7 neutres, 1 maudit.',
+    'Seuls les oracles voient à qui appartient chaque mot.',
+    'À son tour, l’oracle donne un indice : un seul mot et un nombre (0 à 9 ou ∞).',
+    'L’indice ne peut pas être un mot de la grille, ni en contenir un, ni y être contenu.',
+    'Les mages choisissent un mot pour le pointer, puis une seconde fois pour le révéler.',
+    'Bonne rune : on continue, jusqu’à nombre + 1 essais (illimité avec 0 ou ∞).',
+    'Mot neutre ou rune adverse : fin du tour. La rune adverse compte pour l’adversaire.',
+    'Mot maudit : la guilde perd aussitôt.',
+    'On peut passer après au moins un mot révélé.',
+    'La première guilde dont toutes les runes sont révélées gagne.',
   ],
 };
 
@@ -90,17 +90,17 @@ function teamsReady(s) {
 
 // Raison qui interdit un indice (null si valide)
 function clueProblem(s, word) {
-  if (!word) return 'ÉCRIS UN INDICE';
-  if (/\s/.test(word)) return 'UN SEUL MOT, SANS ESPACE';
-  if (!/^[\p{L}\p{N}'’-]+$/u.test(word)) return 'LETTRES SEULEMENT';
+  if (!word) return 'Écris un indice';
+  if (/\s/.test(word)) return 'Un seul mot, sans espace';
+  if (!/^[\p{L}\p{N}'’-]+$/u.test(word)) return 'Lettres seulement';
   const f = wfold(word);
-  if (f.length < 2) return 'INDICE TROP COURT';
+  if (f.length < 2) return 'Indice trop court';
   for (let i = 0; i < 25; i++) {
     if (s.revealed[i]) continue;
     const w = wfold(s.words[i]);
-    if (f === w) return `INTERDIT : C’EST UN MOT DE LA GRILLE (${s.words[i]})`;
+    if (f === w) return `Interdit : c’est un mot de la grille (${s.words[i]})`;
     if ((w.length >= 3 && f.includes(w)) || (f.length >= 3 && w.includes(f))) {
-      return `INTERDIT : TROP PROCHE DE ${s.words[i]}`;
+      return `Interdit : trop proche de ${s.words[i]}`;
     }
   }
   return null;
@@ -145,14 +145,14 @@ function reveal(s, i, pid, events) {
 function act(s, pid, a, rng = defaultRng, env = {}) {
   const online = typeof env.online === 'function' ? env.online : () => true;
   const me = byId(s, pid);
-  assert(me, 'TU NE JOUES PAS CETTE PARTIE');
-  assert(s.phase !== 'over', 'PARTIE TERMINÉE');
+  assert(me, 'Tu ne joues pas cette partie');
+  assert(s.phase !== 'over', 'Partie terminée');
   const events = [];
 
   // --- Composition des guildes ---
   if (a.type === 'team') {
-    assert(s.phase === 'teams', 'LES GUILDES SONT DÉJÀ FORMÉES');
-    assert(TEAMS.includes(a.team), 'GUILDE INCONNUE');
+    assert(s.phase === 'teams', 'Les guildes sont déjà formées');
+    assert(TEAMS.includes(a.team), 'Guilde inconnue');
     if (me.team === a.team) return events;
     const old = me.team;
     me.team = a.team;
@@ -162,17 +162,17 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     return events;
   }
   if (a.type === 'oracle') {
-    assert(s.phase === 'teams', 'LES GUILDES SONT DÉJÀ FORMÉES');
-    assert(s.oracles[me.team] !== pid, 'TU ES DÉJÀ L’ORACLE');
+    assert(s.phase === 'teams', 'Les guildes sont déjà formées');
+    assert(s.oracles[me.team] !== pid, 'Tu es déjà l’oracle');
     s.oracles[me.team] = pid;
     events.push({ type: 'oracle', pid, team: me.team });
     return events;
   }
   if (a.type === 'go') {
-    assert(s.phase === 'teams', 'LA PARTIE A DÉJÀ COMMENCÉ');
+    assert(s.phase === 'teams', 'La partie a déjà commencé');
     for (const t of TEAMS) {
-      assert(members(s, t).length >= 2, `IL FAUT AU MOINS 2 MAGES CHEZ ${TEAM_NAME[t]}`);
-      assert(s.oracles[t], `IL MANQUE UN ORACLE CHEZ ${TEAM_NAME[t]}`);
+      assert(members(s, t).length >= 2, `Il faut au moins 2 mages chez ${TEAM_NAME[t]}`);
+      assert(s.oracles[t], `Il manque un oracle chez ${TEAM_NAME[t]}`);
     }
     s.phase = 'clue';
     s.turn = s.start;
@@ -183,14 +183,14 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
 
   // --- Oracle absent : un mage connecté de la guilde prend sa place ---
   if (a.type === 'replace') {
-    assert(s.phase === 'clue' || s.phase === 'guess', 'PAS LE MOMENT');
+    assert(s.phase === 'clue' || s.phase === 'guess', 'Pas le moment');
     const team = TEAMS.includes(a.team) ? a.team : s.turn;
     const cur = s.oracles[team];
-    assert(!online(cur), 'L’ORACLE EST CONNECTÉ');
+    assert(!online(cur), 'L’oracle est connecté');
     // de préférence quelqu'un qui a déjà vu la clé (l'ancien oracle revenu) : aucun mage de plus ne la découvre
     const avail = members(s, team).filter((p) => p.id !== cur && online(p.id));
     const next = avail.find((p) => isSeer(s, p.id)) || avail[0];
-    assert(next, `PERSONNE DE CONNECTÉ CHEZ ${TEAM_NAME[team]}`);
+    assert(next, `Personne de connecté chez ${TEAM_NAME[team]}`);
     s.oracles[team] = next.id;
     if (!isSeer(s, next.id)) s.seers.push(next.id);
     if (s.pointed && s.pointed.pid === next.id) s.pointed = null;
@@ -200,13 +200,13 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
 
   // --- Indice ---
   if (a.type === 'clue') {
-    assert(s.phase === 'clue', 'PAS LE MOMENT DE DONNER UN INDICE');
-    assert(s.oracles[s.turn] === pid, s.oracles[me.team] === pid ? 'CE N’EST PAS LE TOUR DE TA GUILDE' : 'SEUL L’ORACLE DONNE L’INDICE');
+    assert(s.phase === 'clue', 'Pas le moment de donner un indice');
+    assert(s.oracles[s.turn] === pid, s.oracles[me.team] === pid ? 'Ce n’est pas le tour de ta guilde' : 'Seul l’oracle donne l’indice');
     const word = cleanText(a.word, 24).toLocaleUpperCase('fr-FR');
     const problem = clueProblem(s, word);
     assert(!problem, problem);
     const count = a.count === INF ? INF : num(a.count);
-    assert(count === INF || (Number.isInteger(count) && count >= 0 && count <= 9), 'NOMBRE : 0 À 9 OU ∞');
+    assert(count === INF || (Number.isInteger(count) && count >= 0 && count <= 9), 'Nombre : 0 à 9 ou ∞');
     s.clue = { word, count, max: count === INF || count === 0 ? null : count + 1, guesses: 0 };
     s.log.push({ team: s.turn, word, count, found: 0 });
     if (s.log.length > LOG_MAX) s.log.shift();
@@ -218,13 +218,13 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
 
   // --- Les mages pointent puis révèlent ---
   if (a.type === 'point') {
-    assert(s.phase === 'guess', s.phase === 'clue' ? 'ATTENDS L’INDICE DE L’ORACLE' : 'PAS LE MOMENT');
-    assert(me.team === s.turn, 'CE N’EST PAS LE TOUR DE TA GUILDE');
-    assert(s.oracles[me.team] !== pid, 'L’ORACLE NE CHOISIT PAS : IL A DÉJÀ PARLÉ');
-    assert(!isSeer(s, pid), 'TU AS VU LA CLÉ EN REMPLAÇANT L’ORACLE : TU NE PEUX PLUS DEVINER');
+    assert(s.phase === 'guess', s.phase === 'clue' ? 'Attends l’indice de l’oracle' : 'Pas le moment');
+    assert(me.team === s.turn, 'Ce n’est pas le tour de ta guilde');
+    assert(s.oracles[me.team] !== pid, 'L’oracle ne choisit pas : il a déjà parlé');
+    assert(!isSeer(s, pid), 'Tu as vu la clé en remplaçant l’oracle : tu ne peux plus deviner');
     const i = num(a.i);
-    assert(Number.isInteger(i) && i >= 0 && i < 25, 'MOT INCONNU');
-    assert(!s.revealed[i], 'MOT DÉJÀ RÉVÉLÉ');
+    assert(Number.isInteger(i) && i >= 0 && i < 25, 'Mot inconnu');
+    assert(!s.revealed[i], 'Mot déjà révélé');
     if (s.pointed && s.pointed.i === i) {
       reveal(s, i, pid, events);
       return events;
@@ -235,20 +235,20 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
   }
 
   if (a.type === 'pass') {
-    assert(s.phase === 'guess', 'PAS LE MOMENT');
+    assert(s.phase === 'guess', 'Pas le moment');
     // plus personne pour deviner (absents, ou tous ont vu la clé) : n'importe qui peut passer
     const absent = guessersOf(s, s.turn).every((p) => !online(p.id));
     if (!absent) {
-      assert(me.team === s.turn, 'CE N’EST PAS LE TOUR DE TA GUILDE');
-      assert(s.oracles[me.team] !== pid && !isSeer(s, pid), 'SEULS LES MAGES PEUVENT PASSER');
-      assert(s.clue.guesses >= 1, 'RÉVÈLE AU MOINS UN MOT AVANT DE PASSER');
+      assert(me.team === s.turn, 'Ce n’est pas le tour de ta guilde');
+      assert(s.oracles[me.team] !== pid && !isSeer(s, pid), 'Seuls les mages peuvent passer');
+      assert(s.clue.guesses >= 1, 'Révèle au moins un mot avant de passer');
     }
     events.push({ type: 'pass', pid, team: s.turn });
     endTurn(s, events, 'pass');
     return events;
   }
 
-  assert(false, 'ACTION INCONNUE');
+  assert(false, 'Action inconnue');
 }
 
 function view(s, pid) {

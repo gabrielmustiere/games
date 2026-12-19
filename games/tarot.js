@@ -10,21 +10,21 @@ const EXCUSE = 0; // carte 0 = l'Excuse, 1..21 = atouts
 
 const meta = {
   id: 'tarot',
-  name: 'TAROT AFRICAIN',
+  name: 'Tarot africain',
   min: 2,
   max: 5,
-  pitch: 'ANNONCE TES PLIS. À 1 CARTE, ELLE EST SUR TON FRONT.',
+  pitch: 'Annonce tes plis. À 1 carte, elle est sur ton front.',
   options: [
-    { key: 'lives', label: 'VIES', min: 1, max: 15, default: 5 },
-    { key: 'start', label: 'CARTES AU DÉPART', min: 1, max: 5, default: 5 },
+    { key: 'lives', label: 'Vies', min: 1, max: 15, default: 5 },
+    { key: 'start', label: 'Cartes au départ', min: 1, max: 5, default: 5 },
   ],
   rules: [
-    '22 CARTES : ATOUTS 1 À 21 + L’EXCUSE (0 OU 22, AU CHOIX).',
-    'CHACUN ANNONCE SON NOMBRE DE PLIS. LE DERNIER NE PEUT PAS FAIRE TOMBER LE TOTAL JUSTE.',
-    'LA PLUS FORTE CARTE REMPORTE LE PLI. PAS D’OBLIGATION DE MONTER.',
-    'UNE VIE PERDUE PAR PLI D’ÉCART. À 0 VIE, ÉLIMINÉ.',
-    'LES MANCHES DESCENDENT : 5, 4, 3, 2, 1 CARTE, PUIS ON RECOMMENCE.',
-    'À 1 CARTE : TU VOIS CELLES DES AUTRES, PAS LA TIENNE !',
+    '22 cartes : atouts 1 à 21, plus l’Excuse (0 ou 22, au choix).',
+    'Chacun annonce son nombre de plis. Le dernier ne peut pas faire tomber le total juste.',
+    'La plus forte carte remporte le pli. Pas d’obligation de monter.',
+    'Une vie perdue par pli d’écart. À 0 vie, on est éliminé.',
+    'Les manches descendent : 5, 4, 3, 2, 1 carte, puis on recommence.',
+    'À 1 carte, tu vois celles des autres, pas la tienne !',
   ],
 };
 
@@ -104,25 +104,25 @@ function nextInOrder(s, pid) {
 
 function act(s, pid, a, rng = defaultRng) {
   const me = byId(s, pid);
-  assert(me, 'TU NE JOUES PAS CETTE PARTIE');
+  assert(me, 'Tu ne joues pas cette partie');
   const events = [];
 
   if (a.type === 'next') {
-    assert(s.phase === 'score', 'LA MANCHE N’EST PAS FINIE');
+    assert(s.phase === 'score', 'La manche n’est pas finie');
     startRound(s, rng);
     events.push({ type: 'round', round: s.round, cards: s.cards });
     return events;
   }
 
-  assert(s.phase !== 'over', 'PARTIE TERMINÉE');
-  assert(s.turn === pid, 'CE N’EST PAS TON TOUR');
+  assert(s.phase !== 'over', 'Partie terminée');
+  assert(s.turn === pid, 'Ce n’est pas ton tour');
 
   if (a.type === 'bid') {
-    assert(s.phase === 'bid', 'PAS LE MOMENT D’ANNONCER');
+    assert(s.phase === 'bid', 'Ce n’est pas le moment d’annoncer');
     const bid = num(a.bid);
-    assert(Number.isInteger(bid) && bid >= 0 && bid <= s.cards, 'ANNONCE INVALIDE');
+    assert(Number.isInteger(bid) && bid >= 0 && bid <= s.cards, 'Annonce invalide');
     const f = forbiddenBid(s);
-    assert(bid !== f, `INTERDIT : LE TOTAL FERAIT ${s.cards}`);
+    assert(bid !== f, `Interdit : le total ferait ${s.cards}`);
     me.bid = bid;
     events.push({ type: 'bid', pid, bid });
     const last = s.order[s.order.length - 1];
@@ -146,9 +146,9 @@ function act(s, pid, a, rng = defaultRng) {
   }
 
   if (a.type === 'excuse') {
-    assert(s.phase === 'excuse', 'PAS LE MOMENT');
+    assert(s.phase === 'excuse', 'Ce n’est pas le moment');
     const v = num(a.as);
-    assert(v === 0 || v === 22, 'L’EXCUSE VAUT 0 OU 22');
+    assert(v === 0 || v === 22, 'L’Excuse vaut 0 ou 22');
     s.excuseAs = v;
     events.push({ type: 'excuse', pid, as: v });
     resolveBlind(s, events);
@@ -156,13 +156,13 @@ function act(s, pid, a, rng = defaultRng) {
   }
 
   if (a.type === 'play') {
-    assert(s.phase === 'play', 'PAS LE MOMENT DE JOUER');
+    assert(s.phase === 'play', 'Ce n’est pas le moment de jouer');
     const card = num(a.card);
-    assert(me.hand.includes(card), 'TU N’AS PAS CETTE CARTE');
+    assert(me.hand.includes(card), 'Tu n’as pas cette carte');
     let value = card;
     if (card === EXCUSE) {
       value = num(a.as);
-      assert(value === 0 || value === 22, 'CHOISIS : L’EXCUSE VAUT 0 OU 22');
+      assert(value === 0 || value === 22, 'Choisis : l’Excuse vaut 0 ou 22');
     }
     if (s.trickDone) {
       s.trick = [];
@@ -191,7 +191,7 @@ function act(s, pid, a, rng = defaultRng) {
     return events;
   }
 
-  assert(false, 'ACTION INCONNUE');
+  assert(false, 'Action inconnue');
 }
 
 function resolveBlind(s, events) {

@@ -9,6 +9,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 const GAMES = require('./games');
 const DEMOS = require('./games/demos');
@@ -70,7 +71,7 @@ function createRoom(gameId) {
     id,
     createdAt: Date.now(),
     lastActivity: Date.now(),
-    players: new Map(), // pid -> { id, name, conns, joinedAt, leftAt }
+    players: new Map(), // pid -> { id, name, look, conns, joinedAt, leftAt }
     game: gameOf(gameId) ? gameId : 'tarot', // jeu choisi dans le salon
     options: Object.fromEntries(Object.values(GAMES).map((g) => [g.meta.id, defaultOptions(g)])),
     match: null, // { n, game, seats: [pid], state }
@@ -95,8 +96,11 @@ function cleanName(name) {
     .replace(/[<>&"'`]/g, '') // les jeux insèrent les pseudos dans du HTML
     .trim()
     .slice(0, 16);
-  return n || 'JOUEUR';
+  return n || 'Joueur';
 }
+
+// Apparence de l'avatar : cinq petits nombres séparés par des tirets (voir public/engine/look.js), sinon rien
+const cleanLook = (v) => (typeof v === 'string' && /^\d{1,2}(-\d{1,2}){4}$/.test(v) ? v : '');
 
 function catalog() {
   return Object.values(GAMES).map((g) => g.meta);
@@ -139,6 +143,7 @@ function snapshot(room, pid) {
       .map((p) => ({
         id: p.id,
         name: p.name,
+        look: p.look,
         online: present(p),
         seated: seats.includes(p.id),
         voice: voiceOf(room, p.id),
@@ -180,6 +185,7 @@ const MIME = {
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
   '.json': 'application/json',
@@ -191,8 +197,8 @@ const SECURITY_HEADERS = {
   'Content-Security-Policy': [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     "img-src 'self' data:",
     "connect-src 'self'",
     "media-src 'self' blob:",
@@ -298,7 +304,7 @@ function clientIp(req) {
 
 const streamsByIp = new Map(); // ip -> flux SSE ouverts
 
-const tooMany = (res) => json(res, 429, { error: 'TROP DE REQUÊTES, RÉESSAIE DANS UN INSTANT' });
+const tooMany = (res) => json(res, 429, { error: 'Trop de requêtes, réessaie dans un instant' });
 
 function cookie(req, name) {
   for (const part of String(req.headers.cookie || '').split(';')) {
@@ -306,6 +312,19 @@ function cookie(req, name) {
     if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
   }
   return null;
+}
+
+// Fichiers texte compressés une fois (Brotli, sinon gzip), gardés en mémoire tant que le fichier ne change pas.
+// Seuls les statiques passent ici : ni l'API ni les flux SSE.
+const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.svg', '.json']);
+const packed = new Map();
+function pack(full, data, encoding, done) {
+  const key = `${encoding}:${full}`;
+  const hit = packed.get(key);
+  if (hit && hit.src.equals(data)) return done(hit.out);
+  const end = (err, out) => { if (err) return done(null); packed.set(key, { src: data, out }); done(out); };
+  if (encoding === 'br') zlib.brotliCompress(data, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }, end);
+  else zlib.gzip(data, end);
 }
 
 function serveStatic(req, res, pathname) {
@@ -322,30 +341,36 @@ function serveStatic(req, res, pathname) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('404');
       return;
     }
-    res.writeHead(200, {
-      'Content-Type': MIME[path.extname(full)] || 'application/octet-stream',
-      'Cache-Control': 'no-cache',
+    const headers = { 'Content-Type': MIME[path.extname(full)] || 'application/octet-stream', 'Cache-Control': 'no-cache' };
+    const accept = String(req.headers['accept-encoding'] || '');
+    const encoding = /\bbr\b/.test(accept) ? 'br' : /\bgzip\b/.test(accept) ? 'gzip' : null;
+    if (!COMPRESSIBLE.has(path.extname(full))) return res.writeHead(200, headers).end(data);
+    headers.Vary = 'Accept-Encoding';
+    if (!encoding) return res.writeHead(200, headers).end(data);
+    pack(full, data, encoding, (out) => {
+      if (out) headers['Content-Encoding'] = encoding;
+      res.writeHead(200, headers).end(out || data);
     });
-    res.end(data);
   });
 }
 
 function handleStream(req, res, room, url, ip) {
   // La clé arrive par cookie (posé par le client juste avant) : jamais dans l'URL, donc jamais dans les logs
   const key = cookie(req, 'pt_key');
-  if (!key || key.length < 16 || key.length > 128) return json(res, 400, { error: 'clé manquante' });
+  if (!key || key.length < 16 || key.length > 128) return json(res, 400, { error: 'Clé manquante' });
   if (!allow('stream', ip)) return tooMany(res);
   if ((streamsByIp.get(ip) || 0) >= MAX_STREAMS_PER_IP) return tooMany(res);
 
   const pid = pidFromKey(key);
   let player = room.players.get(pid);
   if (!player) {
-    if (room.players.size >= MAX_PLAYERS) return json(res, 403, { error: 'salon plein' });
-    player = { id: pid, name: cleanName(url.searchParams.get('name')), conns: 0, joinedAt: Date.now(), leftAt: 0 };
+    if (room.players.size >= MAX_PLAYERS) return json(res, 403, { error: 'Salon plein' });
+    player = { id: pid, name: cleanName(url.searchParams.get('name')), look: cleanLook(url.searchParams.get('look')), conns: 0, joinedAt: Date.now(), leftAt: 0 };
     room.players.set(pid, player);
   } else {
-    if (player.conns >= MAX_TABS) return json(res, 429, { error: 'TROP D’ONGLETS OUVERTS' });
+    if (player.conns >= MAX_TABS) return json(res, 429, { error: 'Trop d’onglets ouverts' });
     if (url.searchParams.get('name')) player.name = cleanName(url.searchParams.get('name'));
+    if (url.searchParams.has('look')) player.look = cleanLook(url.searchParams.get('look'));
   }
   const wasPresent = present(player);
 
@@ -399,7 +424,7 @@ function matchOpen(room) {
 function startMatch(room, by) {
   const game = gameOf(room.game);
   const seats = candidates(room).slice(0, game.meta.max);
-  if (seats.length < game.meta.min) throw new GameError(`IL FAUT AU MOINS ${game.meta.min} JOUEURS`);
+  if (seats.length < game.meta.min) throw new GameError(`Il faut au moins ${game.meta.min} joueurs`);
   // create() peut refuser (option incompatible avec le nombre de joueurs) : on numérote après
   const state = game.create(
     seats.map((p) => ({ id: p.id, name: p.name })),
@@ -419,19 +444,19 @@ async function handleAction(req, res, room, action) {
   }
   const pid = pidFromKey(keyOf(body));
   const player = room.players.get(pid);
-  if (!player) return json(res, 403, { error: 'rejoins le salon d’abord' });
+  if (!player) return json(res, 403, { error: 'Rejoins le salon d’abord' });
   // Jouer demande un onglet ouvert : on ne peut pas se faire passer pour absent tout en agissant
   if (action !== 'rename' && player.conns === 0) {
-    return json(res, 409, { error: 'TU ES DÉCONNECTÉ : RECHARGE LA PAGE' });
+    return json(res, 409, { error: 'Tu es déconnecté : recharge la page' });
   }
 
   try {
     switch (action) {
       case 'lobby': {
         // Choix du jeu et des options : seulement entre deux parties
-        if (matchOpen(room)) throw new GameError('UNE PARTIE EST EN COURS');
+        if (matchOpen(room)) throw new GameError('Une partie est en cours');
         if (body.game) {
-          if (!gameOf(body.game)) throw new GameError('JEU INCONNU');
+          if (!gameOf(body.game)) throw new GameError('Jeu inconnu');
           room.game = body.game;
         }
         if (body.options && typeof body.options === 'object') {
@@ -447,27 +472,27 @@ async function handleAction(req, res, room, action) {
       }
       case 'start': {
         // REVANCHE ou LANCER : le jeu choisi, avec les joueurs connectés
-        if (matchOpen(room)) throw new GameError('UNE PARTIE EST DÉJÀ EN COURS');
+        if (matchOpen(room)) throw new GameError('Une partie est déjà en cours');
         if (body.match != null && room.match && Number(body.match) !== room.match.n) {
-          throw new GameError('PARTIE DÉJÀ RELANCÉE');
+          throw new GameError('Partie déjà relancée');
         }
         startMatch(room, player);
         break;
       }
       case 'stop': {
         // ABANDONNER : retour au salon. Réservé aux joueurs assis, sauf s'il n'en reste aucun de présent
-        if (!room.match || Number(body.match) !== room.match.n) throw new GameError('PARTIE DÉJÀ TERMINÉE');
+        if (!room.match || Number(body.match) !== room.match.n) throw new GameError('Partie déjà terminée');
         const { seats } = room.match;
         const anySeated = seats.some((id) => present(room.players.get(id)));
-        if (!seats.includes(pid) && anySeated) throw new GameError('SEULS LES JOUEURS PEUVENT ARRÊTER LA PARTIE');
+        if (!seats.includes(pid) && anySeated) throw new GameError('Seuls les joueurs peuvent arrêter la partie');
         room.match = null;
         broadcast(room, 'events', { by: pid, list: [{ type: 'stop' }] });
         break;
       }
       case 'act': {
         const { match } = room;
-        if (!match || Number(body.match) !== match.n) throw new GameError('CETTE PARTIE EST TERMINÉE');
-        if (!match.seats.includes(pid)) throw new GameError('TU REGARDES CETTE PARTIE');
+        if (!match || Number(body.match) !== match.n) throw new GameError('Cette partie est terminée');
+        if (!match.seats.includes(pid)) throw new GameError('Tu regardes cette partie');
         const game = GAMES[match.game];
         const a = body.action && typeof body.action === 'object' && !Array.isArray(body.action) ? body.action : {};
         // env : ce que le jeu peut savoir du salon (qui est présent), pour ne pas rester bloqué sur un absent
@@ -481,7 +506,7 @@ async function handleAction(req, res, room, action) {
           match.state = backup;
           if (e instanceof GameError) throw e;
           console.error(`[${match.game}] action refusée sur exception`, e);
-          throw new GameError('ACTION INVALIDE');
+          throw new GameError('Action invalide');
         }
         if (game.isOver(match.state)) {
           const over = events.find((e) => e.type === 'over');
@@ -492,6 +517,7 @@ async function handleAction(req, res, room, action) {
       }
       case 'rename': {
         player.name = cleanName(body.name);
+        if (body.look !== undefined) player.look = cleanLook(body.look);
         break;
       }
       default:
@@ -520,7 +546,7 @@ async function handleVoice(req, res, room) {
   const inVoice = () => [...room.clients].filter((c) => c.voice);
   switch (body.type) {
     case 'join': {
-      if (!client.voice && inVoice().length >= MAX_VOICE) return json(res, 409, { error: `VOCAL PLEIN (${MAX_VOICE} MAX)` });
+      if (!client.voice && inVoice().length >= MAX_VOICE) return json(res, 409, { error: `Vocal plein (${MAX_VOICE} au maximum)` });
       client.voice = { muted: !!body.muted };
       const peers = inVoice()
         .filter((c) => c !== client)
@@ -537,13 +563,13 @@ async function handleVoice(req, res, room) {
       return json(res, 200, { ok: true });
     }
     case 'mute': {
-      if (!client.voice) return json(res, 409, { error: 'PAS DANS LE VOCAL' });
+      if (!client.voice) return json(res, 409, { error: 'Tu n’es pas dans le vocal' });
       client.voice.muted = !!body.muted;
       broadcastState(room);
       return json(res, 200, { ok: true });
     }
     case 'signal': {
-      if (!client.voice) return json(res, 409, { error: 'PAS DANS LE VOCAL' });
+      if (!client.voice) return json(res, 409, { error: 'Tu n’es pas dans le vocal' });
       const target = [...room.clients].find((c) => c.cid === body.to && c.voice);
       if (!target) return json(res, 404, { error: 'participant parti' });
       if (!body.data || typeof body.data !== 'object') return json(res, 400, { error: 'signal invalide' });
@@ -576,7 +602,7 @@ async function route(req, res) {
 
   if (pathname === '/api/rooms' && req.method === 'POST') {
     if (!allow('room', ip)) return tooMany(res);
-    if (rooms.size >= MAX_ROOMS) return json(res, 503, { error: 'trop de salons actifs' });
+    if (rooms.size >= MAX_ROOMS) return json(res, 503, { error: 'Trop de salons actifs' });
     const body = await readBody(req).catch(() => ({}));
     const r = createRoom(body.game);
     return json(res, 201, { id: r.id });
@@ -585,7 +611,7 @@ async function route(req, res) {
   const m = pathname.match(/^\/api\/rooms\/([A-Z0-9]{6})(?:\/([a-z-]+))?$/);
   if (m) {
     const room = rooms.get(m[1]);
-    if (!room) return allow('miss', ip) ? json(res, 404, { error: 'salon introuvable' }) : tooMany(res);
+    if (!room) return allow('miss', ip) ? json(res, 404, { error: 'Salon introuvable' }) : tooMany(res);
     const sub = m[2];
     if (!sub && req.method === 'GET') return json(res, 200, { id: room.id });
     if (sub === 'stream' && req.method === 'GET') return handleStream(req, res, room, url, ip);

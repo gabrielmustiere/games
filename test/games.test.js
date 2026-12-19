@@ -36,7 +36,7 @@ test('tarot : le dernier ne peut pas faire tomber le total juste', () => {
   tarot.act(s, p1, { type: 'bid', bid: 1 });
   tarot.act(s, p2, { type: 'bid', bid: 1 });
   assert.equal(tarot.view(s, last).forbidden, 1);
-  refused(() => tarot.act(s, last, { type: 'bid', bid: 1 }), /TOTAL/);
+  refused(() => tarot.act(s, last, { type: 'bid', bid: 1 }), /TOTAL/i);
   tarot.act(s, last, { type: 'bid', bid: 0 });
   assert.equal(s.phase, 'play');
 });
@@ -44,11 +44,11 @@ test('tarot : le dernier ne peut pas faire tomber le total juste', () => {
 test('tarot : pas son tour, pas sa carte', () => {
   const s = tarot.create(seats('a', 'b'), { start: 2 }, seeded());
   const [first, second] = s.order;
-  refused(() => tarot.act(s, second, { type: 'bid', bid: 0 }), /TOUR/);
+  refused(() => tarot.act(s, second, { type: 'bid', bid: 0 }), /TOUR/i);
   tarot.act(s, first, { type: 'bid', bid: 0 });
   tarot.act(s, second, { type: 'bid', bid: 0 });
   const other = s.players.find((p) => p.id === second).hand[0];
-  refused(() => tarot.act(s, first, { type: 'play', card: other }), /CARTE/);
+  refused(() => tarot.act(s, first, { type: 'play', card: other }), /CARTE/i);
 });
 
 test('tarot : la plus forte carte gagne le pli, l’Excuse vaut 0 ou 22', () => {
@@ -60,7 +60,7 @@ test('tarot : la plus forte carte gagne le pli, l’Excuse vaut 0 ou 22', () => 
   tarot.act(s, 'a', { type: 'bid', bid: 1 });
   tarot.act(s, 'b', { type: 'bid', bid: 1 });
   tarot.act(s, 'c', { type: 'bid', bid: 1 });
-  refused(() => tarot.act(s, 'a', { type: 'play', card: 0 }), /EXCUSE/);
+  refused(() => tarot.act(s, 'a', { type: 'play', card: 0 }), /EXCUSE/i);
   tarot.act(s, 'a', { type: 'play', card: 0, as: 22 });
   tarot.act(s, 'b', { type: 'play', card: 21 });
   tarot.act(s, 'c', { type: 'play', card: 10 });
@@ -153,7 +153,7 @@ test('8 américain : distribution et carte de départ non spéciale', () => {
 
 test('8 américain : même couleur ou même valeur, sinon refusé', () => {
   const s = huitState({ a: ['5H0', '9S0', 'KC0'], b: ['3D0', '4D0'] }, '5D0');
-  refused(() => huit.act(s, 'a', { type: 'play', card: 'KC0' }), /PASSE PAS/);
+  refused(() => huit.act(s, 'a', { type: 'play', card: 'KC0' }), /PASSE PAS/i);
   huit.act(s, 'a', { type: 'play', card: '5H0' });
   assert.equal(s.suit, 'H');
   assert.equal(s.turn, 1);
@@ -161,7 +161,7 @@ test('8 américain : même couleur ou même valeur, sinon refusé', () => {
 
 test('8 américain : le 8 change la couleur', () => {
   const s = huitState({ a: ['8C0', '9S0'], b: ['3D0'] }, '5H0');
-  refused(() => huit.act(s, 'a', { type: 'play', card: '8C0' }), /COULEUR/);
+  refused(() => huit.act(s, 'a', { type: 'play', card: '8C0' }), /COULEUR/i);
   huit.act(s, 'a', { type: 'play', card: '8C0', suit: 'S' });
   assert.equal(s.suit, 'S');
 });
@@ -170,7 +170,7 @@ test('8 américain : les 2 se cumulent, sinon on pioche', () => {
   const s = huitState({ a: ['2H0', '9S0'], b: ['2S0', '4D0'], c: ['7H0', '6C0'] }, '5H0');
   huit.act(s, 'a', { type: 'play', card: '2H0' });
   assert.equal(s.penalty, 2);
-  refused(() => huit.act(s, 'b', { type: 'play', card: '4D0' }), /POSE UN 2/);
+  refused(() => huit.act(s, 'b', { type: 'play', card: '4D0' }), /POSE UN 2/i);
   huit.act(s, 'b', { type: 'play', card: '2S0' });
   assert.equal(s.penalty, 4);
   huit.act(s, 'c', { type: 'draw' });
@@ -194,7 +194,7 @@ test('8 américain : après la pioche on pose la carte ou on passe, jouable ou n
   s.deck = ['KC0', '7H0']; // on pioche par la fin
   huit.act(s, 'a', { type: 'draw' });
   assert.equal(s.drawn, '7H0');
-  refused(() => huit.act(s, 'a', { type: 'play', card: '9S0' }), /PIOCHÉE/);
+  refused(() => huit.act(s, 'a', { type: 'play', card: '9S0' }), /PIOCHÉE/i);
   huit.act(s, 'a', { type: 'pass' });
   assert.equal(s.turn, 1);
   huit.act(s, 'b', { type: 'draw' });
@@ -211,7 +211,7 @@ test('8 américain : oubli de « CARTE ! » = dénonciation, puis fin de manche'
   huit.act(s, 'a', { type: 'play', card: '9H0' });
   huit.act(s, 'b', { type: 'denounce', target: 'a' });
   assert.equal(s.players[0].hand.length, 3);
-  refused(() => huit.act(s, 'b', { type: 'denounce', target: 'a' }), /TROP TARD/);
+  refused(() => huit.act(s, 'b', { type: 'denounce', target: 'a' }), /TROP TARD/i);
   // avec annonce, plus de dénonciation possible
   const t = huitState({ a: ['9H0', '3H0'], b: ['4D0', '8S0'] }, '5H0');
   huit.act(t, 'a', { type: 'announce' });
@@ -265,17 +265,17 @@ test('yams : bonus à 63', () => {
 
 test('yams : 3 lancers max, dés gardés, tour suivant', () => {
   const s = yams.create(seats('a', 'b'));
-  refused(() => yams.act(s, 'a', { type: 'score', cat: 'chance' }), /LANCE/);
-  refused(() => yams.act(s, 'b', { type: 'roll' }), /TOUR/);
+  refused(() => yams.act(s, 'a', { type: 'score', cat: 'chance' }), /lance/i);
+  refused(() => yams.act(s, 'b', { type: 'roll' }), /tour/i);
   const rng = seeded(7);
   yams.act(s, 'a', { type: 'roll' }, rng);
   const kept = s.dice[0];
   yams.act(s, 'a', { type: 'roll', keep: [true, false, false, false, false] }, rng);
   assert.equal(s.dice[0], kept);
   yams.act(s, 'a', { type: 'roll' }, rng);
-  refused(() => yams.act(s, 'a', { type: 'roll' }), /PLUS DE LANCER/);
+  refused(() => yams.act(s, 'a', { type: 'roll' }), /plus de lancer/i);
   yams.act(s, 'a', { type: 'score', cat: 'chance' });
-  refused(() => yams.act(s, 'a', { type: 'roll' }), /TOUR/);
+  refused(() => yams.act(s, 'a', { type: 'roll' }), /tour/i);
   assert.equal(s.turn, 1);
   assert.equal(s.rollsLeft, 3);
 });

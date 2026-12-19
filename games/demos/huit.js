@@ -1,4 +1,4 @@
-// Règles en vidéo du 8 AMÉRICAIN : une vraie partie, donnes choisies pour montrer chaque règle.
+// Règles en vidéo du 8 américain : une vraie partie, donnes choisies pour montrer chaque règle.
 
 const SUITS = ['S', 'H', 'D', 'C'];
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -25,7 +25,10 @@ function setup(s, hands, top, { turn = 0, next = [] } = {}) {
 }
 
 const play = (card, suit) => (suit ? { type: 'play', card, suit } : { type: 'play', card });
-const TABLE = ['.h8-felt', '.h8-hand'];
+const hand = (card) => `.hand [data-card="${card}"]`;
+const seat = (pid) => `.etiquette-joueur[data-pid="${pid}"]`;
+const bill = (pid) => `.addition tr[data-pid="${pid}"]`;
+const PILE = '[data-a="defausse"]';
 
 module.exports = (d) => {
   // -------------------------------------------------------------------------
@@ -37,65 +40,61 @@ module.exports = (d) => {
     ['10S0', 'QC0', '9C0', '2D0', '5D0', 'AH0', '7C0'],
   ], '9D0', { next: ['10C0', 'QD0'] });
 
-  d.chapter('LE BUT DU JEU', [
-    'DÉBARRASSE-TOI DE TOUTES TES CARTES AVANT LES AUTRES.',
-    'QUAND UN JOUEUR VIDE SA MAIN, LA MANCHE S’ARRÊTE : LES CARTES QUI TE RESTENT SE PAIENT EN POINTS.',
-    'LA PARTIE S’ARRÊTE QUAND UN JOUEUR ATTEINT LA LIMITE DE POINTS. LE PLUS PETIT SCORE GAGNE.',
+  d.chapter('Le but du jeu', [
+    'Débarrasse-toi de toutes tes cartes avant les autres.',
+    'Quand un joueur vide sa main, la manche s’arrête : les cartes qui te restent se paient en points.',
+    'La partie s’arrête quand un joueur atteint la limite de points. Le plus petit score gagne.',
   ]);
-  d.shot('8 AMÉRICAIN : UN JEU DE DÉFAUSSE AVEC 52 CARTES, DE 2 À 8 JOUEURS.', { ms: 3400 });
-  d.shot('VOICI TA MAIN : 7 CARTES. LE BUT : T’EN DÉBARRASSER AVANT TOUT LE MONDE.', { focus: '.h8-hand' });
-  d.shot('AU CENTRE : LE TALON OÙ L’ON PIOCHE, ET LA DÉFAUSSE. ON JOUE TOUJOURS SUR LA CARTE DU DESSUS.', { focus: '.h8-felt', mark: ['.h8-pile', '.h8-discard .h8c'] });
-  d.shot('L’ENSEIGNE RAPPELLE LA COULEUR DEMANDÉE. LA FLÈCHE DE NÉON INDIQUE LE SENS DU JEU.', { focus: '.h8-felt', mark: ['.h8-suit', '.h8-dir'] });
-  d.shot('AUTOUR DE LA TABLE : LE NOMBRE DE CARTES DE CHACUN, ET SES POINTS DE PÉNALITÉ.', { focus: '.h8-seats' });
+  d.shot('8 américain : un jeu de défausse avec 52 cartes, de 2 à 8 joueurs.', { ms: 3400 });
+  d.shot('Voici ta main : 7 cartes. Le but : t’en débarrasser avant tout le monde.', { mark: '.hand' });
+  d.shot('Au centre : le talon où l’on pioche, et la défausse. On joue toujours sur la carte du dessus.', { mark: ['[data-a="talon"]', PILE] });
+  d.shot('L’enseigne rappelle la couleur demandée. Les flèches sur le tapis donnent le sens du jeu.', { mark: ['[data-a="enseigne"]', '[data-a="sens"]'] });
+  d.shot('Autour de la table : le nombre de cartes de chacun, et ses points de pénalité.', { mark: [seat('p1'), seat('p2'), seat('p3')] });
 
   // -------------------------------------------------------------------------
-  d.chapter('1 · POSER UNE CARTE', [
-    'À TON TOUR, POSE UNE CARTE DE LA MÊME COULEUR OU DE LA MÊME VALEUR QUE CELLE DU DESSUS.',
-    'LA CARTE POSÉE FIXE LA NOUVELLE COULEUR DEMANDÉE.',
-    'PUIS C’EST AU JOUEUR SUIVANT, DANS LE SENS DE LA FLÈCHE.',
+  d.chapter('1 · Poser une carte', [
+    'À ton tour, pose une carte de la même couleur ou de la même valeur que celle du dessus.',
+    'La carte posée fixe la nouvelle couleur demandée.',
+    'Puis c’est au joueur suivant, dans le sens des flèches.',
   ]);
-  d.shot('SUR LA TABLE : LE 9 DE CARREAU. TU PEUX POSER UN CARREAU… OU UN AUTRE 9.', { focus: TABLE, mark: '.h8-discard .h8c' });
-  d.shot('TES CARTES JOUABLES SE SOULÈVENT : DEUX CARREAUX (MÊME COULEUR) ET LE 9 DE CŒUR (MÊME VALEUR).', {
-    focus: '.h8-hand', mark: ['.h8-hand [data-card="4D0"]', '.h8-hand [data-card="6D0"]', '.h8-hand [data-card="9H0"]'],
-  });
-  d.shot('TU POSES LE 9 DE CŒUR SUR LE 9 DE CARREAU : MÊME VALEUR.', { same: true, focus: TABLE, click: '.h8-hand [data-card="9H0"]' });
+  d.shot('Sur la table : le 9 de carreau. Tu peux poser un carreau… ou un autre 9.', { mark: PILE });
+  d.shot('Tes cartes jouables restent claires : deux carreaux (même couleur) et le 9 de cœur (même valeur).', { mark: [hand('4D0'), hand('6D0'), hand('9H0')] });
+  d.shot('Tu poses le 9 de cœur sur le 9 de carreau : même valeur.', { same: true, click: hand('9H0') });
   d.act(0, play('9H0'));
-  d.shot('LA COULEUR DEMANDÉE DEVIENT CŒUR. LA MAIN PASSE À LÉA.', { focus: ['.h8-seats', '.h8-felt'], mark: ['.h8-suit', '.h8-seat[data-pid="p1"]'] });
+  d.shot('La couleur demandée devient cœur. La main passe à Léa.', { mark: ['.demande', seat('p1')] });
   d.act(1, play('3H0'));
   d.act(2, play('3S0'));
   d.act(3, play('10S0'));
-  d.shot('LÉA SUIT À CŒUR AVEC UN 3, MAX POSE UN AUTRE 3, ZOÉ UN PIQUE. À TOI : TU TE DÉFAIS DU ROI DE PIQUE.', { focus: TABLE, click: '.h8-hand [data-card="KS0"]', ms: 5200 });
+  d.shot('Léa suit à cœur avec un 3, Max pose un autre 3, Zoé un pique. À toi : tu te défais du roi de pique.', { click: hand('KS0'), ms: 5200 });
   d.act(0, play('KS0'));
 
   // -------------------------------------------------------------------------
-  d.chapter('2 · SINON, PIOCHER', [
-    'AUCUNE CARTE NE PASSE ? PIOCHE UNE CARTE AU TALON (TU PEUX AUSSI PIOCHER PAR CHOIX).',
-    'SI LA CARTE PIOCHÉE PASSE, TU PEUX LA POSER AUSSITÔT. SINON, TU PASSES TON TOUR.',
-    'TALON VIDE ? ON REMÉLANGE LA DÉFAUSSE, SAUF LA CARTE DU DESSUS.',
+  d.chapter('2 · Sinon, piocher', [
+    'Aucune carte ne passe ? Pioche une carte au talon (tu peux aussi piocher par choix).',
+    'Si la carte piochée passe, tu peux la poser aussitôt. Sinon, tu passes ton tour.',
+    'Talon vide ? On remélange la défausse, sauf la carte du dessus.',
   ]);
   d.act(1, play('5S0'));
   d.act(2, play('5C0'));
   d.act(3, play('QC0'));
-  d.shot('ZOÉ A POSÉ LA DAME DE TRÈFLE. TU N’AS NI TRÈFLE NI DAME : AUCUNE DE TES CARTES NE PASSE.', { focus: TABLE, mark: '.h8-discard .h8c' });
-  d.shot('ALORS TU PIOCHES : CLIQUE SUR LE TALON (OU SUR LE BOUTON « PIOCHER »).', { same: true, focus: ['.h8-felt', '.actions-row'], click: '.h8-pile' });
+  d.shot('Zoé a posé la dame de trèfle. Tu n’as ni trèfle ni dame : aucune de tes cartes ne passe.', { mark: PILE });
+  d.shot('Alors tu pioches, avec le bouton « Piocher ».', { same: true, click: '[data-draw]' });
   d.act(0, { type: 'draw' });
-  d.shot('TU TIRES LE 10 DE TRÈFLE. IL PASSE : TU PEUX LE POSER TOUT DE SUITE.', { focus: ['.status', '.h8-hand'], click: '.h8-hand [data-card="10C0"]', ms: 4600 });
+  d.shot('Tu tires le 10 de trèfle. Il passe : tu peux le poser tout de suite.', { click: hand('10C0'), ms: 4600 });
   d.act(0, play('10C0'));
   d.act(1, play('4C0'));
   d.act(2, play('KC0'));
   d.act(3, play('9C0'));
-  d.shot('UN TOUR PLUS TARD, ENCORE DU TRÈFLE. TU ES BLOQUÉ : TU PIOCHES À NOUVEAU.', { focus: ['.h8-felt', '.actions-row'], click: '.actions-row [data-draw]' });
+  d.shot('Un tour plus tard, encore du trèfle. Tu es bloqué : tu pioches à nouveau.', { click: '[data-draw]' });
   d.act(0, { type: 'draw' });
-  d.shot('CETTE FOIS, LA DAME DE CARREAU NE PASSE PAS. IL NE TE RESTE QU’À PASSER TON TOUR.', {
-    focus: ['.status', '.actions-row', '.h8-hand'], mark: '.h8-hand [data-card="QD0"]', click: '[data-pass]', ms: 5000,
-  });
+  d.shot('Cette fois, la dame de carreau ne passe pas. Il ne te reste qu’à passer ton tour.', { mark: hand('QD0'), click: '[data-pass]', ms: 5000 });
   d.act(0, { type: 'pass' });
 
   // -------------------------------------------------------------------------
-  d.chapter('LE 8 : LE JOKER', [
-    'LE 8 SE POSE SUR N’IMPORTE QUELLE CARTE.',
-    'CELUI QUI LE POSE CHOISIT LA NOUVELLE COULEUR DEMANDÉE.',
-    'MAIS UN 8 RESTÉ EN MAIN À LA FIN DE LA MANCHE COÛTE 50 POINTS.',
+  d.chapter('Le 8 : le joker', [
+    'Le 8 se pose sur n’importe quelle carte, sauf sous la menace d’un 2.',
+    'Celui qui le pose choisit la nouvelle couleur demandée.',
+    'Mais un 8 resté en main à la fin de la manche coûte 50 points.',
   ]);
   setup(d.s, [
     ['8D0', '3H0', '6H0', 'QH0', '5S0'],
@@ -103,24 +102,22 @@ module.exports = (d) => {
     ['4H0', '10D0', '6S0', 'AD0'],
     ['7H0', '3D0', '9S0', 'QS0', '5D0', '2C0'],
   ], 'KC0');
-  d.shot('ROI DE TRÈFLE SUR LA TABLE, ET TU N’AS NI TRÈFLE NI ROI… MAIS TU AS UN 8.', { focus: TABLE, mark: '.h8-hand [data-card="8D0"]' });
-  d.shot('LE 8 EST UN JOKER : IL SE POSE SUR TOUT. CLIQUE DESSUS…', { same: true, focus: TABLE, click: '.h8-hand [data-card="8D0"]' });
-  d.shot('…PUIS CHOISIS LE JETON DE LA COULEUR QUI T’ARRANGE. CŒUR : TU EN AS TROIS.', { same: true, focus: ['.h8-picker', '.h8-hand'], click: '[data-pick="H"]', ms: 4600 });
+  d.shot('Roi de trèfle sur la table, et tu n’as ni trèfle ni roi… mais tu as un 8.', { mark: hand('8D0') });
+  d.shot('Le 8 est un joker : il change la couleur. Clique dessus…', { same: true, click: hand('8D0') });
+  d.shot('… puis choisis la couleur qui t’arrange. Cœur : tu en as trois.', { same: true, click: '[data-pick="H"]', ms: 4600 });
   d.act(0, play('8D0', 'H'));
-  d.shot('LE 8 EST POSÉ, ET L’ENSEIGNE DEMANDE DU CŒUR. LÉA DOIT POSER UN CŒUR (OU UN AUTRE 8).', {
-    focus: '.h8-felt', mark: '.h8-suit', toast: 'TOI JOUE UN 8 : CŒUR !', fx: { burst: '.h8-suit', colors: ['#ff4f7b', '#ff9aa4', '#ffffff'], shape: 'star', count: 34 },
-  });
+  d.shot('Le 8 est posé, et l’enseigne demande du cœur. Léa doit poser un cœur (ou un autre 8).', { mark: ['[data-a="enseigne"]', '.demande'] });
   d.act(1, play('9H0'));
   d.act(2, play('4H0'));
   d.act(3, play('7H0'));
-  d.shot('TOUT LE MONDE SUIT À CŒUR… ET TOI, TU ÉCOULES TRANQUILLEMENT LES TIENS.', { focus: TABLE, click: '.h8-hand [data-card="QH0"]' });
+  d.shot('Tout le monde suit à cœur… et toi, tu écoules tranquillement les tiens.', { click: hand('QH0') });
   d.act(0, play('QH0'));
 
   // -------------------------------------------------------------------------
-  d.chapter('LE 2 : +2', [
-    'APRÈS UN 2, LE JOUEUR SUIVANT PIOCHE 2 CARTES ET PASSE SON TOUR…',
-    '…SAUF S’IL POSE LUI AUSSI UN 2 : LA PÉNALITÉ SE CUMULE (+4, +6, +8) ET VISE LE SUIVANT.',
-    'SOUS LA MENACE, SEUL UN 2 PASSE : MÊME LE 8 EST REFUSÉ.',
+  d.chapter('Le 2 : +2', [
+    'Après un 2, le joueur suivant pioche 2 cartes et passe son tour…',
+    '… sauf s’il pose lui aussi un 2 : la pénalité se cumule (+4, +6, +8) et vise le suivant.',
+    'Sous la menace, seul un 2 passe : même le 8 est refusé.',
   ]);
   setup(d.s, [
     ['2D0', '8C0', '6S0', '9S0'],
@@ -129,25 +126,21 @@ module.exports = (d) => {
     ['2S0', 'QD0', '6C0', '9H0'],
   ], '5H0', { turn: 2 });
   d.act(2, play('2H0'));
-  d.shot('MAX POSE UN 2 : LE PANNEAU « +2 » S’ALLUME SUR LE TALON. ZOÉ EST MENACÉE.', { focus: '.h8-felt', mark: '.h8-penalty', fx: 'shake', toast: 'MAX POSE UN 2' });
+  d.shot('Max pose un 2 : « +2 » s’allume sur l’enseigne. Zoé est menacée.', { mark: ['[data-a="enseigne"]', '.penalite'] });
   d.act(3, play('2S0'));
-  d.shot('ZOÉ RÉPOND PAR UN AUTRE 2 : ELLE ÉCHAPPE À LA PIOCHE… ET LA PÉNALITÉ, PASSÉE À +4, TE VISE.', {
-    focus: '.h8-felt', mark: '.h8-penalty', fx: { burst: '.h8-penalty', colors: ['#ff4f7b', '#ffd166', '#c8324a'], shape: 'spark' },
-  });
-  d.shot('À TOI. SOUS LA MENACE, SEUL UN 2 PASSE : MÊME TON 8 RESTE GRISÉ. SINON, C’EST « PIOCHER 4 ».', {
-    focus: ['.status', '.actions-row', '.h8-hand'], mark: ['.h8-hand [data-card="2D0"]', '.actions-row [data-draw]'], ms: 5600,
-  });
-  d.shot('TU AS UN 2 : TU LE POSES, ET LA PÉNALITÉ GRIMPE À +6.', { same: true, focus: TABLE, click: '.h8-hand [data-card="2D0"]' });
+  d.shot('Zoé répond par un autre 2 : elle échappe à la pioche… et la pénalité, passée à +4, te vise.', { mark: ['[data-a="enseigne"]', '.penalite'] });
+  d.shot('À toi. Sous la menace, seul un 2 passe : même ton 8 reste grisé. Sinon, c’est « Piocher 4 ».', { mark: [hand('2D0'), '[data-draw]'], ms: 5600 });
+  d.shot('Tu as un 2 : tu le poses, et la pénalité grimpe à +6.', { same: true, click: hand('2D0') });
   d.act(0, play('2D0'));
-  d.shot('LÉA N’A PAS DE 2. ELLE N’A PLUS LE CHOIX…', { focus: ['.h8-seats', '.h8-felt'], mark: ['.h8-seat[data-pid="p1"]', '.h8-penalty'], ms: 3200 });
+  d.shot('Léa n’a pas de 2. Elle n’a plus le choix…', { mark: [seat('p1'), '.penalite'], ms: 3200 });
   d.act(1, { type: 'draw' });
-  d.shot('…ELLE PIOCHE 6 CARTES ET PASSE SON TOUR. LE PANNEAU S’ÉTEINT, LE JEU REPREND.', { focus: '.h8-seats', mark: '.h8-seat[data-pid="p1"]', toast: 'LÉA PIOCHE 6', fx: 'shake' });
+  d.shot('… elle pioche 6 cartes et passe son tour. La pénalité s’éteint, le jeu reprend.', { mark: seat('p1') });
 
   // -------------------------------------------------------------------------
-  d.chapter('VALET ET AS', [
-    'VALET : LE JOUEUR SUIVANT PASSE SON TOUR.',
-    'AS : LE SENS DU JEU S’INVERSE.',
-    'À DEUX JOUEURS, L’AS FAIT PASSER L’ADVERSAIRE : TU REJOUES.',
+  d.chapter('Valet et as', [
+    'Valet : le joueur suivant passe son tour.',
+    'As : le sens du jeu s’inverse.',
+    'À deux joueurs, l’as fait passer l’adversaire : tu rejoues.',
   ]);
   setup(d.s, [
     ['JS0', 'AC0', '4C0', '9D0'],
@@ -155,25 +148,21 @@ module.exports = (d) => {
     ['6S0', '3H0', 'KD0'],
     ['6C0', '2H0', 'QS0', '7D0'],
   ], '7S0');
-  d.shot('DEUX AUTRES CARTES SPÉCIALES, AVEC LEUR CARTOUCHE : LE VALET « PASSE » ET L’AS « SENS ».', {
-    focus: '.h8-hand', mark: ['.h8-hand [data-card="JS0"]', '.h8-hand [data-card="AC0"]'],
-  });
-  d.shot('TU POSES LE VALET DE PIQUE…', { same: true, focus: TABLE, click: '.h8-hand [data-card="JS0"]', ms: 2600 });
+  d.shot('Deux autres cartes spéciales : le valet et son sens interdit, l’as et ses flèches.', { mark: [hand('JS0'), hand('AC0')] });
+  d.shot('Tu poses le valet de pique…', { same: true, click: hand('JS0'), ms: 2600 });
   d.act(0, play('JS0'));
-  d.shot('…ET LÉA PASSE SON TOUR : C’EST DIRECTEMENT À MAX DE JOUER.', { focus: '.h8-seats', mark: '.h8-seat[data-pid="p2"]', toast: 'LÉA PASSE SON TOUR' });
+  d.shot('… et Léa passe son tour : c’est directement à Max de jouer.', { mark: seat('p2') });
   d.act(2, play('6S0'));
   d.act(3, play('6C0'));
-  d.shot('À TOI. TON AS DE TRÈFLE VA RETOURNER LE SENS DU JEU.', { focus: TABLE, mark: '.h8-dir', click: '.h8-hand [data-card="AC0"]' });
+  d.shot('À toi. Ton as de trèfle va retourner le sens du jeu.', { mark: '[data-a="sens"]', click: hand('AC0') });
   d.act(0, play('AC0'));
-  d.shot('LA FLÈCHE S’INVERSE : ON TOURNE DANS L’AUTRE SENS. C’EST ZOÉ QUI REJOUE, PAS LÉA.', {
-    focus: ['.h8-seats', '.h8-felt'], mark: ['.h8-dir', '.h8-seat[data-pid="p3"]'], toast: 'CHANGEMENT DE SENS !', fx: { burst: '.h8-dir', colors: ['#7dffb0', '#ff9a4f', '#ffffff'], shape: 'spark' },
-  });
+  d.shot('Les flèches s’inversent : on tourne dans l’autre sens. C’est Zoé qui rejoue, pas Léa.', { mark: ['[data-a="sens"]', seat('p3')] });
 
   // -------------------------------------------------------------------------
-  d.chapter('3 · « CARTE ! »', [
-    'QUAND IL NE TE RESTE QU’UNE CARTE, ANNONCE « CARTE ! ».',
-    'TU PEUX L’ANNONCER JUSTE AVANT DE POSER TON AVANT-DERNIÈRE CARTE.',
-    'SI TU OUBLIES, N’IMPORTE QUEL ADVERSAIRE PEUT TE DÉNONCER : TU PIOCHES 2 CARTES.',
+  d.chapter('3 · « Carte ! »', [
+    'Quand il ne te reste qu’une carte, annonce « Carte ! ».',
+    'Tu peux l’annoncer juste avant de poser ton avant-dernière carte.',
+    'Si tu oublies, n’importe quel adversaire peut te dénoncer : tu pioches 2 cartes.',
   ]);
   setup(d.s, [
     ['6H0', '9D0'],
@@ -181,47 +170,39 @@ module.exports = (d) => {
     ['7D0', 'KS0'],
     ['3D0', 'QH0', '3C0'],
   ], '4H0', { next: ['AD0', '4S0'] });
-  d.shot('PLUS QUE DEUX CARTES ! AVANT DE POSER L’AVANT-DERNIÈRE, ANNONCE « CARTE ! ».', { focus: ['.actions-row', '.h8-hand'], mark: '[data-announce]' });
-  d.shot('CLIQUE SUR LE BOUTON « CARTE ! »…', { same: true, focus: ['.actions-row', '.h8-hand'], click: '[data-announce]', ms: 2600 });
+  d.shot('Plus que deux cartes ! Avant de poser l’avant-dernière, annonce « Carte ! ».', { mark: '[data-announce]' });
+  d.shot('Clique sur le bouton « Carte ! »…', { same: true, click: '[data-announce]', ms: 2600 });
   d.act(0, { type: 'announce' });
-  d.shot('…PUIS POSE TON 6 DE CŒUR.', { focus: TABLE, click: '.h8-hand [data-card="6H0"]', ms: 2600 });
+  d.shot('… puis pose ton 6 de cœur.', { click: hand('6H0'), ms: 2600 });
   d.act(0, play('6H0'));
-  d.shot('TA BULLE « CARTE ! » EST AFFICHÉE : PERSONNE NE PEUT TE DÉNONCER.', {
-    focus: '.my-zone', mark: '.my-zone .h8-shout', toast: 'TOI : CARTE !', fx: { burst: '.my-zone .h8-shout', colors: ['#ffe14f', '#fff3d4', '#ff4f7b'], shape: 'star' },
-  });
+  d.shot('Ton annonce reste affichée : personne ne peut te dénoncer.', { mark: '.moi .crie' });
   d.act(1, play('6D0'));
   d.act(2, play('7D0'));
-  d.shot('MAX POSE SON AVANT-DERNIÈRE CARTE… SANS RIEN DIRE. UN BOUTON APPARAÎT SUR SON SIÈGE : DÉNONCE-LE !', {
-    focus: '.h8-seats', click: '[data-denounce="p2"]', ms: 5200,
-  });
+  d.shot('Max pose son avant-dernière carte… sans rien dire. Un bouton apparaît : dénonce-le !', { click: '[data-denounce="p2"]', ms: 5200 });
   d.act(0, { type: 'denounce', target: 'p2' });
-  d.shot('PRIS SUR LE FAIT : MAX PIOCHE 2 CARTES.', { focus: '.h8-seats', mark: '.h8-seat[data-pid="p2"]', toast: 'TOI DÉNONCE MAX : +2 !', fx: 'flash' });
+  d.shot('Pris sur le fait : Max pioche 2 cartes.', { mark: seat('p2') });
 
   // -------------------------------------------------------------------------
-  d.chapter('LA FIN DE LA PARTIE', [
-    'LA MANCHE S’ARRÊTE DÈS QU’UN JOUEUR POSE SA DERNIÈRE CARTE.',
-    'LES CARTES RESTÉES EN MAIN SE PAIENT : 8 = 50, AS, 2 ET VALET = 20, DAME ET ROI = 10, LES AUTRES LEUR VALEUR.',
-    'LES POINTS SE CUMULENT DE MANCHE EN MANCHE.',
-    'DÈS QU’UN JOUEUR ATTEINT LA LIMITE (100 PAR DÉFAUT), LA PARTIE S’ARRÊTE : LE PLUS PETIT SCORE GAGNE.',
+  d.chapter('La fin de la partie', [
+    'La manche s’arrête dès qu’un joueur pose sa dernière carte.',
+    'Les cartes restées en main se paient : 8 = 50, as, 2 et valet = 20, dame et roi = 10, les autres leur valeur.',
+    'Les points se cumulent de manche en manche.',
+    'Dès qu’un joueur atteint la limite (100 par défaut), la partie s’arrête : le plus petit score gagne.',
   ]);
   d.act(3, play('3D0'));
-  d.shot('ZOÉ POSE UN CARREAU. TA DERNIÈRE CARTE EN EST UN : ELLE PASSE !', { focus: TABLE, click: '.h8-hand [data-card="9D0"]' });
+  d.shot('Zoé pose un carreau. Ta dernière carte en est un : elle passe !', { click: hand('9D0') });
   d.act(0, play('9D0'));
-  d.shot('MAIN VIDE : LA MANCHE EST POUR TOI. ON FAIT L’ADDITION.', {
-    focus: ['.status', '.h8-bill'], fx: { burst: '.h8-bill', colors: ['#ffd166', '#fff3d4', '#f9a03a'], shape: 'coin', count: 34 },
-  });
-  d.shot('CHACUN PAIE LES CARTES QUI LUI RESTENT. LÉA GARDAIT UN 8 : 50 POINTS D’UN COUP !', { focus: '.h8-bill', mark: '.h8-bill tr[data-pid="p1"]' });
-  d.shot('AS, 2 ET VALET : 20 POINTS. DAME ET ROI : 10. LES AUTRES CARTES : LEUR VALEUR.', { focus: '.h8-bill', mark: ['.h8-bill tr[data-pid="p2"]', '.h8-bill tr[data-pid="p3"]'] });
-  d.shot('ON ENCHAÎNE : NOUVELLE DONNE, ET LES POINTS SE CUMULENT.', { same: true, focus: ['.h8-bill', '[data-next]'], click: '[data-next]', ms: 3000 });
+  d.shot('Main vide : la manche est pour toi. On fait l’addition.', { mark: '.addition' });
+  d.shot('Chacun paie les cartes qui lui restent. Léa gardait un 8 : 50 points d’un coup !', { same: true, mark: bill('p1') });
+  d.shot('As, 2 et valet : 20 points. Dame et roi : 10. Les autres cartes : leur valeur.', { same: true, mark: [bill('p2'), bill('p3')] });
+  d.shot('On enchaîne : nouvelle donne, et les points se cumulent.', { same: true, click: '[data-next]', ms: 3000 });
   d.act(0, { type: 'next' });
-  // quelques manches plus tard : LÉA frôle la limite
+  // quelques manches plus tard : Léa frôle la limite
   d.s.manche = 6;
   [12, 88, 61, 47].forEach((pts, i) => { d.s.players[i].score = pts; });
   setup(d.s, [['5C0'], ['8H0', 'KD0', '3S0'], ['4H0', '9S0'], ['QC0', '2D0', '7S0']], '9C0');
   d.s.players[0].announced = true;
-  d.shot('PLUSIEURS MANCHES PLUS TARD… LÉA EST À 88 POINTS, TOI À 12. TU POSES TA DERNIÈRE CARTE.', {
-    focus: ['.h8-seats', '.h8-felt', '.h8-hand'], click: '.h8-hand [data-card="5C0"]', ms: 5200,
-  });
+  d.shot('Plusieurs manches plus tard… Léa est à 88 points, toi à 12. Tu poses ta dernière carte.', { click: hand('5C0'), ms: 5200 });
   d.act(0, play('5C0'));
-  d.shot('LÉA DÉPASSE LES 100 POINTS : LA PARTIE S’ARRÊTE. LE PLUS PETIT SCORE GAGNE… C’EST TOI !', { fx: 'confetti', ms: 5600 });
+  d.shot('Léa dépasse les 100 points : la partie s’arrête. Le plus petit score gagne… c’est toi !', { fx: 'confetti', ms: 5600 });
 };

@@ -10,23 +10,23 @@ const HYPER_BONUS = 15;
 
 const meta = {
   id: 'surchauffe',
-  name: 'SURCHAUFFE',
+  name: 'Surchauffe',
   min: 2,
   max: 8,
-  pitch: 'PIOCHE TANT QUE TU OSES. UN DOUBLON ET TON RÉACTEUR EXPLOSE.',
-  options: [{ key: 'goal', label: 'OBJECTIF', min: 100, max: 300, step: 50, default: 200 }],
+  pitch: 'Pioche tant que tu oses. Un doublon et ton réacteur explose.',
+  options: [{ key: 'goal', label: 'Objectif', min: 100, max: 300, step: 50, default: 200 }],
   rules: [
-    'À TON TOUR : PIOCHER (UNE CARTE DE PLUS DANS TON RÉACTEUR) OU STOP (TU ENCAISSES ET TU SORS DE LA MANCHE).',
-    'PAS DE STOP SANS AU MOINS UNE CARTE ÉNERGIE.',
-    'ÉNERGIE DÉJÀ PRÉSENTE DEVANT TOI = SURCHAUFFE : 0 POINT POUR LA MANCHE. UN BOUCLIER ANNULE LA SURCHAUFFE (IL PART AVEC LE DOUBLON).',
-    '7 VALEURS D’ÉNERGIE DIFFÉRENTES = HYPERESPACE : +15 ET LA MANCHE S’ARRÊTE POUR TOUT LE MONDE.',
-    'PAQUET : ÉNERGIE 0 ET 1 EN 1 EXEMPLAIRE, PUIS CHAQUE VALEUR N DE 2 À 12 EN N EXEMPLAIRES. PLUS LA VALEUR EST FORTE, PLUS ELLE EST FRÉQUENTE.',
-    'BOOSTS +2 À +10 : AJOUTÉS AU SCORE. ×2 : DOUBLE LA SOMME DES ÉNERGIES (PAS LES BOOSTS).',
-    'GEL : LA CIBLE CHOISIE ENCAISSE ET SORT DE LA MANCHE.',
-    'TURBO : LA CIBLE RETOURNE 3 CARTES D’AFFILÉE. LES ACTIONS PIOCHÉES PENDANT LE TURBO SONT JOUÉES APRÈS.',
-    'BOUCLIER : TU LE GARDES. SI TU EN AS DÉJÀ UN, DONNE-LE À UN JOUEUR ACTIF QUI N’EN A PAS.',
-    'LES ACTIONS VISENT UN JOUEUR ENCORE ACTIF, TOI COMPRIS.',
-    'LA PARTIE S’ARRÊTE À LA FIN DE LA MANCHE OÙ QUELQU’UN ATTEINT L’OBJECTIF. LE PLUS GROS TOTAL GAGNE.',
+    'À ton tour : piocher (une carte de plus dans ton réacteur) ou stop (tu encaisses et tu sors de la manche).',
+    'Pas de stop sans au moins une carte énergie.',
+    'Énergie déjà présente devant toi = surchauffe : 0 point pour la manche. Un bouclier annule la surchauffe (il part avec le doublon).',
+    '7 valeurs d’énergie différentes = hyperespace : +15 et la manche s’arrête pour tout le monde.',
+    'Paquet : énergie 0 et 1 en 1 exemplaire, puis chaque valeur N de 2 à 12 en N exemplaires. Plus la valeur est forte, plus elle est fréquente.',
+    'Boosts +2 à +10 : ajoutés au score. ×2 : double la somme des énergies (pas les boosts).',
+    'Gel : la cible choisie encaisse et sort de la manche.',
+    'Turbo : la cible retourne 3 cartes d’affilée. Les actions piochées pendant le turbo sont jouées après.',
+    'Bouclier : tu le gardes. Si tu en as déjà un, donne-le à un joueur actif qui n’en a pas.',
+    'Les actions visent un joueur encore actif, toi compris.',
+    'La partie s’arrête à la fin de la manche où quelqu’un atteint l’objectif. Le plus gros total gagne.',
   ],
 };
 
@@ -273,12 +273,12 @@ function endRound(s, events) {
 // ---------------------------------------------------------------------------
 function act(s, pid, a, rng = defaultRng, env = {}) {
   const me = byId(s, pid);
-  assert(me, 'TU NE JOUES PAS CETTE PARTIE');
-  assert(s.phase !== 'over', 'PARTIE TERMINÉE');
+  assert(me, 'Tu ne joues pas cette partie');
+  assert(s.phase !== 'over', 'La partie est terminée');
   const events = [];
 
   if (a.type === 'next') {
-    assert(s.phase === 'score', 'LA MANCHE N’EST PAS FINIE');
+    assert(s.phase === 'score', 'La manche n’est pas finie');
     startRound(s);
     events.push({ type: 'round', round: s.round, first: s.turn });
     return events;
@@ -288,7 +288,7 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     // un absent bloque la partie : on décide à sa place (STOP, ou cible par défaut)
     const online = env.online || (() => true);
     if (s.phase === 'play') {
-      assert(!online(s.turn), 'CE JOUEUR EST LÀ : ATTENDS-LE');
+      assert(!online(s.turn), 'Ce joueur est là : attends-le');
       const p = byId(s, s.turn);
       p.status = 'stopped';
       events.push({ type: 'stop', pid: p.id, afk: true, score: roundScore(p) });
@@ -297,7 +297,7 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     }
     if (s.phase === 'target') {
       const pend = s.pending[0];
-      assert(!online(pend.by), 'CE JOUEUR EST LÀ : ATTENDS-LE');
+      assert(!online(pend.by), 'Ce joueur est là : attends-le');
       const targets = targetsFor(s, pend);
       // GEL sur lui-même (il encaisse), TURBO sur quelqu'un d'autre, BOUCLIER au premier venu
       let target = targets[0];
@@ -309,25 +309,25 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
       advance(s, events, rng, hyper);
       return events;
     }
-    assert(false, 'PERSONNE À REMPLACER');
+    assert(false, 'Personne à remplacer');
   }
 
   if (a.type === 'target') {
-    assert(s.phase === 'target', 'PAS D’ACTION À JOUER');
+    assert(s.phase === 'target', 'Pas d’action à jouer');
     const pend = s.pending[0];
-    assert(pend.by === pid, 'CE N’EST PAS TON ACTION');
-    assert(targetsFor(s, pend).includes(a.target), 'CIBLE IMPOSSIBLE');
+    assert(pend.by === pid, 'Ce n’est pas ton action');
+    assert(targetsFor(s, pend).includes(a.target), 'Cible impossible');
     s.pending.shift();
     const hyper = resolve(s, pend, a.target, events, rng);
     advance(s, events, rng, hyper);
     return events;
   }
 
-  assert(s.phase === 'play', s.phase === 'target' ? 'UNE ACTION ATTEND SA CIBLE' : 'LA MANCHE EST FINIE');
-  assert(s.turn === pid, 'CE N’EST PAS TON TOUR');
+  assert(s.phase === 'play', s.phase === 'target' ? 'Une action attend sa cible' : 'La manche est finie');
+  assert(s.turn === pid, 'Ce n’est pas ton tour');
 
   if (a.type === 'stop') {
-    assert(energies(me).length > 0, 'PIOCHE AU MOINS UNE ÉNERGIE AVANT DE T’ARRÊTER');
+    assert(energies(me).length > 0, 'Pioche au moins une énergie avant de t’arrêter');
     me.status = 'stopped';
     events.push({ type: 'stop', pid, score: roundScore(me) });
     advance(s, events, rng);
@@ -349,7 +349,7 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     return events;
   }
 
-  assert(false, 'ACTION INCONNUE');
+  assert(false, 'Action inconnue');
 }
 
 // ---------------------------------------------------------------------------

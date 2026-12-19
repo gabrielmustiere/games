@@ -1,15 +1,30 @@
 {
   "name": "pixel-table",
   "version": "1.2.1",
-  "description": "Salon de jeux de société en ligne (14 jeux de cartes, de dés, de mots et de bluff), synchronisé en temps réel, style pixel art.",
+  "description": "Salon de jeux de société en ligne (14 jeux de cartes, de dés, de mots et de bluff), synchronisé en temps réel, en pixel art isométrique.",
   "main": "server.js",
   "private": true,
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test test/"
+    "test": "node --test test/",
+    "vendor": "node tools/vendor-three.mjs",
+    "measure": "node tools/measure.mjs",
+    "shots": "node tools/shots.mjs",
+    "check:ui": "node tools/check.mjs",
+    "check:app": "node tools/check-app.mjs",
+    "shots:app": "node tools/app-shots.mjs",
+    "check:game": "node tools/check-game.mjs",
+    "check:voice": "node tools/check-voice.mjs",
+    "shots:game": "node tools/game-shots.mjs",
+    "shots:rules": "node tools/rules-shots.mjs"
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "three": "0.187.0"
   }
 }

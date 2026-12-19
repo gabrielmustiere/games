@@ -11,17 +11,17 @@ const BONUS = 35;
 
 const meta = {
   id: 'yams',
-  name: 'YAMS',
+  name: 'Yams',
   min: 1,
   max: 8,
-  pitch: '5 DÉS, 3 LANCERS, 13 CASES À REMPLIR.',
+  pitch: '5 dés, 3 lancers, 13 cases à remplir.',
   options: [],
   rules: [
-    '3 LANCERS PAR TOUR. CLIQUE SUR UN DÉ POUR LE GARDER.',
-    'INSCRIS TON RÉSULTAT DANS UNE CASE LIBRE (UN 0 SI ÇA NE COLLE PAS).',
-    '1 À 6 : SOMME DES DÉS DE CETTE VALEUR. 63+ = BONUS 35.',
-    'BRELAN, CARRÉ, CHANCE : SOMME DES 5 DÉS.',
-    'FULL 25 · PETITE SUITE (4) 30 · GRANDE SUITE (5) 40 · YAMS 50.',
+    '3 lancers par tour. Choisis les dés que tu gardes.',
+    'Inscris ton résultat dans une case libre (un 0 si ça ne colle pas).',
+    '1 à 6 : somme des dés de cette valeur. 63 ou plus : bonus de 35.',
+    'Brelan, carré, chance : somme des 5 dés.',
+    'Full 25 · petite suite (4) 30 · grande suite (5) 40 · yams 50.',
   ],
 };
 
@@ -73,17 +73,17 @@ function create(seats) {
 }
 
 function act(s, pid, a, rng = defaultRng) {
-  assert(s.phase === 'play', 'PARTIE TERMINÉE');
+  assert(s.phase === 'play', 'La partie est terminée');
   const idx = s.players.findIndex((p) => p.id === pid);
-  assert(idx >= 0, 'TU NE JOUES PAS CETTE PARTIE');
-  assert(idx === s.turn, 'CE N’EST PAS TON TOUR');
+  assert(idx >= 0, 'Tu ne joues pas cette partie');
+  assert(idx === s.turn, 'Ce n’est pas ton tour');
   const me = s.players[idx];
 
   if (a.type === 'roll') {
-    assert(s.rollsLeft > 0, 'PLUS DE LANCER : INSCRIS UN SCORE');
+    assert(s.rollsLeft > 0, 'Plus de lancer : inscris un score');
     const first = s.rollsLeft === 3;
     const keep = first ? [false, false, false, false, false] : [0, 1, 2, 3, 4].map((i) => !!(a.keep && a.keep[i]));
-    assert(!keep.every(Boolean), 'TU GARDES TOUT : INSCRIS UN SCORE');
+    assert(!keep.every(Boolean), 'Tu gardes tout : inscris un score');
     s.dice = s.dice.map((d, i) => (keep[i] ? d : 1 + rng(6)));
     s.kept = keep;
     s.rollsLeft--;
@@ -91,9 +91,9 @@ function act(s, pid, a, rng = defaultRng) {
   }
 
   if (a.type === 'score') {
-    assert(s.rollsLeft < 3, 'LANCE LES DÉS D’ABORD');
-    assert(CATS.includes(a.cat), 'CASE INCONNUE');
-    assert(me.sheet[a.cat] == null, 'CASE DÉJÀ REMPLIE');
+    assert(s.rollsLeft < 3, 'Lance les dés d’abord');
+    assert(CATS.includes(a.cat), 'Case inconnue');
+    assert(me.sheet[a.cat] == null, 'Case déjà remplie');
     const pts = scoreFor(a.cat, s.dice);
     me.sheet[a.cat] = pts;
     s.lastScore = { pid, cat: a.cat, pts, dice: [...s.dice] };
@@ -112,7 +112,7 @@ function act(s, pid, a, rng = defaultRng) {
     return events;
   }
 
-  assert(false, 'ACTION INCONNUE');
+  assert(false, 'Action inconnue');
 }
 
 function view(s) {

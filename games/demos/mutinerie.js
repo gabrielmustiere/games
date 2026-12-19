@@ -1,152 +1,141 @@
-// Règles en vidéo de MUTINERIE : une vraie partie à 5 marins, rôles choisis pour montrer chaque règle.
-// TOI = loyal, LÉA = vigie, MAX et NOA = mutins, ZOÉ = loyale. Le lecteur filme parfois l'écran d'un autre
+// Règles en vidéo de Mutinerie : une vraie partie à 5 marins, rôles choisis pour montrer chaque règle.
+// Toi = loyal, Léa = vigie, Max et Noa = mutins, Zoé = loyale. Le lecteur filme parfois l'écran d'un autre
 // joueur (option as) pour montrer ce que voient les rôles cachés.
 
 const ROLES = ['loyal', 'vigie', 'mutin', 'loyal', 'mutin'];
-const seat = (pid) => `.mu-seat[data-pid="${pid}"]`;
+const seat = (pid) => `.etiquette-joueur[data-pid="${pid}"]`;
+const sailor = (pid) => `[data-marin="${pid}"]`;
+const isle = (q) => `.ile[data-quest="${q}"]`;
+const [REVEAL, ACK, MINE, CHART, POWDER, CREW, LAST] = ['.revelation', '[data-ack]', '.role', '[data-a="carte"]', '.poudre', '.equipage ul', '.derniere'];
 
 function rig(s, roles, captain) {
   s.players.forEach((p, i) => { p.role = roles[i]; });
   s.captain = captain;
 }
 
-// fait voter tout le monde : yes = liste des indices qui votent POUR
+// fait voter tout le monde : yes = liste des indices qui votent pour
 function voteAll(d, n, yes) {
   for (let i = 0; i < n; i++) d.act(i, { type: 'vote', yes: yes.includes(i) });
 }
 
 module.exports = (d) => {
   d.start({ players: 5, options: { vigie: 1 } });
-  rig(d.s, ROLES, 4); // NOA tient le tricorne pendant la présentation des rôles
+  rig(d.s, ROLES, 4); // Noa tient le tricorne pendant la présentation des rôles
 
   // -------------------------------------------------------------------------
-  d.chapter('LE BUT DU JEU', [
-    'LES LOYAUX, MAJORITAIRES, VEULENT MENER 3 EXPÉDITIONS À BIEN.',
-    'LES MUTINS, CACHÉS PARMI EUX, VEULENT EN FAIRE RATER 3.',
-    'LA TRAVERSÉE COMPTE AU PLUS 5 EXPÉDITIONS : LE PREMIER CAMP À 3 L’EMPORTE.',
+  d.chapter('Le but du jeu', [
+    'Les loyaux, majoritaires, veulent mener 3 expéditions à bien.',
+    'Les mutins, cachés parmi eux, veulent en faire rater 3.',
+    'La traversée compte au plus 5 expéditions : le premier camp à 3 l’emporte.',
   ]);
-  d.shot('MUTINERIE : DE 5 À 10 MARINS À BORD D’UN TROIS-MÂTS… ET DES MUTINS SE CACHENT PARMI EUX.', { ms: 3600 });
-  d.shot('EN DÉBUT DE PARTIE, TON RÔLE SECRET S’AFFICHE. ICI, TU ES LOYAL.', { focus: '.mu-role', mark: '.mu-role-title' });
-  d.shot('LIS-LE, PUIS CACHE-LE : PERSONNE NE DOIT VOIR TON ÉCRAN.', { same: true, focus: '.mu-role', click: '[data-ack]' });
-  d.shot('LA CARTE AU TRÉSOR : 5 ÎLES, 5 EXPÉDITIONS. SOUS CHAQUE ÎLE, LE NOMBRE DE MARINS À ENVOYER.', { same: true, focus: '.mu-map', mark: '.mu-isle-lbl' });
-  d.shot('3 COFFRES REMPLIS ET LES LOYAUX GAGNENT. 3 BARILS QUI SAUTENT ET LES MUTINS PRENNENT LE NAVIRE.', {
-    same: true, focus: '.mu-tally', mark: ['.mu-ok-side', '.mu-ko-side'], ms: 5200,
-  });
+  d.shot('Mutinerie : de 5 à 10 marins à bord d’un trois-mâts… et des mutins se cachent parmi eux.', { ms: 3600 });
+  d.shot('En début de partie, ton rôle secret s’affiche. Ici, tu es loyal.', { mark: REVEAL });
+  d.shot('Lis-le, puis cache-le : personne ne doit voir ton écran.', { same: true, click: ACK });
+  d.shot('Cinq îles, cinq expéditions. Sous chaque île, le nombre de marins à envoyer.', { same: true, mark: ['.iles', CHART] });
+  d.shot('3 îles conquises et les loyaux gagnent. 3 sabotages et les mutins prennent le navire.', { same: true, mark: '.manche', ms: 5200 });
 
   // -------------------------------------------------------------------------
-  d.chapter('LES RÔLES CACHÉS', [
-    'LOYAUX CONTRE MUTINS : 2 MUTINS À 5 OU 6 JOUEURS, 3 DE 7 À 9, 4 À 10.',
-    'LES MUTINS SE CONNAISSENT. LES LOYAUX NE SAVENT RIEN.',
-    'OPTION VIGIE : UN LOYAL CONNAÎT LES MUTINS, MAIS EUX NE SAVENT PAS QUI IL EST.',
+  d.chapter('Les rôles cachés', [
+    'Loyaux contre mutins : 2 mutins à 5 ou 6 joueurs, 3 de 7 à 9, 4 à 10.',
+    'Les mutins se connaissent. Les loyaux ne savent rien.',
+    'Option Vigie : un loyal connaît les mutins, mais eux ne savent pas qui il est.',
   ]);
-  d.shot('TOI, TU ES LOYAL : TU NE SAIS RIEN DES AUTRES. À TOI DE DÉMASQUER LES MUTINS PAR LEURS CHOIX.', { focus: ['.mu-role', '.mu-seats'], ms: 5000 });
-  d.shot('VOICI L’ÉCRAN DE MAX : IL EST MUTIN, ET IL SAIT QUE NOA EST SON COMPLICE.', { as: 2, focus: '.mu-role', mark: '.mu-role-title' });
-  d.shot('MAX CACHE SON RÔLE DÈS QU’IL L’A LU…', { same: true, focus: '.mu-role', click: '[data-ack]' });
-  d.shot('« VOIR MON RÔLE » LE RÉAFFICHE EN BANDEAU QUAND TU EN AS BESOIN…', { same: true, focus: '.mu-role', click: '[data-toggle-role]' });
-  d.shot('…ET LES COMPLICES DE MAX SONT MARQUÉS SUR LEURS SIÈGES. SEUL LUI LE VOIT.', { same: true, focus: '.mu-seats', mark: `${seat('p4')} .mu-tag.role-mutin`, ms: 4800 });
-  d.shot('L’ÉCRAN DE LÉA : ELLE EST LA VIGIE. LOYALE, ELLE CONNAÎT LES MUTINS ET DOIT GUIDER SANS SE TRAHIR.', { as: 1, focus: '.mu-role', mark: '.mu-role-title', ms: 5200 });
+  d.shot('Toi, tu es loyal : tu ne sais rien des autres. À toi de démasquer les mutins par leurs choix.', { mark: REVEAL, ms: 5000 });
+  d.shot('Voici l’écran de Max : il est mutin, et il sait que Noa est son complice.', { as: 2, mark: REVEAL });
+  d.shot('Max cache son rôle dès qu’il l’a lu…', { same: true, click: ACK });
+  d.shot('« Voir mon rôle » le réaffiche quand tu en as besoin…', { same: true, click: '[data-role]' });
+  d.shot('… et les complices de Max sont marqués sur leurs étiquettes. Seul lui le voit.', { same: true, mark: [MINE, `${seat('p4')} .camp`], ms: 4800 });
+  d.shot('L’écran de Léa : elle est la vigie. Loyale, elle connaît les mutins et doit guider sans se trahir.', { as: 1, mark: REVEAL, ms: 5200 });
 
   // -------------------------------------------------------------------------
   d.s.captain = 0;
-  d.chapter('1 · LE CAPITAINE CHOISIT', [
-    'LE CAPITAINE CHANGE À CHAQUE PROPOSITION, À TOUR DE RÔLE.',
-    'IL CHOISIT LE NOMBRE DE MARINS INDIQUÉ SUR LA CARTE, LUI COMPRIS S’IL LE VEUT.',
-    'PUIS IL PROPOSE CET ÉQUIPAGE AU VOTE DE TOUT LE NAVIRE.',
+  d.chapter('1 · Le capitaine choisit', [
+    'Le capitaine change à chaque proposition, à tour de rôle.',
+    'Il choisit le nombre de marins indiqué sous l’île, lui compris s’il le veut.',
+    'Puis il propose cet équipage au vote de tout le navire.',
   ]);
-  d.shot('LE TRICORNE DÉSIGNE LE CAPITAINE. CE TOUR-CI, C’EST TOI : IL FAUT 2 MARINS POUR L’EXPÉDITION 1.', {
-    focus: ['.status', '.mu-seats'], mark: ['.mu-hat', '.mu-isle[data-quest="0"]'], ms: 5000,
-  });
-  d.shot('TU PEUX T’INCLURE : CLIQUE SUR TON PROPRE SIÈGE…', { same: true, focus: '.mu-seats', click: seat('p0') });
-  d.shot('…PUIS SUR CELUI DE ZOÉ. L’ÉQUIPAGE EST COMPLET : 2/2.', { same: true, focus: ['.mu-seats', '.mu-pad'], click: seat('p3') });
-  d.shot('PROPOSE CET ÉQUIPAGE : TOUT LE NAVIRE VA VOTER.', { same: true, focus: ['.mu-pad', '.mu-seats'], click: '[data-propose]' });
+  d.shot('Le tricorne désigne le capitaine. Ce tour-ci, c’est toi : il faut 2 marins pour l’expédition 1.', { mark: ['.moi .tricorne', isle(0)], ms: 5000 });
+  d.shot('Tu peux t’inclure : clique sur ton portrait…', { same: true, click: sailor('p0') });
+  d.shot('… puis sur celui de Zoé. L’équipage est complet.', { same: true, click: sailor('p3') });
+  d.shot('Propose cet équipage : tout le navire va voter.', { same: true, click: '[data-propose]' });
   d.act(0, { type: 'propose', crew: ['p0', 'p3'] });
 
   // -------------------------------------------------------------------------
-  d.chapter('2 · TOUT LE MONDE VOTE', [
-    'TOUT LE MONDE VOTE POUR OU CONTRE L’ÉQUIPAGE PROPOSÉ, MÊME CEUX QUI RESTENT À BORD.',
-    'LES VOTES SONT RÉVÉLÉS QUAND TOUS ONT VOTÉ. D’ICI LÀ, ON PEUT CHANGER D’AVIS.',
-    'PLUS DE LA MOITIÉ DE POUR : L’ÉQUIPAGE PART. SINON, LE CAPITAINE SUIVANT PROPOSE.',
+  d.chapter('2 · Tout le monde vote', [
+    'Tout le monde vote pour ou contre l’équipage proposé, même ceux qui restent à bord.',
+    'Les votes sont révélés quand tous ont voté. D’ici là, on peut changer d’avis.',
+    'Plus de la moitié de pour : l’équipage part. Sinon, le capitaine suivant propose.',
   ]);
-  d.shot('L’ÉQUIPAGE PROPOSÉ S’AFFICHE : TOI ET ZOÉ. CHACUN VOTE AVEC SES JETONS.', { focus: ['.mu-crew-line', '.mu-votes'], mark: '.mu-crew-line b' });
-  d.shot('TU VOTES POUR : LE DOUBLON D’OR.', { same: true, focus: ['.mu-crew-line', '.mu-votes'], click: '[data-vote="1"]' });
+  d.shot('L’équipage proposé s’affiche : toi et Zoé.', { mark: CREW });
+  d.shot('Tu votes pour.', { same: true, click: '[data-vote="1"]' });
   d.act(0, { type: 'vote', yes: true });
   d.act(1, { type: 'vote', yes: true });
   d.act(4, { type: 'vote', yes: false });
-  d.shot('LES VOTES RESTENT FACE CACHÉE : ON VOIT SEULEMENT QUI A DÉJÀ VOTÉ.', { focus: '.mu-seats', mark: [`${seat('p1')} .mu-tok`, `${seat('p4')} .mu-tok`] });
+  d.shot('Les votes restent secrets : on voit seulement qui a déjà voté.', { mark: [`${seat('p1')} .etat-marin`, `${seat('p4')} .etat-marin`] });
   d.act(2, { type: 'vote', yes: false });
   d.act(3, { type: 'vote', yes: true });
-  d.shot('TOUS ONT VOTÉ : LES JETONS SE RETOURNENT. 3 POUR SUR 5, C’EST LA MAJORITÉ : L’ÉQUIPAGE PART !', {
-    focus: '.mu-seats', mark: [`${seat('p2')} .mu-tok`, `${seat('p4')} .mu-tok`], toast: 'ÉQUIPAGE ACCEPTÉ (3 POUR) : EN ROUTE !', ms: 5400,
-  });
+  d.shot('Tous ont voté : les jetons se retournent. 3 pour sur 5, c’est la majorité : l’équipage part !', { mark: [seat('p1'), seat('p2'), seat('p3'), seat('p4')], toast: 'Équipage accepté : 3 pour sur 5', ms: 5400 });
 
   // -------------------------------------------------------------------------
-  d.chapter('3 · L’EXPÉDITION', [
-    'CHAQUE MEMBRE DE L’ÉQUIPAGE JOUE EN SECRET UNE CARTE : RÉUSSITE OU SABOTAGE.',
-    'LES LOYAUX NE PEUVENT JOUER QUE RÉUSSITE. LES MUTINS CHOISISSENT.',
-    'UN SEUL SABOTAGE FAIT RATER L’EXPÉDITION. LES CARTES SONT MÉLANGÉES : ON NE SAIT PAS QUI A SABOTÉ.',
+  d.chapter('3 · L’expédition', [
+    'Chaque membre de l’équipage joue en secret une carte : réussite ou sabotage.',
+    'Les loyaux ne peuvent jouer que réussite. Les mutins choisissent.',
+    'Un seul sabotage fait rater l’expédition. Les cartes sont mélangées : on ne sait pas qui a saboté.',
   ]);
-  d.shot('EN EXPÉDITION, DEUX CARTES T’ATTENDENT : RÉUSSITE OU SABOTAGE. PERSONNE NE VOIT TON CHOIX.', { focus: '.mu-cards' });
-  d.shot('TU ES LOYAL : TU JOUES RÉUSSITE. LE JEU REFUSE QU’UN LOYAL SABOTE.', { same: true, focus: '.mu-cards', click: '[data-card="ok"]' });
+  d.shot('En expédition, deux cartes t’attendent : réussite ou sabotage. Personne ne voit ton choix.', { mark: '.cartes-mission' });
+  d.shot('Tu es loyal : tu joues réussite. Le jeu refuse qu’un loyal sabote.', { same: true, click: '[data-card="ok"]' });
   d.act(0, { type: 'play', card: 'ok' });
   d.act(3, { type: 'play', card: 'ok' });
-  d.shot('CARTES RÉVÉLÉES, MÉLANGÉES : AUCUN SABOTAGE. LA PREMIÈRE ÎLE EST CONQUISE, UN COFFRE SE REMPLIT !', {
-    focus: ['.mu-felt', '.mu-last'], mark: ['.mu-isle[data-quest="0"]', '.mu-chest.full'], ms: 5200,
-  });
+  d.shot('Cartes mélangées puis révélées : aucun sabotage. La première île est conquise !', { mark: [isle(0), LAST], ms: 5200 });
   d.act(1, { type: 'propose', crew: ['p1', 'p2', 'p3'] });
   voteAll(d, 5, [0, 1, 2, 3]);
   d.act(1, { type: 'play', card: 'ok' });
   d.act(3, { type: 'play', card: 'ok' });
-  d.shot('EXPÉDITION 2 : LÉA EMMÈNE MAX ET ZOÉ. SUR L’ÉCRAN DE MAX, LE MUTIN, LA CARTE SABOTAGE EST PERMISE…', { as: 2, focus: ['.mu-crew-line', '.mu-cards'], ms: 5000 });
-  d.shot('…ET IL LA JOUE, EN SECRET.', { same: true, focus: '.mu-cards', click: '[data-card="sabo"]' });
+  d.shot('Expédition 2 : Léa emmène Max et Zoé. Sur l’écran de Max, le mutin, la carte sabotage est permise…', { as: 2, mark: '.cartes-mission', ms: 5000 });
+  d.shot('… et il la joue, en secret.', { same: true, click: '[data-card="sabo"]' });
   d.act(2, { type: 'play', card: 'sabo' });
-  d.shot('UN SEUL SABOTAGE SUFFIT : L’EXPÉDITION 2 EST RATÉE, UN BARIL SAUTE. MAIS QUI, DE LÉA, MAX OU ZOÉ, A SABOTÉ ?', {
-    focus: ['.mu-felt', '.mu-last'], mark: ['.mu-last', '.mu-keg.blown'], ms: 5600,
-  });
+  d.shot('Un seul sabotage suffit : l’expédition 2 est ratée. Mais qui, de Léa, Max ou Zoé, a saboté ?', { mark: [isle(1), LAST], ms: 5600 });
 
   // -------------------------------------------------------------------------
-  d.chapter('LES REFUS ET LA POUDRE', [
-    'CHAQUE ÉQUIPAGE REFUSÉ FAIT BRÛLER LA MÈCHE D’UN CRAN, ET LE CAPITAINE SUIVANT PROPOSE.',
-    '5 REFUS D’AFFILÉE : LA POUDRE EXPLOSE, LES MUTINS GAGNENT.',
-    'DÈS QU’UN ÉQUIPAGE PART, LA MÈCHE REVIENT À ZÉRO.',
+  d.chapter('Les refus et la poudre', [
+    'Chaque équipage refusé fait brûler la mèche d’un cran, et le capitaine suivant propose.',
+    '5 refus d’affilée : la poudre explose, les mutins gagnent.',
+    'Dès qu’un équipage part, la mèche revient à zéro.',
   ]);
-  d.shot('MAX EST CAPITAINE. IL PROPOSE DE PARTIR… AVEC NOA. VOYONS LE VOTE.', { focus: ['.status', '.mu-seats'], mark: seat('p2') });
+  d.shot('Max est capitaine. Il propose de partir… avec Noa. Voyons le vote.', { mark: seat('p2') });
   d.act(2, { type: 'propose', crew: ['p2', 'p4'] });
   voteAll(d, 5, [2, 4]);
-  d.shot('3 CONTRE : REFUSÉ ! LA MÈCHE BRÛLE D’UN CRAN ET LE TRICORNE PASSE À ZOÉ.', { focus: ['.mu-powder', '.mu-seats'], mark: '.mu-powder', ms: 4800 });
-  d.shot('LE JOURNAL DE BORD GARDE TOUS LES VOTES : QUI A VOTÉ QUOI. LES DEUX SEULS POUR VENAIENT DE MAX ET NOA…', {
-    same: true, focus: '.mu-log', click: '.mu-log summary', ms: 5600,
-  });
+  d.shot('3 contre : refusé ! La mèche brûle d’un cran et le tricorne passe à Zoé.', { mark: [POWDER, seat('p3')], ms: 4800 });
+  d.shot('Le journal de bord garde tous les votes. Les deux seuls pour venaient de Max et Noa…', { same: true, click: '[data-k="journal"]', ms: 5600 });
   d.s.refusals = 4;
-  d.shot('ATTENTION : À 4 REFUS D’AFFILÉE, LA FLAMME TOUCHE LE BARIL. UN REFUS DE PLUS ET LA POUDRE EXPLOSE !', { focus: '.mu-powder', mark: '.mu-bomb', ms: 5000 });
+  d.shot('Attention : à 4 refus d’affilée, la flamme touche le baril. Un refus de plus et la poudre explose !', { mark: [POWDER, '[data-a="poudre"]'], ms: 5000 });
 
   // -------------------------------------------------------------------------
   const saved = structuredClone(d.s);
-  d.chapter('CAS PARTICULIERS', [
-    'DÈS 7 JOUEURS, LA 4E EXPÉDITION NE RATE QU’AVEC 2 SABOTAGES.',
-    'CAPITAINE ABSENT : ON PASSE AU SUIVANT. VOTE OU CARTE D’UN ABSENT : POUR, OU RÉUSSITE.',
+  d.chapter('Cas particuliers', [
+    'Dès 7 joueurs, la 4e expédition ne rate qu’avec 2 sabotages.',
+    'Capitaine absent : on passe au suivant. Vote ou carte d’un absent : pour, ou réussite.',
   ]);
   d.start({ players: 7, options: { vigie: 1 } });
   rig(d.s, ['loyal', 'vigie', 'mutin', 'loyal', 'mutin', 'loyal', 'mutin'], 3);
-  d.shot('À 7 MARINS OU PLUS, L’ÎLE 4 PORTE UN AVERTISSEMENT : IL FAUT 2 SABOTAGES POUR LA FAIRE RATER.', {
-    focus: '.mu-map', mark: '.mu-isle[data-quest="3"]', ms: 5000,
-  });
+  d.shot('À 7 marins ou plus, l’île 4 porte un avertissement : il faut 2 sabotages pour la faire rater.', { mark: isle(3), ms: 5000 });
   d.offline(3);
-  d.shot('ZOÉ EST CAPITAINE MAIS ABSENTE ? CE BOUTON PASSE LE TRICORNE AU SUIVANT POUR NE PAS BLOQUER.', { focus: ['.actions-row', '.status'], click: '[data-afk]', ms: 5000 });
+  d.shot('Zoé est capitaine mais absente ? Ce bouton passe le tricorne au suivant pour ne pas bloquer.', { click: '[data-afk]', ms: 5000 });
   d.offline(3, false);
   d.s = saved;
 
   // -------------------------------------------------------------------------
-  d.chapter('LA FIN DE LA PARTIE', [
-    '3 EXPÉDITIONS RÉUSSIES : LES LOYAUX GAGNENT…',
-    '…SAUF AVEC LA VIGIE : LES MUTINS DÉSIGNENT ALORS UN MARIN. SI C’EST LA VIGIE, ILS VOLENT LA VICTOIRE.',
-    '3 EXPÉDITIONS SABOTÉES OU 5 REFUS D’AFFILÉE : LES MUTINS GAGNENT.',
+  d.chapter('La fin de la partie', [
+    '3 expéditions réussies : les loyaux gagnent…',
+    '… sauf avec la vigie : les mutins désignent alors un marin. Si c’est la vigie, ils volent la victoire.',
+    '3 expéditions sabotées ou 5 refus d’affilée : les mutins gagnent.',
   ]);
   d.act(3, { type: 'propose', crew: ['p0', 'p3'] });
   voteAll(d, 5, [0, 1, 3]);
-  d.shot('ZOÉ T’EMMÈNE : 3 POUR, L’ÉQUIPAGE PART ET LA MÈCHE REVIENT À ZÉRO.', { focus: ['.mu-powder', '.mu-crew-line'], mark: '.mu-powder' });
+  d.shot('Zoé t’emmène : 3 pour, l’équipage part et la mèche revient à zéro.', { mark: POWDER });
   d.act(0, { type: 'play', card: 'ok' });
   d.act(3, { type: 'play', card: 'ok' });
-  d.shot('DEUXIÈME RÉUSSITE ! LE NAVIRE MÈNE 2 À 1.', { focus: '.mu-felt', mark: '.mu-isle[data-quest="2"]' });
+  d.shot('Deuxième réussite ! Les loyaux mènent 2 à 1.', { mark: isle(2) });
   d.act(4, { type: 'propose', crew: ['p0', 'p3', 'p4'] });
   voteAll(d, 5, [2, 4]);
   d.act(0, { type: 'propose', crew: ['p0', 'p1', 'p3'] });
@@ -154,11 +143,11 @@ module.exports = (d) => {
   d.act(0, { type: 'play', card: 'ok' });
   d.act(1, { type: 'play', card: 'ok' });
   d.act(3, { type: 'play', card: 'ok' });
-  d.shot('NOA S’EST FAIT REFUSER SON ÉQUIPAGE, LE TIEN EST PARTI : 3 RÉUSSITES ! MAIS LA VIGIE EST EN JEU…', { focus: ['.mu-felt', '.status'], ms: 5200 });
-  d.shot('DERNIÈRE CHANCE DES MUTINS : SUR L’ÉCRAN DE MAX, ILS DÉSIGNENT CELUI QU’ILS CROIENT ÊTRE LA VIGIE.', { as: 2, focus: ['.status', '.mu-seats'], ms: 5000 });
-  d.shot('MAX SOUPÇONNE ZOÉ ET LA DÉSIGNE. UN SEUL ESSAI !', { same: true, focus: ['.mu-seats', '.mu-pad'], click: seat('p3') });
-  d.shot('IL ACCUSE…', { same: true, focus: ['.mu-pad', '.mu-seats'], click: '[data-accuse]' });
+  d.shot('Noa s’est fait refuser son équipage, le tien est parti : 3 réussites ! Mais la vigie est en jeu…', { mark: '.iles', ms: 5200 });
+  d.shot('Dernière chance des mutins : sur l’écran de Max, ils désignent celui qu’ils croient être la vigie.', { as: 2, mark: '.marins', ms: 5000 });
+  d.shot('Max soupçonne Zoé et la désigne. Un seul essai !', { same: true, click: sailor('p3') });
+  d.shot('Il accuse…', { same: true, click: '[data-accuse]' });
   d.act(2, { type: 'accuse', target: 'p3' });
-  d.shot('RATÉ : ZOÉ N’ÉTAIT PAS LA VIGIE. LES LOYAUX GARDENT LE NAVIRE : VICTOIRE !', { focus: '.mu-final', fx: 'confetti', ms: 4800 });
-  d.shot('À LA FIN, TOUS LES RÔLES SONT RÉVÉLÉS : LÉA ÉTAIT LA VIGIE, MAX ET NOA LES MUTINS.', { focus: '.mu-final .results', ms: 5000 });
+  d.shot('Raté : Zoé n’était pas la vigie. Les loyaux gardent le navire : victoire !', { fx: 'confetti', ms: 4800 });
+  d.shot('À la fin, tous les rôles sont révélés : Léa était la vigie, Max et Noa les mutins.', { mark: '.fin .results', ms: 5000 });
 };

@@ -1,5 +1,5 @@
-// Règles en vidéo de PALETTE : une vraie partie à 3, pots truqués pour montrer chaque règle.
-// Couleurs : 0 ROUGE, 1 JAUNE, 2 VERT, 3 BLEU, 4 VIOLET. Sur la fresque, la case (ligne, colonne) attend
+// Règles en vidéo de Palette : une vraie partie à 3, pots truqués pour montrer chaque règle.
+// Couleurs : 0 rouge, 1 jaune, 2 vert, 3 bleu, 4 violet. Sur la fresque, la case (ligne, colonne) attend
 // la couleur (colonne - ligne + 5) % 5.
 
 const R = 0;
@@ -18,10 +18,12 @@ function setPots(s, pots) {
 }
 const take = (source, color, line) => ({ type: 'take', source, color, line });
 
-const ME = '.pa-board.mine';
-const line = (r) => `${ME} .pa-line[data-row="${r}"]`;
-const cell = (r, c) => `${ME} [data-cell="${r}-${c}"]`;
-const pot = (i) => `.pa-pot[data-pot="${i}"]`;
+const [ME, LINES, WALL, CENTER, HINT] = ['.plateau', '.lignes', '.fresque', '.centre', '.avis-ligne'];
+const line = (r) => `${ME} [data-row="${r}"]`;
+const cell = (r, c) => `${WALL} [data-cell="${r}-${c}"]`;
+const pot = (i) => `.atelier [data-pot="${i}"]`;
+const board = (i) => `[data-a="fiche-p${i}"]`;
+const row = (i) => `.resultats tr[data-pid="p${i}"]`;
 
 module.exports = (d) => {
   d.start({ players: 3, seed: 7 });
@@ -43,137 +45,105 @@ module.exports = (d) => {
   setPots(s, [[B, B, R, J], [V, V, V, VI], [R, R, J, B], [J, J, VI, VI], [B, V, R, R], [VI, J, V, B], [R, B, B, B]]);
 
   // -------------------------------------------------------------------------
-  d.chapter('LE BUT DU JEU', [
-    'CHAQUE JOUEUR DÉCORE SA FRESQUE : UN MUR DE 5 × 5 CARREAUX DE FAÏENCE.',
-    'TU MARQUES DES POINTS EN PEIGNANT DES CASES VOISINES LES UNES DES AUTRES.',
-    'LA PARTIE S’ARRÊTE À LA FIN DE LA MANCHE OÙ QUELQU’UN COMPLÈTE UNE LIGNE DE SA FRESQUE.',
+  d.chapter('Le but du jeu', [
+    'Chaque joueur décore sa fresque : un mur de 5 × 5 carreaux de faïence.',
+    'Tu marques des points en peignant des cases voisines les unes des autres.',
+    'La partie s’arrête à la fin de la manche où quelqu’un complète une ligne de sa fresque.',
   ]);
-  d.shot('PALETTE : DES PEINTRES SE DISPUTENT LES PIGMENTS POUR DÉCORER LEUR FRESQUE. DE 2 À 4 JOUEURS.', { ms: 3600 });
-  d.shot('EN BAS, TON PLATEAU : À GAUCHE 5 LIGNES DE PRÉPARATION, À DROITE TA FRESQUE DE 5 × 5 CASES.', {
-    focus: ME, mark: [`${ME} .pa-lines`, `${ME} .pa-wall`],
-  });
-  d.shot('CHAQUE CASE N’ACCEPTE QU’UNE COULEUR : SON MOTIF Y EST DÉJÀ ESQUISSÉ, EN PÂLE.', {
-    focus: `${ME} .pa-wall`, mark: [cell(0, 0), cell(0, 1), cell(0, 2), cell(0, 3)],
-  });
-  d.shot('UN MOTIF PAR COULEUR : ROSACE ROUGE, SOLEIL JAUNE, FEUILLE VERTE, VAGUES BLEUES, LOSANGE VIOLET.', {
-    focus: `${ME} .pa-wall`, mark: [cell(0, 0), cell(0, 1), cell(0, 2), cell(0, 3), cell(0, 4)], ms: 5200,
-  });
-  d.shot('EN HAUT, LES PLATEAUX DE LÉA ET MAX : CHACUN A DÉJÀ POSÉ QUELQUES CARREAUX SUR SA FRESQUE.', {
-    focus: '.pa-seats', mark: ['.pa-seat[data-pid="p1"] .pa-wall', '.pa-seat[data-pid="p2"] .pa-wall'],
-  });
+  d.shot('Palette : des peintres se disputent les pigments pour décorer leur fresque. De 2 à 4 joueurs.', { ms: 3600 });
+  d.shot('Voici ton plateau : à gauche 5 lignes de préparation, à droite ta fresque de 5 × 5 cases.', { mark: [LINES, WALL] });
+  d.shot('Chaque case n’accepte qu’une couleur : son motif y est déjà esquissé, en pâle.', { mark: [cell(0, 0), cell(0, 1), cell(0, 2), cell(0, 3)] });
+  d.shot('Un motif par couleur : rosace rouge, soleil jaune, feuille verte, vagues bleues, losange violet.', { mark: [cell(0, 0), cell(0, 1), cell(0, 2), cell(0, 3), cell(0, 4)], ms: 5200 });
+  d.shot('Devant Léa et Max, leurs plateaux : chacun a déjà posé quelques carreaux sur sa fresque.', { mark: [board(1), board(2)] });
 
   // -------------------------------------------------------------------------
-  d.chapter('LA MISE EN PLACE', [
-    'AU DÉBUT DE CHAQUE MANCHE, CHAQUE POT REÇOIT 4 PIGMENTS TIRÉS DU SAC.',
-    '5 POTS À 2 JOUEURS, 7 À 3, 9 À 4.',
-    'LE PINCEAU REVIENT AU CENTRE, SUR LA PALETTE.',
+  d.chapter('La mise en place', [
+    'Au début de chaque manche, chaque pot reçoit 4 pigments tirés du sac.',
+    '5 pots à 2 joueurs, 7 à 3, 9 à 4.',
+    'Le pinceau revient au centre, sur la palette.',
   ]);
-  d.shot('À 3 JOUEURS, 7 BOLS DE FAÏENCE : CHACUN REÇOIT 4 PIGMENTS.', { focus: '.pa-felt', mark: [pot(0), pot(1), pot(2), pot(3), pot(4), pot(5), pot(6)] });
-  d.shot('AU CENTRE, LA PALETTE DU PEINTRE : VIDE POUR L’INSTANT, À PART LE PINCEAU.', { focus: '.pa-center', mark: '.pa-center .pa-brush' });
-  d.shot('LE SAC DONNE LES PIGMENTS. CEUX QUI SONT JETÉS VONT DANS LA RÉSERVE, QUI REMPLIT LE SAC QUAND IL EST VIDE.', {
-    focus: '.pa-head', mark: ['.pa-ico.bag', '.pa-ico.crate'], ms: 5600,
-  });
+  d.shot('À 3 joueurs, 7 pots de faïence : chacun reçoit 4 pigments.', { mark: [pot(0), pot(1), pot(2), pot(3), pot(4), pot(5), pot(6)] });
+  d.shot('Au centre, la palette du peintre : vide pour l’instant, à part le pinceau.', { mark: `${CENTER} .pinceau` });
+  d.shot('Le sac donne les pigments. Ceux qui sont jetés vont dans la réserve, qui remplit le sac quand il est vide.', { mark: '.reserve', ms: 5600 });
 
   // -------------------------------------------------------------------------
-  d.chapter('1 · PRENDRE DES PIGMENTS', [
-    'À TON TOUR, CHOISIS UN POT ET UNE COULEUR : TU PRENDS TOUS LES PIGMENTS DE CETTE COULEUR.',
-    'LES AUTRES PIGMENTS DU POT GLISSENT AU CENTRE, SUR LA PALETTE.',
+  d.chapter('1 · Prendre des pigments', [
+    'À ton tour, choisis un pot et une couleur : tu prends tous les pigments de cette couleur.',
+    'Les autres pigments du pot glissent au centre, sur la palette.',
   ]);
-  d.shot('C’EST TON TOUR. DANS LE POT 1 : DEUX BLEUS, UN ROUGE ET UN JAUNE.', { focus: [pot(0), '.pa-center'], mark: pot(0) });
-  d.shot('CLIQUE SUR UN BLEU : TU PRENDRAS LES DEUX.', { focus: [pot(0), '.pa-center'], click: `${pot(0)} [data-color="3"]` });
-  d.shot('LES BLEUS SE SOULÈVENT. LE ROUGE ET LE JAUNE PARTIRONT AU CENTRE.', {
-    same: true, focus: [pot(0), '.pa-center'], mark: `${pot(0)} .to-center`,
-  });
-  d.shot('SUR TON PLATEAU, LES LIGNES POSSIBLES S’ALLUMENT, AVEC CE QU’ELLES RAPPORTERAIENT.', {
-    same: true, focus: ME, mark: `${ME} .pa-line.target`,
-  });
-  d.shot('CHOISIS LA LIGNE 2 : ELLE A DEUX CASES, TES DEUX BLEUS LA REMPLISSENT.', { same: true, focus: `${ME} .pa-lines`, click: line(1) });
+  d.shot('C’est ton tour. Dans le premier pot : deux bleus, un rouge et un jaune.', { mark: pot(0) });
+  d.shot('Clique sur un bleu : tu prendras les deux.', { click: `${pot(0)} [data-color="3"]` });
+  d.shot('Les bleus sont choisis. Le rouge et le jaune partiront au centre.', { same: true, mark: `${pot(0)} .part` });
+  d.shot('Sur ton plateau, les lignes possibles s’allument, avec ce qu’elles rapporteraient.', { same: true, mark: `${ME} .cible` });
+  d.shot('Choisis la ligne 2 : elle a deux cases, tes deux bleus la remplissent.', { same: true, click: line(1) });
   d.act(0, take(0, B, 1));
-  d.shot('LA LIGNE 2 EST PLEINE. LE ROUGE ET LE JAUNE SONT PARTIS AU CENTRE.', { focus: `${ME} .pa-lines`, mark: line(1) });
+  d.shot('La ligne 2 est pleine. Le rouge et le jaune sont partis au centre.', { mark: [line(1), CENTER] });
 
   // -------------------------------------------------------------------------
   d.act(1, take(1, V, 2));
   d.act(2, take(3, J, 1));
-  d.chapter('2 · RANGER SUR UNE LIGNE', [
-    'POSE TES PIGMENTS SUR UNE LIGNE DE PRÉPARATION : LA LIGNE 1 A 1 CASE… LA LIGNE 5 EN A 5.',
-    'UNE LIGNE NE PORTE QU’UNE SEULE COULEUR.',
-    'ET PAS UNE COULEUR DÉJÀ PEINTE SUR LA MÊME LIGNE DE TA FRESQUE.',
-    'UNE LIGNE INCOMPLÈTE RESTE EN ATTENTE, D’UNE MANCHE À L’AUTRE.',
+  d.chapter('2 · Ranger sur une ligne', [
+    'Pose tes pigments sur une ligne de préparation : la ligne 1 a 1 case… la ligne 5 en a 5.',
+    'Une ligne ne porte qu’une seule couleur.',
+    'Et pas une couleur déjà peinte sur la même ligne de ta fresque.',
+    'Une ligne incomplète reste en attente, d’une manche à l’autre.',
   ]);
-  d.shot('LÉA A PRIS 3 VERTS, MAX 2 JAUNES. LEURS RESTES ONT REJOINT LE CENTRE. À TOI.', { focus: ['.pa-seats', '.pa-felt'], mark: '.pa-center' });
-  d.shot('TU PRENDS LES DEUX ROUGES DU POT 3.', { focus: [pot(2), '.pa-center'], click: `${pot(2)} [data-color="0"]` });
-  d.shot('LIGNE 2 ÉTEINTE : ELLE PORTE DÉJÀ DU BLEU. LIGNE 3 ÉTEINTE : SA CASE ROUGE EST DÉJÀ PEINTE SUR TA FRESQUE.', {
-    same: true, focus: ME, mark: [line(1), line(2), cell(2, 2)], ms: 6400,
-  });
-  d.shot('TU CHOISIS LA LIGNE 4 : QUATRE CASES, TES DEUX ROUGES EN REMPLISSENT LA MOITIÉ.', { same: true, focus: `${ME} .pa-lines`, click: line(3) });
+  d.shot('Léa a pris 3 verts, Max 2 jaunes. Leurs restes ont rejoint le centre. À toi.', { mark: CENTER });
+  d.shot('Tu prends les deux rouges du troisième pot.', { click: `${pot(2)} [data-color="0"]` });
+  d.shot('Ligne 2 refusée : elle porte déjà du bleu. Ligne 3 refusée : sa case rouge est déjà peinte sur ta fresque.', { same: true, mark: [line(1), line(2), cell(2, 2)], ms: 6400 });
+  d.shot('Tu choisis la ligne 4 : quatre cases, tes deux rouges en remplissent la moitié.', { same: true, click: line(3) });
   d.act(0, take(2, R, 3));
-  d.shot('LA LIGNE 4 ATTEND DEUX AUTRES ROUGES. TU POURRAS LA FINIR PLUS TARD, MÊME À UNE AUTRE MANCHE.', { focus: `${ME} .pa-lines`, mark: line(3) });
+  d.shot('La ligne 4 attend deux autres rouges. Tu pourras la finir plus tard, même à une autre manche.', { mark: line(3) });
 
   // -------------------------------------------------------------------------
   d.act(1, take(4, R, 1));
   d.act(2, take(5, VI, 0));
-  d.chapter('3 · LE CENTRE ET LE PINCEAU', [
-    'TU PEUX AUSSI PRENDRE AU CENTRE TOUS LES PIGMENTS D’UNE COULEUR.',
-    'LE PREMIER QUI SE SERT AU CENTRE PREND LE PINCEAU : IL COMMENCERA LA MANCHE SUIVANTE.',
-    'MAIS LE PINCEAU OCCUPE UNE CASE DE SON SOL : -1.',
+  d.chapter('3 · Le centre et le pinceau', [
+    'Tu peux aussi prendre au centre tous les pigments d’une couleur.',
+    'Le premier qui se sert au centre prend le pinceau : il commencera la manche suivante.',
+    'Mais le pinceau occupe une case de son sol : −1.',
   ]);
-  d.shot('LE CENTRE S’EST BIEN REMPLI. PERSONNE N’Y A ENCORE TOUCHÉ : LE PINCEAU Y EST TOUJOURS.', { focus: '.pa-center', mark: '.pa-center .pa-brush' });
-  d.shot('TU PRENDS LES TROIS JAUNES DU CENTRE.', { focus: '.pa-center', click: '.pa-center [data-color="1"]' });
-  d.shot('L’APERÇU DES LIGNES COMPTE DÉJÀ LE -1 DU PINCEAU, QUI PARTIRA SUR TON SOL.', {
-    same: true, focus: ME, mark: `${ME} .pa-line.target .pa-hint`,
-  });
-  d.shot('LIGNE 5 : TES TROIS JAUNES Y TIENNENT. SEUL LE PINCEAU TOMBE AU SOL.', { same: true, focus: `${ME} .pa-lines`, click: line(4) });
+  d.shot('Le centre s’est bien rempli. Personne n’y a encore touché : le pinceau y est toujours.', { mark: `${CENTER} .pinceau` });
+  d.shot('Tu prends les trois jaunes du centre.', { click: `${CENTER} [data-color="1"]` });
+  d.shot('L’aperçu des lignes compte déjà le −1 du pinceau, qui partira sur ton sol.', { same: true, mark: `${ME} .cible ${HINT}` });
+  d.shot('Ligne 5 : tes trois jaunes y tiennent. Seul le pinceau tombe au sol.', { same: true, click: line(4) });
   d.act(0, take('center', J, 4));
-  d.shot('TU AS LE PINCEAU : -1 SUR TON SOL, MAIS TU OUVRIRAS LA PROCHAINE MANCHE.', {
-    focus: [`${ME} .pa-floor-row`, '.pa-zone .seat-head'], mark: [`${ME} .pa-floor .pa-brush`, '.pa-zone .tag-dealer'],
-  });
+  d.shot('Tu as le pinceau : −1 sur ton sol, mais tu ouvriras la prochaine manche.', { mark: ['.sol .pinceau', '.moi .tient'] });
 
   // -------------------------------------------------------------------------
   d.act(1, take(6, B, 3));
   d.act(2, take('center', VI, 2));
-  d.chapter('LE SOL : LES PÉNALITÉS', [
-    'CE QUI NE TIENT PAS SUR LA LIGNE CHOISIE TOMBE AU SOL… ET SE BRISE.',
-    'CHAQUE CASE DU SOL COÛTE DES POINTS : -1 -1 -2 -2 -2 -3 -3.',
-    'TU PEUX AUSSI TOUT JETER AU SOL, SI AUCUNE LIGNE NE TE CONVIENT.',
+  d.chapter('Le sol : les pénalités', [
+    'Ce qui ne tient pas sur la ligne choisie tombe au sol… et se brise.',
+    'Chaque case du sol coûte des points : −1 −1 −2 −2 −2 −3 −3.',
+    'Tu peux aussi tout jeter au sol, si aucune ligne ne te convient.',
   ]);
-  d.shot('LES POTS SONT VIDES. AU CENTRE, IL RESTE 3 BLEUS, 2 ROUGES ET 2 VERTS.', { focus: '.pa-felt', mark: '.pa-center .pa-group' });
-  d.shot('TU PRENDS LES TROIS BLEUS.', { focus: '.pa-center', click: '.pa-center [data-color="3"]' });
-  d.shot('SEULE LA LIGNE 1 ACCEPTE DU BLEU : UN SEUL Y TIENT, LES DEUX AUTRES TOMBERONT. L’APERÇU ANNONCE -3.', {
-    same: true, focus: ME, mark: line(0), ms: 6000,
-  });
-  d.shot('LE BOUTON « TOUT AU SOL » JETTERAIT LES TROIS BLEUS : -5. MIEUX VAUT EN SAUVER UN.', { same: true, focus: ME, mark: '.pa-floor-btn' });
-  d.shot('VA POUR LA LIGNE 1.', { same: true, focus: ME, click: line(0) });
+  d.shot('Les pots sont vides. Au centre, il reste 3 bleus, 2 rouges et 2 verts.', { mark: `${CENTER} .tas` });
+  d.shot('Tu prends les trois bleus.', { click: `${CENTER} [data-color="3"]` });
+  d.shot('Seule la ligne 1 accepte du bleu : un seul y tient, les deux autres tomberont. L’aperçu annonce −3.', { same: true, mark: line(0), ms: 6000 });
+  d.shot('Le bouton « Tout au sol » jetterait les trois bleus : −5. Mieux vaut en sauver un.', { same: true, mark: '[data-sol]' });
+  d.shot('Va pour la ligne 1.', { same: true, click: line(0) });
   d.act(0, take('center', B, 0));
-  d.shot('TON SOL : LE PINCEAU (-1) ET DEUX CARREAUX CASSÉS (-1, -2). IL TE COÛTERA -4 EN FIN DE MANCHE.', {
-    focus: `${ME} .pa-floor-row`, mark: `${ME} .pa-floor`, ms: 5600,
-  });
+  d.shot('Ton sol : le pinceau (−1) et deux carreaux cassés (−1, −2). Il te coûtera −4 en fin de manche.', { mark: '.sol', ms: 5600 });
 
   // -------------------------------------------------------------------------
   d.act(1, take('center', R, 4));
   d.act(2, take('center', V, 3));
-  d.chapter('4 · PEINDRE LA FRESQUE', [
-    'QUAND POTS ET CENTRE SONT VIDES, LA MANCHE S’ARRÊTE.',
-    'CHAQUE LIGNE PLEINE PEINT 1 CARREAU SUR SA CASE DE LA FRESQUE ; LE RESTE DE LA LIGNE EST JETÉ.',
-    'CASE ISOLÉE : 1 PT. SINON : CASES ALIGNÉES EN LIGNE (SI 2 OU PLUS) + EN COLONNE (SI 2 OU PLUS).',
-    'LES LIGNES INCOMPLÈTES RESTENT. LE SOL EST COMPTÉ PUIS VIDÉ.',
+  d.chapter('4 · Peindre la fresque', [
+    'Quand pots et centre sont vides, la manche s’arrête.',
+    'Chaque ligne pleine peint 1 carreau sur sa case de la fresque ; le reste de la ligne est jeté.',
+    'Case isolée : 1 point. Sinon : cases alignées en ligne (si 2 ou plus) + en colonne (si 2 ou plus).',
+    'Les lignes incomplètes restent. Le sol est compté puis vidé.',
   ]);
-  d.shot('LÉA ET MAX ONT VIDÉ LE CENTRE : LA MANCHE EST FINIE. PLACE AU DÉCOMPTE.', { focus: ['.pa-recap', ME] });
-  d.shot('TES LIGNES 1 ET 2 ÉTAIENT PLEINES : DEUX CARREAUX BLEUS REJOIGNENT TA FRESQUE.', { focus: ME, mark: [cell(0, 3), cell(1, 4)] });
-  d.shot('LE BLEU DE LA LIGNE 1 : 2 CASES ALIGNÉES EN LIGNE + 2 EN COLONNE = 4 POINTS.', {
-    focus: `${ME} .pa-wall`, mark: [cell(0, 3), cell(0, 4), cell(1, 3)],
-  });
-  d.shot('CELUI DE LA LIGNE 2 : 3 EN LIGNE + 2 EN COLONNE = 5 POINTS. LE 2E BLEU DE LA LIGNE EST JETÉ.', {
-    focus: `${ME} .pa-wall`, mark: [cell(1, 2), cell(1, 3), cell(1, 4), cell(0, 4)],
-  });
-  d.shot('LES LIGNES 4 ET 5, INCOMPLÈTES, RESTENT POUR LA MANCHE SUIVANTE. TON SOL EST VIDÉ.', {
-    focus: ME, mark: [line(3), line(4), `${ME} .pa-floor`],
-  });
-  d.shot('LE TABLEAU RÉSUME : +9 PEINTS, -4 AU SOL. TON SCORE PASSE DE 9 À 14.', {
-    focus: '.pa-recap', mark: '.pa-recap tr[data-pid="p0"]',
-  });
-  d.shot('PRÊT ? « MANCHE SUIVANTE » REMPLIT LES POTS.', { focus: ['.pa-recap', '[data-next]'], click: '[data-next]' });
+  d.shot('Léa et Max ont vidé le centre : la manche est finie. Place au décompte.', { mark: '.decompte' });
+  d.shot('Tes lignes 1 et 2 étaient pleines : deux carreaux bleus rejoignent ta fresque.', { mark: [cell(0, 3), cell(1, 4)] });
+  d.shot('Le bleu de la ligne 1 : 2 cases alignées en ligne + 2 en colonne = 4 points.', { mark: [cell(0, 3), cell(0, 4), cell(1, 3)] });
+  d.shot('Celui de la ligne 2 : 3 en ligne + 2 en colonne = 5 points. Le 2e bleu de la ligne est jeté.', { mark: [cell(1, 2), cell(1, 3), cell(1, 4), cell(0, 4)] });
+  d.shot('Les lignes 4 et 5, incomplètes, restent pour la manche suivante. Ton sol est vidé.', { mark: [line(3), line(4), '.sol'] });
+  d.shot('Le tableau résume : +9 peints, −4 au sol. Ton score passe de 9 à 14.', { mark: row(0) });
+  d.shot('Prêt ? « Manche suivante » remplit les pots.', { click: '[data-next]' });
   d.act(0, { type: 'next' });
-  d.shot('NOUVELLE MANCHE : LES POTS SE REMPLISSENT. TU AS LE PINCEAU, DONC TU JOUES EN PREMIER.', { focus: '.pa-felt', toast: 'MANCHE 4 : TU COMMENCES (PINCEAU)' });
+  d.shot('Nouvelle manche : les pots se remplissent. Tu as le pinceau, donc tu joues en premier.', { toast: 'Tu commences : tu avais le pinceau' });
 
   // -------------------------------------------------------------------------
   // quelques manches plus tard : il ne reste qu'un rouge, et il manque un rouge à la ligne 2 de ta fresque
@@ -199,19 +169,17 @@ module.exports = (d) => {
   s.brush = 'p1';
   s.turn = 0;
   s.phase = 'play';
-  d.chapter('LA FIN DE LA PARTIE', [
-    'LA PARTIE S’ARRÊTE À LA FIN DE LA MANCHE OÙ UN JOUEUR COMPLÈTE UNE LIGNE DE SA FRESQUE.',
-    'BONUS : CHAQUE LIGNE COMPLÈTE +2, CHAQUE COLONNE +7, CHAQUE COULEUR PEINTE 5 FOIS +10.',
-    'LE PLUS GRAND SCORE GAGNE. ÉGALITÉ : LE PLUS DE LIGNES COMPLÈTES.',
+  d.chapter('La fin de la partie', [
+    'La partie s’arrête à la fin de la manche où un joueur complète une ligne de sa fresque.',
+    'Bonus : chaque ligne complète +2, chaque colonne +7, chaque couleur peinte 5 fois +10.',
+    'Le plus grand score gagne. Égalité : le plus de lignes complètes.',
   ]);
-  d.shot('QUELQUES MANCHES PLUS TARD… IL MANQUE UN SEUL CARREAU ROUGE À LA LIGNE 2 DE TA FRESQUE.', { focus: ME, mark: cell(1, 1) });
-  d.shot('IL RESTE JUSTEMENT UN ROUGE AU CENTRE : TU LE PRENDS…', { focus: '.pa-center', click: '.pa-center [data-color="0"]' });
-  d.shot('… ET TU COMPLÈTES TA LIGNE 2 DE PRÉPARATION.', { same: true, focus: `${ME} .pa-lines`, click: line(1) });
+  d.shot('Quelques manches plus tard… il manque un seul carreau rouge à la ligne 2 de ta fresque.', { mark: cell(1, 1) });
+  d.shot('Il reste justement un rouge au centre : tu le prends…', { click: `${CENTER} [data-color="0"]` });
+  d.shot('… et tu complètes ta ligne 2 de préparation.', { same: true, click: line(1) });
   d.act(0, take('center', R, 1));
-  d.shot('FIN DE MANCHE : LE ROUGE EST PEINT, LA LIGNE 2 DE TA FRESQUE EST COMPLÈTE. C’EST LA DERNIÈRE MANCHE.', {
-    focus: `${ME} .pa-wall`, mark: [cell(1, 0), cell(1, 1), cell(1, 2), cell(1, 3), cell(1, 4)],
-  });
-  d.shot('CE ROUGE RAPPORTE 5 EN LIGNE + 3 EN COLONNE = 8 POINTS.', { focus: `${ME} .pa-wall`, mark: [cell(1, 1), cell(0, 1), cell(2, 1)] });
-  d.shot('BONUS : LIGNE COMPLÈTE +2, COLONNE 5 COMPLÈTE +7, CINQ VIOLETS +10.', { focus: ['.pa-recap', `${ME} .pa-wall`], mark: '.pa-recap tr[data-pid="p0"] .pa-bonus' });
-  d.shot('AVEC 65 POINTS, TA FRESQUE L’EMPORTE. VICTOIRE !', { focus: '.pa-recap', fx: 'confetti' });
+  d.shot('Fin de manche : le rouge est peint, la ligne 2 de ta fresque est complète. C’est la dernière manche.', { mark: [cell(1, 0), cell(1, 1), cell(1, 2), cell(1, 3), cell(1, 4)] });
+  d.shot('Ce rouge rapporte 5 en ligne + 3 en colonne = 8 points.', { mark: [cell(1, 1), cell(0, 1), cell(2, 1)] });
+  d.shot('Bonus : ligne complète +2, colonne 5 complète +7, cinq violets +10.', { mark: '.bonus[data-bonus="p0"]' });
+  d.shot('Avec 65 points, ta fresque l’emporte. Victoire !', { fx: 'confetti' });
 };

@@ -1,0 +1,42 @@
+/* NÉON — ma fiche, les dés du tour, pénalités */
+.fiche { display: grid; gap: 4px; width: max-content; max-width: 100%; margin: 0 auto; padding: 4px; background: var(--c-nuit0); }
+.tube { --on: var(--c-rose); --off: var(--c-vin1); display: flex; align-items: center; gap: 6px; }
+.tube.jaune { --on: var(--c-laiton); --off: var(--c-bois1); } .tube.vert { --on: var(--c-feuille); --off: var(--c-feutre1); } .tube.bleu { --on: var(--c-lune); --off: var(--c-nuit3); }
+.symbole { display: block; width: calc(var(--px) * 5); height: calc(var(--px) * 5); min-width: 15px; min-height: 15px; image-rendering: pixelated; }
+.cellules { display: grid; grid-template-columns: repeat(12, 40px); gap: 2px; }
+.cellule { display: grid; place-items: center; height: 40px; padding: 0; border: 0; background: var(--off); color: var(--c-creme); font: 400 1rem/1 var(--titre); }
+.cellule.perdue { background: var(--c-nuit1); color: var(--c-papier0); text-decoration: line-through; }
+.cellule.allumee, .cellule.choisie { background: var(--on); color: var(--c-nuit0); box-shadow: inset 0 0 0 2px var(--c-creme); }
+.cellule.possible { cursor: pointer; box-shadow: inset 0 0 0 3px var(--c-lueur); animation: appel 1s steps(2) 4; }
+.cellule.possible:hover { background: var(--on); color: var(--c-nuit0); }
+.cellule.choisie { box-shadow: inset 0 0 0 3px var(--c-creme), 0 0 0 2px var(--c-lueur); animation: none; }
+@keyframes appel { 50% { background: var(--on); color: var(--c-nuit0); } }
+.cellule.neuve { animation: gresille .5s steps(5); }
+@keyframes gresille { 0%, 40%, 70% { background: var(--off); } 20%, 55% { background: var(--c-creme); } }
+.tube.clos .cellule:not(.allumee) { background: var(--c-nuit1); color: var(--c-nuit3); }
+.cadenas { width: 18px; height: 22px; image-rendering: pixelated; }
+.gain { min-width: 5.2rem; font: 400 1.125rem/1 var(--titre); white-space: nowrap; }
+.gain i, .apres { font-style: normal; color: var(--c-feuille); }
+.gain i { margin-left: 6px; }
+.jet-neon { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 4px 10px; padding: 4px 8px; background: var(--c-nuit0); }
+.blancs { display: inline-flex; align-items: center; gap: 4px; }
+.de-neon { width: 42px; height: 42px; image-rendering: pixelated; }
+.somme-blanche { min-width: 2ch; padding: 0 6px; font: 400 2rem/42px var(--titre); color: var(--c-lueur); text-align: center; }
+.couleur-neon { display: grid; justify-items: center; font-weight: 700; line-height: 1.1; }
+.boutons { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--px); }
+.dock > .commandes:has(.boutons) { flex-direction: column; align-items: center; }
+.bilan { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; max-width: 46rem; padding: 4px 10px; background: var(--c-nuit0); }
+.fermes { display: inline-flex; align-items: center; gap: 4px; }
+.perle.vide { filter: brightness(.3) saturate(.4); }
+.fusibles { display: inline-flex; gap: 3px; }
+.fusibles i { width: 14px; height: 8px; background: var(--c-nuit3); }
+.fusibles .grille { background: var(--c-rouge); }
+.sur { color: var(--c-feuille); }
+@container jeu (max-width: 899px) and (min-height: 480px) { .moi { position: static; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 14px; width: max-content; margin: 0 auto; padding: 2px var(--u); border: 0; } }
+@container jeu (max-width: 699px) {
+  .fiche { width: 100%; padding: 2px; gap: 3px; } .tube { gap: 3px; position: relative; } .cellules { flex: 1; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1px; } .cellule { height: 44px; font-size: .9375rem; }
+  .nom-tube { display: grid; justify-items: center; width: 22px; } .gain { position: absolute; left: 0; bottom: 0; width: 22px; min-width: 0; text-align: center; font-size: .6875rem; } .gain i { display: none; } .nom-tube { align-self: flex-start; padding-top: 6px; }
+  .de-neon { width: 35px; height: 35px; } .somme-blanche { font-size: 1.625rem; line-height: 35px; } .jet-neon { gap: 4px 7px; padding: 2px 4px; } .fermes span { display: none; } .boutons .btn { padding-inline: 8px; } .results th .visage { display: none; }
+}
+@container jeu (max-width: 699px) and (max-height: 620px) { .cellule { height: 32px; } .gain { display: none; } }
+@container jeu (min-width: 700px) and (max-height: 479px) { .cellules { grid-template-columns: repeat(12, 31px); gap: 1px; } .cellule { height: 46px; font-size: .9375rem; } .gain { min-width: 2.2rem; font-size: .9375rem; } .gain i { display: none; } .de-neon { width: 28px; height: 28px; } .somme-blanche { font-size: 1.375rem; line-height: 28px; } .jet-neon { gap: 2px 8px; } .couleur-neon small { font-size: .8125rem; } .bilan { display: none; } .boutons { flex-wrap: nowrap; } .boutons .btn { min-height: 44px; padding-inline: 6px; font-size: .9375rem; white-space: nowrap; } }

@@ -1,0 +1,128 @@
+/* PARTIE EN COURS — le cadre occupe l'écran, ou la part que lui laisse le lecteur de règles. Les mises en page suivent
+   la taille du cadre, pas celle de la fenêtre. */
+.partie { position: fixed; z-index: 5; inset: 0 var(--jeu-droite, 0px) var(--jeu-bas, 0px) 0; container: jeu / size; pointer-events: none; overflow: hidden; }
+.partie > * { pointer-events: auto; }
+.partie > .etiquettes { position: absolute; z-index: 1; pointer-events: none; } /* sous les panneaux */
+.ancre { position: absolute; left: 0; top: 0; }
+.etiquette-joueur { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 1px; padding: 3px 8px; max-width: 12rem; background: var(--c-nuit0); border: solid var(--c-bois2); border-width: 0 0 var(--px); text-align: center; font-size: .9375rem; line-height: 1.25; }
+.etiquette-joueur .nom { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.etiquette-joueur.actif { border-color: var(--c-laiton); }
+.etiquette-joueur.actif .nom { color: var(--c-lueur); }
+.etiquette-joueur.eclat { animation: eclat .9s steps(3) 2; }
+@keyframes eclat { 0%, 60% { background: var(--c-vin2); border-color: var(--c-lueur); } }
+.etiquette-joueur.absent .nom { color: var(--c-papier1); }
+.etiquette-joueur .etat { color: var(--c-papier1); font-size: .875rem; }
+.bulle-dite { position: absolute; left: 0; top: 0; z-index: 4; animation: surgit .16s steps(3); }
+.bulle-dite .papier { display: block; font-weight: 700; white-space: nowrap; }
+@keyframes surgit { from { opacity: 0; } }
+.vies { display: inline-flex; align-items: center; gap: 2px; min-height: 1.1em; }
+.perle { width: calc(var(--px) * 5); height: calc(var(--px) * 5); min-width: 12px; min-height: 12px; background: var(--i-perle) 0 0 / 100% 100%; image-rendering: pixelated; }
+.plis b, .front b, .chiffre { font: 400 1.0625rem/1 var(--titre); }
+.plis { white-space: nowrap; }
+.plis.ok b { color: var(--c-feuille); }
+.plis.over b { color: var(--c-orange); }
+.plis.out, .plis.wait { color: var(--c-papier1); }
+.front { color: var(--c-lueur); font-weight: 700; }
+.donneur { font-size: .8125rem; color: var(--c-verre); }
+
+.manche { position: absolute; top: calc(var(--u) * .5); left: calc((100% - var(--cote, 0px)) / 2); transform: translateX(-50%); display: flex; align-items: baseline; gap: 4px calc(var(--u) * 2); padding: 0 var(--u); white-space: nowrap; font-size: 1rem; }
+.manche .titre { font-size: 1.25rem; color: var(--c-lueur); }
+.manche .annonces { color: var(--c-papier1); }
+.dock { position: absolute; z-index: 2; left: 0; right: var(--cote, 0px); bottom: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)); pointer-events: none !important; padding-bottom: env(safe-area-inset-bottom); }
+.dock > * { pointer-events: auto; }
+.statut { text-wrap: balance; font-size: 1.125rem; font-weight: 700; text-align: center; padding: 2px calc(var(--u) * 2); background: var(--c-nuit0); color: var(--c-papier1); max-width: 94%; }
+.statut.a-toi { background: var(--c-laiton); color: var(--c-nuit0); }
+
+.commandes { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: var(--px); max-width: 100%; }
+.rang-main { position: relative; width: 100%; pointer-events: none !important; }
+.rang-main > * { pointer-events: auto; }
+.rang-main > .main-joueur { pointer-events: none; } /* entre les cartes, le clic traverse */
+.rang-main .main-joueur { padding-top: calc(var(--px) * 6); }
+.moi { position: absolute; left: calc(var(--u) * 2); bottom: calc(var(--u) * 2); display: grid; gap: 4px; padding: var(--u); background: var(--c-nuit0); border-bottom: var(--px) solid var(--c-bois2); font-size: 1.0625rem; }
+/* visible seulement quand la table est trop petite pour lire les cartes posées */
+.pli-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.attend .carte[aria-disabled] img { filter: none; }
+.bid-pad { display: grid; gap: var(--u); justify-items: center; text-align: center; padding: 0 var(--u); }
+.bid-pad .rang { justify-content: center; }
+.btn.chiffre { min-width: 56px; font: 400 1.375rem/1 var(--titre); }
+.resultats { display: grid; gap: var(--u); padding: 0 var(--u); }
+.resultats .btn { justify-self: center; position: sticky; bottom: 0; }
+.results { border-collapse: collapse; }
+.results th, .results td { padding: 2px calc(var(--u) * 1.5); text-align: center; }
+.results thead th { font-size: .9375rem; color: var(--c-papier1); font-weight: 400; }
+.results tbody th { text-align: left; display: flex; align-items: center; gap: var(--u); }
+.results td { font: 400 1.125rem/1.2 var(--titre); }
+.results .ecart { font: 700 .9375rem/1 var(--texte); }
+.results .perd .ecart { color: var(--c-orange); }
+.results .juste .ecart { color: var(--c-feuille); }
+.visage { width: calc(var(--px) * 14); height: calc(var(--px) * 14); image-rendering: pixelated; flex: none; }
+.fin { position: absolute; z-index: 6; inset: 0 var(--cote, 0px) 0 0; margin: auto; width: max-content; max-width: 94%; height: max-content; max-height: 92%; overflow-y: auto; display: grid; gap: calc(var(--u) * 1.5); justify-items: center; text-align: center; outline: none; animation: surgit .2s steps(3); }
+.gagnants { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 2); justify-content: center; }
+.gagnants figure { margin: 0; text-align: center; font-weight: 700; }
+.gagnants .visage { width: calc(var(--px) * 24); height: calc(var(--px) * 24); outline: var(--px) solid var(--c-laiton); outline-offset: var(--px); margin: calc(var(--px) * 3); }
+.fin .resultats { border: 0; padding: 0; }
+
+/* une colonne à droite : le bandeau se range contre elle, loin des boutons de la barre */
+@container jeu (min-width: 900px) and (min-height: 480px) { .partie.colonne .manche { left: auto; right: calc(var(--cote) + var(--u)); transform: none; } }
+/* la barre prend toute la largeur : le bandeau passe dessous */
+@container jeu (max-width: 899px) and (min-height: 480px) { .manche { top: calc(58px + env(safe-area-inset-top)); } .lecteur .manche { top: 4px; } }
+@container jeu (max-width: 699px) {
+  .manche { flex-wrap: wrap; justify-content: center; width: max-content; max-width: 96%; white-space: normal; gap: 0 var(--u); }
+  .moi { position: static; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px calc(var(--u) * 2); width: max-content; max-width: 100%; margin: 0 auto; padding: 2px var(--u); border: 0; }
+  .etiquette-joueur { font-size: .875rem; padding: 2px 5px; max-width: 7.5rem; }
+  .results th, .results td { padding: 2px var(--u); }
+  .fin .actions { justify-content: center; }
+  .fin { margin: auto auto calc(var(--u) * 2); } /* la table et les confettis restent visibles au-dessus */
+}
+@container jeu (max-height: 479px) {
+  .manche { top: 0; left: auto; right: 0; transform: none; }
+  .carte { width: calc(var(--px) * 24); height: calc(var(--px) * 34); }
+  .dock { gap: 2px; }
+  .statut { font-size: 1rem; }
+  .pli-texte { position: static; width: auto; height: auto; clip-path: none; padding: 0 var(--u); background: var(--c-nuit0); font-weight: 700; }
+  .pli-texte:empty { display: none; }
+  .resultats, .bid-pad { max-height: calc(100cqh - 172px); overflow-y: auto; }
+  .resultats .btn.grand { min-height: 44px; font-size: 1rem; }
+  .moi { max-width: 40%; }
+}
+@container jeu (min-width: 700px) and (max-height: 479px) {
+  /* les boutons montent à droite, au-dessus de la main : la table reste visible. Un panneau, lui, reste au centre. */
+  .dock:not(.cote) > .commandes:not(:has(.panneau)) { position: absolute; right: 6px; bottom: 112px; flex-direction: column; align-items: stretch; max-width: 32%; }
+  .commandes .btn.grand { min-height: 46px; font-size: 1.0625rem; }
+  .dock.cote .rang-main { position: fixed; right: 0; bottom: 0; width: max-content; }
+  .dock.cote .moi { max-width: none; align-items: center; position: static; display: flex; justify-content: center; gap: var(--u); padding: 2px var(--u); border: 0; }
+}
+
+/* messages : sous la barre, jamais sur le bandeau de manche */
+body:has(.partie) .messages { top: 60px; left: var(--u); transform: none; justify-items: start; width: auto; max-width: 20rem; }
+@media (max-width: 899px) and (min-height: 520px) { body:has(.partie) .messages { top: var(--messages-haut, 112px); left: 0; right: 0; max-width: none; justify-items: center; } }
+
+/* --- règles en vidéo --- */
+.lecteur .partie { pointer-events: none; }
+.lecteur .partie * { pointer-events: none !important; }
+.reperes { position: absolute; inset: 0; z-index: 5; }
+.reperes i { position: absolute; outline: var(--px) solid var(--c-lune); animation: clignote 1s steps(2) 3; }
+.main-guide { position: absolute; left: 0; top: 0; z-index: 7; width: calc(var(--px) * 12); image-rendering: pixelated; opacity: 0; transition: transform .45s cubic-bezier(.3, 0, .2, 1), opacity .15s; }
+.main-guide.on { opacity: 1; }
+.main-guide.appuie { margin-top: calc(var(--px) * 2); }
+.annonce-guide { position: absolute; z-index: 6; top: 64px; left: 50%; transform: translateX(-50%); padding: 4px 14px; background: var(--c-laiton); color: var(--c-nuit0); font-weight: 700; opacity: 0; white-space: nowrap; }
+.annonce-guide.on { opacity: 1; }
+.regles { grid-template-rows: auto auto minmax(0, 1fr); }
+.lecture { display: grid; gap: var(--u); }
+.legende { min-height: 6.2em; font-size: 1.1875rem; line-height: 1.4; font-weight: 700; }
+.lecture .rang { flex-wrap: nowrap; gap: var(--px); }
+.lecture .rang .btn { padding-inline: calc(var(--px) * 2); }
+.lecture [data-rv="play"] { flex: 1; }
+.lecture .discret { margin-left: auto; white-space: nowrap; }
+.avance { display: flex; gap: 2px; height: var(--px); }
+.avance i { flex: 1; background: var(--c-nuit3); overflow: hidden; }
+.avance .fait { background: var(--c-laiton); }
+.avance b { display: block; height: 100%; background: var(--c-lueur); transform-origin: 0 0; animation: avance linear both; }
+@keyframes avance { from { transform: scaleX(0); } }
+.chapitres { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--px); }
+.chapitres .btn { width: 100%; justify-content: flex-start; text-align: left; }
+.memo ul { margin: 4px 0 12px; padding-left: 1.2em; }
+.memo li + li { margin-top: 6px; }
+@media (max-width: 899px) and (min-height: 520px) { .regles { height: 38dvh; } .legende { min-height: 4.2em; font-size: 1.0625rem; line-height: 1.35; } }
+@media (max-height: 519px) { .legende { min-height: 0; font-size: 1rem; } }
+@container jeu (max-width: 699px) { .annonce-guide { top: 100px; } .lecteur .manche { top: 4px; } }

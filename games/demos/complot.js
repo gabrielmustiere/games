@@ -1,4 +1,4 @@
-// Règles en vidéo de COMPLOT : une vraie partie à trois, personnages choisis pour montrer chaque règle.
+// Règles en vidéo de Complot : une vraie partie à trois, personnages choisis pour montrer chaque règle.
 
 const ROLES = ['tresorier', 'empoisonneuse', 'corsaire', 'alchimiste', 'garde'];
 
@@ -24,136 +24,139 @@ function setup(s, hands, gold, { turn = 0, next = [] } = {}) {
 
 const act = (action, target) => (target ? { type: 'action', action, target } : { type: 'action', action });
 const PASS = { type: 'pass' };
-const seatOf = (i) => `.cp-seat[data-pid="p${i}"]`;
-const button = (id) => `.cp-act[data-act="${id}"]`;
+const seat = (i) => `.etiquette-joueur[data-pid="p${i}"]`;
+const gold = (i) => (i ? `${seat(i)} .or` : '.moi .or');
+const cards = (i) => `[data-a="cartes-p${i}"]`;
+const button = (id) => `[data-act="${id}"]`;
+const [MINE, DECREE, CLAIM, PASS_BTN, CONTEST] = ['.persos', '.decret', '.pretend.annonce', '[data-pass]', '[data-challenge]'];
 
 module.exports = (d) => {
   d.start({ players: 3 });
   setup(d.s, [['garde', 'alchimiste'], ['corsaire', 'empoisonneuse'], ['tresorier', 'corsaire']], [2, 2, 2], { next: ['empoisonneuse', 'tresorier'] });
 
   // -------------------------------------------------------------------------
-  d.chapter('LE BUT DU JEU', [
-    'CHACUN A 2 PERSONNAGES CACHÉS (SES 2 INFLUENCES) ET 2 PIÈCES D’OR.',
-    'PERDRE UNE INFLUENCE, C’EST RÉVÉLER UNE DE SES CARTES. SANS CARTE CACHÉE, ON QUITTE LA COUR.',
-    'LE DERNIER JOUEUR EN JEU GAGNE.',
+  d.chapter('Le but du jeu', [
+    'Chacun a 2 personnages cachés (ses 2 influences) et 2 pièces d’or.',
+    'Perdre une influence, c’est révéler une de ses cartes. Sans carte cachée, on quitte la cour.',
+    'Le dernier joueur en jeu gagne.',
   ]);
-  d.shot('COMPLOT : INTRIGUES À LA COUR, DE 2 À 6 JOUEURS. ON BLUFFE SUR SES PERSONNAGES.', { ms: 3600 });
-  d.shot('TES DEUX PERSONNAGES : LE GARDE ROYAL ET L’ALCHIMISTE. TOI SEUL LES VOIS.', { focus: '.cp-zone' });
-  d.shot('LES AUTRES CACHENT LES LEURS. TU VOIS LEUR OR ET LEURS INFLUENCES (LES GOUTTES DE CIRE).', { focus: '.cp-seats', mark: [`${seatOf(1)} .cp-row`, `${seatOf(2)} .cp-row`] });
-  d.shot('CINQ PERSONNAGES EN TROIS EXEMPLAIRES. CE QUI N’EST PAS EN MAIN RESTE DANS LA PIOCHE.', { focus: '.cp-felt', mark: '.cp-deck' });
-  d.shot('L’AIDE-MÉMOIRE RAPPELLE LE POUVOIR ET LE CONTRE DE CHAQUE PERSONNAGE.', { focus: '.cp-help' });
+  d.shot('Complot : intrigues à la cour, de 2 à 6 joueurs. On bluffe sur ses personnages.', { ms: 3600 });
+  d.shot('Tes deux personnages : le Garde royal et l’Alchimiste. Toi seul les vois.', { mark: MINE });
+  d.shot('Les autres cachent les leurs. Tu vois leur or et leurs influences : les cachets de cire.', { mark: [`${seat(1)} .bourse`, `${seat(2)} .bourse`] });
+  d.shot('Cinq personnages en trois exemplaires. Ce qui n’est pas en main reste dans la pioche.', { mark: '[data-a="pioche"]' });
+  d.shot('L’aide-mémoire rappelle le pouvoir et le contre de chaque personnage.', { mark: '[data-k="aide"]' });
 
   // -------------------------------------------------------------------------
-  d.chapter('1 · REVENU ET COLLECTE', [
-    'À TON TOUR, TU FAIS UNE SEULE ACTION.',
-    'REVENU : +1 OR. PERSONNE NE PEUT L’EMPÊCHER.',
-    'COLLECTE : +2 OR. N’IMPORTE QUI PEUT LA CONTRER EN SE DISANT TRÉSORIER.',
+  d.chapter('1 · Revenu et collecte', [
+    'À ton tour, tu fais une seule action.',
+    'Revenu : +1 or. Personne ne peut l’empêcher.',
+    'Collecte : +2 or. N’importe qui peut la contrer en se disant Trésorier.',
   ]);
-  d.shot('À TOI. LES ACTIONS LES PLUS SIMPLES NE DEMANDENT AUCUN PERSONNAGE.', { focus: '.cp-actions', mark: [button('revenu'), button('collecte')] });
-  d.shot('REVENU : +1 PIÈCE D’OR, SANS RISQUE.', { same: true, focus: '.cp-actions', click: button('revenu') });
+  d.shot('À toi. Les actions les plus simples ne demandent aucun personnage.', { mark: [button('revenu'), button('collecte')] });
+  d.shot('Revenu : +1 pièce d’or, sans risque.', { same: true, click: button('revenu') });
   d.act(0, act('revenu'));
-  d.shot('TA BOURSE PASSE À 3 PIÈCES. C’EST AU TOUR DE LÉA.', { focus: ['.cp-zone .cp-seat', '.cp-seats'], mark: '.cp-zone .cp-gold' });
+  d.shot('Ta bourse passe à 3 pièces. C’est au tour de Léa.', { mark: gold(0) });
   d.act(1, act('collecte'));
-  d.shot('LÉA DEMANDE LA COLLECTE : +2. QUICONQUE SE DIT TRÉSORIER PEUT LA CONTRER.', { focus: '.cp-felt', mark: '.cp-decree' });
-  d.shot('TU N’AS PAS DE TRÉSORIER ET TU NE VEUX PAS BLUFFER : TU LAISSES PASSER.', { same: true, focus: '.cp-felt', click: '[data-pass]' });
+  d.shot('Léa demande la collecte : +2. Quiconque se dit Trésorier peut la contrer.', { mark: `${DECREE} .acte` });
+  d.shot('Tu n’as pas de Trésorier et tu ne veux pas bluffer : tu laisses passer.', { same: true, click: PASS_BTN });
   d.act(0, PASS);
   d.act(2, PASS);
-  d.shot('MAX LAISSE PASSER AUSSI : LÉA EMPOCHE SES 2 PIÈCES.', { focus: '.cp-seats', mark: `${seatOf(1)} .cp-gold` });
+  d.shot('Max laisse passer aussi : Léa empoche ses 2 pièces.', { mark: gold(1) });
 
   // -------------------------------------------------------------------------
-  d.chapter('2 · ANNONCER UN PERSONNAGE', [
-    'LES AUTRES ACTIONS SE RÉCLAMENT D’UN PERSONNAGE : IMPÔT (TRÉSORIER), PILLAGE (CORSAIRE), TRANSMUTATION (ALCHIMISTE), POISON (EMPOISONNEUSE).',
-    'TU PEUX ANNONCER UN PERSONNAGE QUE TU N’AS PAS : C’EST DU BLUFF.',
-    'SI PERSONNE NE CONTESTE, LE POUVOIR S’APPLIQUE.',
+  d.chapter('2 · Annoncer un personnage', [
+    'Les autres actions se réclament d’un personnage : impôt (Trésorier), pillage (Corsaire), transmutation (Alchimiste), poison (Empoisonneuse).',
+    'Tu peux annoncer un personnage que tu n’as pas : c’est du bluff.',
+    'Si personne ne conteste, le pouvoir s’applique.',
   ]);
   d.act(2, act('impot'));
-  d.shot('MAX ANNONCE LE TRÉSORIER POUR L’IMPÔT (+3). LE SCEAU « ? » : DIT-IL VRAI ?', { focus: '.cp-felt', mark: '.cp-claimed' });
-  d.shot('TU PEUX CONTESTER OU LAISSER PASSER. CETTE FOIS, TU LAISSES PASSER.', { same: true, focus: '.cp-felt', click: '[data-pass]' });
+  d.shot('Max annonce le Trésorier pour l’impôt (+3). Le sceau « ? » : dit-il vrai ?', { mark: CLAIM });
+  d.shot('Tu peux contester ou laisser passer. Cette fois, tu laisses passer.', { same: true, click: PASS_BTN });
   d.act(0, PASS);
   d.act(1, PASS);
-  d.shot('PERSONNE N’A CONTESTÉ : MAX PREND 3 PIÈCES.', { focus: '.cp-seats', mark: `${seatOf(2)} .cp-gold` });
-  d.shot('À TOI. CHAQUE BOUTON DIT « TU L’AS » OU « BLUFF » SELON TES CARTES.', { focus: '.cp-actions', mark: [button('transmutation'), button('impot')] });
-  d.shot('TU AS L’ALCHIMISTE : TRANSMUTATION, EN TOUTE HONNÊTETÉ.', { same: true, focus: '.cp-actions', click: button('transmutation') });
+  d.shot('Personne n’a contesté : Max prend 3 pièces.', { mark: gold(2) });
+  d.shot('À toi. Chaque bouton dit « Tu l’as » ou « Bluff » selon tes cartes.', { mark: [button('transmutation'), button('impot')] });
+  d.shot('Tu as l’Alchimiste : transmutation, en toute honnêteté.', { same: true, click: button('transmutation') });
   d.act(0, act('transmutation'));
   d.act(1, PASS);
   d.act(2, PASS);
-  d.shot('PERSONNE NE CONTESTE. TU PIOCHES 2 CARTES : GARDES-EN 2 PARMI LES 4.', { focus: '.cp-exchange' });
-  d.shot('TU GARDES LE GARDE ROYAL…', { same: true, focus: '.cp-exchange', click: '[data-keep="0"]' });
-  d.shot('…ET L’EMPOISONNEUSE. LES DEUX AUTRES RETOURNENT DANS LA PIOCHE.', { same: true, focus: '.cp-exchange', click: '[data-keep="2"]' });
-  d.shot('TU VALIDES. PERSONNE NE SAIT CE QUE TU AS GARDÉ.', { same: true, focus: '.cp-exchange', click: '[data-exchange]' });
+  d.shot('Personne ne conteste. Tu pioches 2 cartes : gardes-en 2 parmi les 4.', { mark: '.choix-cartes' });
+  d.shot('Tu gardes le Garde royal…', { same: true, click: '[data-keep="0"]' });
+  d.shot('… et l’Empoisonneuse. Les deux autres retournent dans la pioche.', { same: true, click: '[data-keep="2"]' });
+  d.shot('Tu valides. Personne ne sait ce que tu as gardé.', { same: true, click: '[data-exchange]' });
   d.act(0, { type: 'exchange', keep: [0, 2] });
-  d.shot('TES NOUVEAUX PERSONNAGES : GARDE ROYAL ET EMPOISONNEUSE.', { focus: '.cp-zone', mark: '.cp-mine' });
+  d.shot('Tes nouveaux personnages : Garde royal et Empoisonneuse.', { mark: MINE });
 
   // -------------------------------------------------------------------------
-  d.chapter('3 · CONTESTER', [
-    'QUAND UN JOUEUR ANNONCE UN PERSONNAGE, CHACUN PEUT LE CONTESTER.',
-    'IL BLUFFAIT ? IL PERD UNE INFLUENCE ET SON ACTION EST ANNULÉE.',
-    'IL L’AVAIT ? IL LE MONTRE, EN REPIOCHE UN AUTRE, ET C’EST TOI QUI PERDS UNE INFLUENCE.',
-    'PERDRE UNE INFLUENCE : ON CHOISIT LA CARTE À RÉVÉLER.',
+  d.chapter('3 · Contester', [
+    'Quand un joueur annonce un personnage, chacun peut le contester.',
+    'Il bluffait ? Il perd une influence et son action est annulée.',
+    'Il l’avait ? Il le montre, en repioche un autre, et c’est toi qui perds une influence.',
+    'Perdre une influence : on choisit la carte à révéler.',
   ]);
   d.act(1, act('impot'));
-  d.shot('LÉA ANNONCE À SON TOUR LE TRÉSORIER POUR L’IMPÔT. TU N’Y CROIS PAS.', { focus: '.cp-felt', mark: '.cp-claimed' });
-  d.shot('TU CONTESTES !', { same: true, focus: '.cp-felt', click: '[data-challenge]' });
+  d.shot('Léa annonce à son tour le Trésorier pour l’impôt. Tu n’y crois pas.', { mark: CLAIM });
+  d.shot('Tu contestes !', { same: true, click: CONTEST });
   d.act(0, { type: 'challenge' });
-  d.shot('BLUFF DÉMASQUÉ ! SON IMPÔT EST ANNULÉ, ET LÉA CHOISIT LA CARTE QU’ELLE PERD.', { focus: ['.cp-seats', '.cp-felt'], mark: seatOf(1) });
+  d.shot('Bluff démasqué ! Son impôt est annulé, et Léa choisit la carte qu’elle perd.', { mark: seat(1) });
   d.act(1, { type: 'lose', index: 1 });
-  d.shot('ELLE RÉVÈLE SON EMPOISONNEUSE : LA CARTE EST BRISÉE, À LA VUE DE TOUS. IL LUI RESTE UNE INFLUENCE.', { focus: '.cp-seats', mark: `${seatOf(1)} .cp-cards` });
+  d.shot('Elle révèle son Empoisonneuse : la carte est fendue, à la vue de tous. Il lui reste une influence.', { mark: cards(1) });
   d.act(2, act('pillage', 'p0'));
-  d.shot('MAX SE DIT CORSAIRE ET VEUT TE PILLER 2 PIÈCES. TU CONTESTES ENCORE…', { focus: '.cp-felt', click: '[data-challenge]' });
+  d.shot('Max se dit Corsaire et veut te piller 2 pièces. Tu contestes encore…', { click: CONTEST });
   d.act(0, { type: 'challenge' });
-  d.shot('MAIS MAX AVAIT BIEN UN CORSAIRE : IL LE MONTRE ET EN REPIOCHE UN. C’EST TOI QUI PERDS UNE INFLUENCE.', { focus: ['.cp-felt', '.cp-mine'] });
-  d.shot('CLIQUE SUR LA CARTE À SACRIFIER : TU RÉVÈLES TON EMPOISONNEUSE.', { same: true, focus: '.cp-mine', click: '.cp-mine [data-lose="1"]' });
+  d.shot('Mais Max avait bien un Corsaire : il le montre et en repioche un. C’est toi qui perds une influence.', { mark: MINE });
+  d.shot('Clique sur la carte à sacrifier : tu révèles ton Empoisonneuse.', { same: true, click: '[data-lose="1"]' });
   d.act(0, { type: 'lose', index: 1 });
-  d.shot('LE PILLAGE CONTINUE. TU POURRAIS LE CONTRER, MAIS SANS CORSAIRE NI ALCHIMISTE : TU LAISSES PASSER.', { focus: '.cp-felt', click: '[data-pass]' });
+  d.shot('Le pillage continue. Tu pourrais le contrer, mais sans Corsaire ni Alchimiste : tu laisses passer.', { click: PASS_BTN });
   d.act(0, PASS);
-  d.shot('MAX TE PREND 2 PIÈCES. TON EMPOISONNEUSE RESTE BRISÉE DEVANT TOI.', { focus: ['.cp-seats', '.cp-zone'], mark: ['.cp-zone .cp-gold', `${seatOf(2)} .cp-gold`] });
+  d.shot('Max te prend 2 pièces. Ton Empoisonneuse reste fendue devant toi.', { mark: [gold(0), gold(2)] });
 
   // -------------------------------------------------------------------------
-  d.chapter('4 · CONTRER', [
-    'TRÉSORIER CONTRE LA COLLECTE. GARDE ROYAL CONTRE LE POISON. CORSAIRE OU ALCHIMISTE CONTRENT LE PILLAGE.',
-    'UN CONTRE EST LUI AUSSI UNE ANNONCE : ON PEUT LE CONTESTER.',
-    'L’OR DU POISON EST PERDU MÊME SI LE COUP ÉCHOUE.',
+  d.chapter('4 · Contrer', [
+    'Trésorier contre la collecte. Garde royal contre le poison. Corsaire ou Alchimiste contrent le pillage.',
+    'Un contre est lui aussi une annonce : on peut le contester.',
+    'L’or du poison est perdu même si le coup échoue.',
   ]);
   d.act(0, act('revenu'));
   d.act(1, act('poison', 'p0'));
-  d.shot('LÉA PAIE 3 PIÈCES ET TE MENACE DE POISON, AU NOM DE L’EMPOISONNEUSE.', { focus: '.cp-felt', mark: '.cp-decree' });
-  d.shot('PLUTÔT QUE CONTESTER, TU LAISSES PASSER : TU AS MIEUX À FAIRE.', { same: true, focus: '.cp-felt', click: '[data-pass]' });
+  d.shot('Léa paie 3 pièces et te menace de poison, au nom de l’Empoisonneuse.', { mark: DECREE });
+  d.shot('Plutôt que contester, tu laisses passer : tu as mieux à faire.', { same: true, click: PASS_BTN });
   d.act(0, PASS);
   d.act(2, PASS);
-  d.shot('TU ES LA CIBLE : LE GARDE ROYAL CONTRE LE POISON. ET TU L’AS !', { focus: '.cp-felt', mark: '[data-block="garde"]' });
-  d.shot('TU CONTRES AVEC TON GARDE ROYAL.', { same: true, focus: '.cp-felt', click: '[data-block="garde"]' });
+  d.shot('Tu es la cible : le Garde royal contre le poison. Et tu l’as !', { mark: '[data-block="garde"]' });
+  d.shot('Tu contres avec ton Garde royal.', { same: true, click: '[data-block="garde"]' });
   d.act(0, { type: 'block', role: 'garde' });
-  d.shot('TON CONTRE EST UNE ANNONCE : LÉA ET MAX PEUVENT LE CONTESTER. ILS N’OSENT PAS.', { focus: '.cp-felt', mark: '.cp-counter-claim' });
+  d.shot('Ton contre est une annonce : Léa et Max peuvent le contester. Ils n’osent pas.', { mark: '.pretend.contre' });
   d.act(1, PASS);
   d.act(2, PASS);
-  d.shot('LE POISON EST CONTRÉ. LÉA A DÉPENSÉ SES 3 PIÈCES POUR RIEN.', { focus: ['.cp-seats', '.cp-log'], mark: `${seatOf(1)} .cp-gold` });
+  d.shot('Le poison est contré. Léa a dépensé ses 3 pièces pour rien.', { mark: gold(1) });
 
   // -------------------------------------------------------------------------
-  d.chapter('LA RÉVOLTE', [
-    'RÉVOLTE : PAIE 7 PIÈCES, LA CIBLE PERD UNE INFLUENCE.',
-    'ELLE NE SE RÉCLAME D’AUCUN PERSONNAGE : PERSONNE NE PEUT LA CONTESTER NI LA CONTRER.',
-    'À 10 PIÈCES OU PLUS EN DÉBUT DE TOUR, LA RÉVOLTE EST OBLIGATOIRE.',
+  d.chapter('La révolte', [
+    'Révolte : paie 7 pièces, la cible perd une influence.',
+    'Elle ne se réclame d’aucun personnage : personne ne peut la contester ni la contrer.',
+    'À 10 pièces ou plus en début de tour, la révolte est obligatoire.',
   ]);
   setup(d.s, [['garde', 'empoisonneuse!'], ['corsaire', 'empoisonneuse!'], ['tresorier', 'alchimiste']], [10, 1, 5]);
-  d.shot('QUELQUES TOURS PLUS TARD, TU AS 10 PIÈCES : TOUTES LES AUTRES ACTIONS SONT BLOQUÉES.', { focus: '.cp-actions', mark: button('revolte') });
-  d.shot('RÉVOLTE OBLIGATOIRE !', { same: true, focus: '.cp-actions', click: button('revolte') });
-  d.shot('TU VISES MAX, LE PLUS RICHE.', { same: true, focus: '.cp-panel', click: '[data-target="p2"]' });
+  d.shot('Quelques tours plus tard, tu as 10 pièces : toutes les autres actions sont bloquées.', { mark: [button('revolte'), gold(0)] });
+  d.shot('Révolte obligatoire !', { same: true, click: button('revolte') });
+  d.shot('Tu vises Max, le plus riche.', { same: true, click: '[data-target="p2"]' });
   d.act(0, act('revolte', 'p2'));
-  d.shot('PAS DE RÉPLIQUE POSSIBLE : MAX DOIT RÉVÉLER UNE CARTE.', { focus: ['.cp-seats', '.cp-felt'], mark: seatOf(2) });
+  d.shot('Pas de réplique possible : Max doit révéler une carte.', { mark: seat(2) });
   d.act(2, { type: 'lose', index: 0 });
-  d.shot('IL SACRIFIE SON TRÉSORIER. TA BOURSE, ELLE, EST REDESCENDUE À 3 PIÈCES.', { focus: ['.cp-seats', '.cp-zone'], mark: [`${seatOf(2)} .cp-cards`, '.cp-zone .cp-gold'] });
+  d.shot('Il sacrifie son Trésorier. Ta bourse, elle, est redescendue à 3 pièces.', { mark: [cards(2), gold(0)] });
 
   // -------------------------------------------------------------------------
-  d.chapter('LA FIN DE LA PARTIE', [
-    'SANS CARTE CACHÉE, UN JOUEUR EST ÉLIMINÉ ET QUITTE LA COUR.',
-    'LE DERNIER JOUEUR EN JEU GAGNE LA PARTIE.',
+  d.chapter('La fin de la partie', [
+    'Sans carte cachée, un joueur est éliminé et quitte la cour.',
+    'Le dernier joueur en jeu gagne la partie.',
   ]);
   setup(d.s, [['garde', 'empoisonneuse!'], ['corsaire', 'empoisonneuse!'], ['tresorier!', 'alchimiste!']], [3, 2, 0]);
-  d.shot('MAX A DÉJÀ QUITTÉ LA COUR. FACE À LÉA, IL TE RESTE 3 PIÈCES ET UNE IDÉE.', { focus: '.cp-seats', mark: seatOf(2) });
-  d.shot('LE POISON… AU BLUFF : TON EMPOISONNEUSE EST DÉJÀ RÉVÉLÉE !', { same: true, focus: '.cp-actions', click: button('poison') });
+  d.shot('Max a déjà quitté la cour. Face à Léa, il te reste 3 pièces et une idée.', { mark: seat(2) });
+  d.shot('Le poison… au bluff : ton Empoisonneuse est déjà révélée !', { same: true, click: button('poison') });
   d.act(0, act('poison', 'p1'));
   d.act(1, PASS);
-  d.shot('LÉA N’A PAS OSÉ CONTESTER. ELLE POURRAIT CONTRER AVEC UN GARDE ROYAL… ELLE LAISSE PASSER.', { focus: '.cp-felt', mark: '.cp-decree' });
+  d.shot('Léa n’a pas osé contester. Elle pourrait contrer avec un Garde royal… elle laisse passer.', { mark: `${DECREE} .acte` });
   d.act(1, PASS);
-  d.shot('LÉA PERD SA DERNIÈRE INFLUENCE ET QUITTE LA COUR. TU ES LE DERNIER : VICTOIRE !', { focus: ['.cp-felt', '.cp-seats'], fx: 'confetti', ms: 5200 });
+  d.shot('Léa perd sa dernière influence et quitte la cour. Tu es le dernier : victoire !', { fx: 'confetti', ms: 5200 });
 };

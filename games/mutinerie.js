@@ -11,24 +11,24 @@ const MAX_REFUSALS = 5;
 
 const meta = {
   id: 'mutinerie',
-  name: 'MUTINERIE',
+  name: 'Mutinerie',
   min: 5,
   max: 10,
-  pitch: 'DES MUTINS SE CACHENT À BORD. QUI ENVOIES-TU EN EXPÉDITION ?',
+  pitch: 'Des mutins se cachent à bord. Qui envoies-tu en expédition ?',
   options: [
-    { key: 'vigie', label: 'VIGIE', min: 0, max: 1, default: 1, labels: ['NON', 'OUI'] },
+    { key: 'vigie', label: 'Vigie', min: 0, max: 1, default: 1, labels: ['Non', 'Oui'] },
   ],
   rules: [
-    'LOYAUX CONTRE MUTINS. LES MUTINS (2 À 4) SE CONNAISSENT, LES LOYAUX NE SAVENT RIEN.',
-    'VIGIE (OPTION) : UN LOYAL QUI CONNAÎT LES MUTINS. IL DOIT LES TRAHIR SANS SE FAIRE REPÉRER.',
-    '5 EXPÉDITIONS. LE CAPITAINE (À TOUR DE RÔLE) CHOISIT L’ÉQUIPAGE, LUI COMPRIS S’IL VEUT.',
-    'TOUT LE MONDE VOTE POUR OU CONTRE. LES VOTES SONT RÉVÉLÉS QUAND TOUS ONT VOTÉ.',
-    'MAJORITÉ DE POUR : L’ÉQUIPAGE PART. SINON LE CAPITAINE SUIVANT PROPOSE.',
-    '5 REFUS D’AFFILÉE : LA POUDRE EXPLOSE, LES MUTINS GAGNENT.',
-    'EN EXPÉDITION, CHAQUE MEMBRE JOUE EN SECRET RÉUSSITE OU SABOTAGE. LES LOYAUX NE PEUVENT PAS SABOTER.',
-    'UN SEUL SABOTAGE FAIT RATER L’EXPÉDITION (DÈS 7 JOUEURS, IL EN FAUT 2 À LA 4E).',
-    '3 RÉUSSITES : LES LOYAUX GAGNENT... SAUF SI LES MUTINS DÉMASQUENT LA VIGIE.',
-    '3 ÉCHECS : LES MUTINS PRENNENT LE NAVIRE.',
+    'Loyaux contre mutins. Les mutins (2 à 4) se connaissent, les loyaux ne savent rien.',
+    'Vigie (option) : un loyal qui connaît les mutins. Il doit les trahir sans se faire repérer.',
+    '5 expéditions. Le capitaine (à tour de rôle) choisit l’équipage, lui compris s’il veut.',
+    'Tout le monde vote pour ou contre. Les votes sont révélés quand tous ont voté.',
+    'Majorité de pour : l’équipage part. Sinon le capitaine suivant propose.',
+    '5 refus d’affilée : la poudre explose, les mutins gagnent.',
+    'En expédition, chaque membre joue en secret réussite ou sabotage. Les loyaux ne peuvent pas saboter.',
+    'Un seul sabotage fait rater l’expédition (dès 7 joueurs, il en faut 2 à la 4e).',
+    '3 réussites : les loyaux gagnent… sauf si les mutins démasquent la vigie.',
+    '3 échecs : les mutins prennent le navire.',
   ],
 };
 
@@ -47,7 +47,7 @@ const needed = (n, q) => (n >= 7 && q === 3 ? 2 : 1);
 
 function create(seats, opts = {}, rng = defaultRng) {
   const n = seats.length;
-  assert(SIZES[n], 'IL FAUT ENTRE 5 ET 10 JOUEURS');
+  assert(SIZES[n], 'Il faut entre 5 et 10 joueurs');
   const vigie = clampInt(opts.vigie, 0, 1, 1) === 1;
   const roles = Array(n).fill('loyal');
   for (let i = 0; i < mutinyCount(n); i++) roles[i] = 'mutin';
@@ -144,20 +144,20 @@ function resolveMission(s, rng, events) {
 }
 
 function act(s, pid, a, rng = defaultRng, env = {}) {
-  assert(s.phase !== 'over', 'PARTIE TERMINÉE');
+  assert(s.phase !== 'over', 'Partie terminée');
   const me = byId(s, pid);
-  assert(me, 'TU NE JOUES PAS CETTE PARTIE');
+  assert(me, 'Tu ne joues pas cette partie');
   const online = env.online || (() => true);
   const events = [];
 
   switch (a.type) {
     case 'propose': {
-      assert(s.phase === 'pick', 'PAS LE MOMENT DE PROPOSER UN ÉQUIPAGE');
-      assert(captainId(s) === pid, 'SEUL LE CAPITAINE CHOISIT L’ÉQUIPAGE');
+      assert(s.phase === 'pick', 'Pas le moment de proposer un équipage');
+      assert(captainId(s) === pid, 'Seul le capitaine choisit l’équipage');
       const size = s.sizes[s.quest];
       const crew = Array.isArray(a.crew) ? [...new Set(a.crew.map(str))] : [];
-      assert(crew.every((id) => byId(s, id)), 'MARIN INCONNU');
-      assert(crew.length === size, `IL FAUT ${size} MARINS DANS L’ÉQUIPAGE`);
+      assert(crew.every((id) => byId(s, id)), 'Marin inconnu');
+      assert(crew.length === size, `Il faut ${size} marins dans l’équipage`);
       // garde l'ordre de la table
       s.crew = s.players.map((p) => p.id).filter((id) => crew.includes(id));
       s.votes = {};
@@ -167,8 +167,8 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     }
 
     case 'vote': {
-      assert(s.phase === 'vote', 'PAS DE VOTE EN COURS');
-      assert(typeof a.yes === 'boolean', 'VOTE POUR OU CONTRE');
+      assert(s.phase === 'vote', 'Pas de vote en cours');
+      assert(typeof a.yes === 'boolean', 'Vote pour ou contre');
       const first = !(pid in s.votes);
       s.votes[pid] = a.yes;
       if (first) events.push({ type: 'voted', pid });
@@ -177,11 +177,11 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     }
 
     case 'play': {
-      assert(s.phase === 'mission', 'PAS D’EXPÉDITION EN COURS');
-      assert(s.crew.includes(pid), 'TU NE FAIS PAS PARTIE DE L’ÉQUIPAGE');
-      assert(!(pid in s.cards), 'TU AS DÉJÀ JOUÉ TA CARTE');
-      assert(a.card === 'ok' || a.card === 'sabo', 'RÉUSSITE OU SABOTAGE ?');
-      assert(a.card === 'ok' || isMutin(me), 'TU ES LOYAL : TU NE PEUX PAS SABOTER');
+      assert(s.phase === 'mission', 'Pas d’expédition en cours');
+      assert(s.crew.includes(pid), 'Tu ne fais pas partie de l’équipage');
+      assert(!(pid in s.cards), 'Tu as déjà joué ta carte');
+      assert(a.card === 'ok' || a.card === 'sabo', 'Réussite ou sabotage ?');
+      assert(a.card === 'ok' || isMutin(me), 'Tu es loyal : tu ne peux pas saboter');
       s.cards[pid] = a.card;
       events.push({ type: 'played', pid });
       if (s.crew.every((id) => id in s.cards)) resolveMission(s, rng, events);
@@ -189,11 +189,11 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     }
 
     case 'accuse': {
-      assert(s.phase === 'accuse', 'PAS LE MOMENT D’ACCUSER');
-      assert(isMutin(me), 'SEULS LES MUTINS CHERCHENT LA VIGIE');
+      assert(s.phase === 'accuse', 'Pas le moment d’accuser');
+      assert(isMutin(me), 'Seuls les mutins cherchent la vigie');
       const target = byId(s, str(a.target));
-      assert(target, 'JOUEUR INCONNU');
-      assert(!isMutin(target), 'C’EST UN MUTIN, PAS LA VIGIE !');
+      assert(target, 'Joueur inconnu');
+      assert(!isMutin(target), 'C’est un mutin, pas la vigie !');
       s.accused = target.id;
       const found = target.role === 'vigie';
       events.push({ type: 'accuse', pid, target: target.id, found });
@@ -204,7 +204,7 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     case 'afk': {
       // Débloque la partie quand des joueurs attendus sont hors ligne
       if (s.phase === 'pick') {
-        assert(!online(captainId(s)), 'LE CAPITAINE EST LÀ');
+        assert(!online(captainId(s)), 'Le capitaine est là');
         const from = captainId(s);
         let guard = 0;
         do { nextCaptain(s); guard++; } while (!online(captainId(s)) && guard < s.players.length);
@@ -213,7 +213,7 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
       }
       if (s.phase === 'vote') {
         const absent = s.players.filter((p) => !(p.id in s.votes) && !online(p.id));
-        assert(absent.length, 'PERSONNE N’EST ABSENT');
+        assert(absent.length, 'Personne n’est absent');
         for (const p of absent) s.votes[p.id] = true;
         events.push({ type: 'afk', pids: absent.map((p) => p.id), what: 'vote' });
         if (s.players.every((p) => p.id in s.votes)) resolveVote(s, events);
@@ -221,24 +221,24 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
       }
       if (s.phase === 'mission') {
         const absent = s.crew.filter((id) => !(id in s.cards) && !online(id));
-        assert(absent.length, 'PERSONNE N’EST ABSENT');
+        assert(absent.length, 'Personne n’est absent');
         for (const id of absent) s.cards[id] = 'ok';
         events.push({ type: 'afk', pids: absent, what: 'mission' });
         if (s.crew.every((id) => id in s.cards)) resolveMission(s, rng, events);
         return events;
       }
       if (s.phase === 'accuse') {
-        assert(s.players.filter(isMutin).every((p) => !online(p.id)), 'UN MUTIN EST LÀ POUR ACCUSER');
+        assert(s.players.filter(isMutin).every((p) => !online(p.id)), 'Un mutin est là pour accuser');
         events.push({ type: 'afk', pids: s.players.filter(isMutin).map((p) => p.id), what: 'accuse' });
         finish(s, 'loyaux', 'expeditions', events);
         return events;
       }
-      assert(false, 'RIEN À DÉBLOQUER');
+      assert(false, 'Rien à débloquer');
     }
     // fallthrough impossible : assert lève
 
     default:
-      assert(false, 'ACTION INCONNUE');
+      assert(false, 'Action inconnue');
   }
   return events;
 }

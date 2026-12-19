@@ -1,10 +1,10 @@
 // RÈGLES EN VIDÉO
 // Pour chaque jeu, un scénario (games/demos/<jeu>.js) joue une vraie partie avec le vrai moteur du jeu,
 // mains truquées, et note plan par plan ce que voit un joueur. Le client rejoue ces vues dans l'interface
-// réelle du jeu, avec une caméra, un pointeur et une légende : de petites vidéos faites d'images du jeu.
+// réelle du jeu, avec un pointeur et une légende : de petites vidéos faites d'images du jeu.
 //
 // Un scénario :  module.exports = (d) => { … }
-//   d.start({ players, options, seed })  crée la partie (joueurs p0…pN ; p0 = « TOI », celui dont on voit l'écran)
+//   d.start({ players, options, seed })  crée la partie (joueurs p0…pN ; p0 = « Toi », celui dont on voit l'écran)
 //   d.s                                  état du jeu, modifiable à la main pour truquer une donne
 //   d.act(i, action)                     joue une vraie action pour le joueur i (erreur si le jeu la refuse)
 //   d.offline(i, true)                   marque un joueur absent
@@ -12,21 +12,19 @@
 //   d.shot(légende, options)             enregistre un plan : la vue du joueur à cet instant
 //
 // Options d'un plan (toutes facultatives) :
-//   focus : sélecteur CSS (ou liste) que la caméra cadre ; sans focus, toute la table
 //   click : sélecteur de l'élément sur lequel le pointeur vient cliquer (un vrai clic dans l'interface)
 //   point : sélecteur que le pointeur désigne, sans cliquer
 //   mark  : sélecteur (ou liste) entouré d'un cadre clignotant
 //   type  : [sélecteur, texte] saisi lettre à lettre dans un champ
 //   toast : message affiché comme en partie
-//   fx    : 'confetti' | 'shake' | 'flash' | { burst: sélecteur, colors: [...], shape } | { rain: 'bubbles' }
+//   fx    : 'confetti'
 //   ms    : durée du plan (sinon calculée d'après la longueur de la légende)
 //   as    : indice du joueur dont on montre l'écran (0 par défaut)
 //   same  : true = garde l'écran du plan précédent (pour montrer un choix local avant la réponse du serveur)
-//   zoom  : agrandissement maximal de la caméra (1.6 par défaut)
 //   seated: false = vue d'un spectateur
 const GAMES = require('../index');
 
-const NAMES = ['TOI', 'LÉA', 'MAX', 'ZOÉ', 'NOA', 'INÈS', 'TOM', 'JADE', 'HUGO', 'LINA'];
+const NAMES = ['Toi', 'Léa', 'Max', 'Zoé', 'Noa', 'Inès', 'Tom', 'Jade', 'Hugo', 'Lina'];
 
 // rng(n) -> entier dans [0, n), déterministe
 function seeded(seed = 1) {

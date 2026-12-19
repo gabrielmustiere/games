@@ -72,11 +72,11 @@ test('mutinerie : qui voit quels rôles', () => {
 
 test('mutinerie : seul le capitaine propose, avec la bonne taille', () => {
   const s = game('LMLLM', { captain: 2 });
-  refused(() => mut.act(s, 'p0', { type: 'propose', crew: ['p0', 'p1'] }), /CAPITAINE/);
-  refused(() => mut.act(s, 'p2', { type: 'propose', crew: ['p0'] }), /2 MARINS/);
-  refused(() => mut.act(s, 'p2', { type: 'propose', crew: ['p0', 'p0'] }), /2 MARINS/);
-  refused(() => mut.act(s, 'p2', { type: 'propose', crew: ['p0', 'x'] }), /INCONNU/);
-  refused(() => mut.act(s, 'p2', { type: 'vote', yes: true }), /PAS DE VOTE/);
+  refused(() => mut.act(s, 'p0', { type: 'propose', crew: ['p0', 'p1'] }), /CAPITAINE/i);
+  refused(() => mut.act(s, 'p2', { type: 'propose', crew: ['p0'] }), /2 MARINS/i);
+  refused(() => mut.act(s, 'p2', { type: 'propose', crew: ['p0', 'p0'] }), /2 MARINS/i);
+  refused(() => mut.act(s, 'p2', { type: 'propose', crew: ['p0', 'x'] }), /INCONNU/i);
+  refused(() => mut.act(s, 'p2', { type: 'vote', yes: true }), /PAS DE VOTE/i);
   mut.act(s, 'p2', { type: 'propose', crew: ['p3', 'p2'] });
   assert.equal(s.phase, 'vote');
   assert.deepEqual(s.crew, ['p2', 'p3']);
@@ -127,10 +127,10 @@ test('mutinerie : les loyaux ne peuvent pas saboter, cartes anonymes', () => {
   const s = game('LMLLM');
   mut.act(s, 'p0', { type: 'propose', crew: ['p0', 'p1'] });
   voteAll(s, true);
-  refused(() => mut.act(s, 'p2', { type: 'play', card: 'ok' }), /ÉQUIPAGE/);
-  refused(() => mut.act(s, 'p0', { type: 'play', card: 'sabo' }), /LOYAL/);
+  refused(() => mut.act(s, 'p2', { type: 'play', card: 'ok' }), /ÉQUIPAGE/i);
+  refused(() => mut.act(s, 'p0', { type: 'play', card: 'sabo' }), /LOYAL/i);
   mut.act(s, 'p1', { type: 'play', card: 'sabo' });
-  refused(() => mut.act(s, 'p1', { type: 'play', card: 'ok' }), /DÉJÀ/);
+  refused(() => mut.act(s, 'p1', { type: 'play', card: 'ok' }), /DÉJÀ/i);
   // pendant l'expédition, personne ne voit les cartes des autres
   assert.equal(mut.view(s, 'p0').players[1].played, true);
   assert.ok(!JSON.stringify(mut.view(s, 'p0')).includes('sabo'));
@@ -183,8 +183,8 @@ test('mutinerie : avec la vigie, les mutins peuvent voler la victoire', () => {
     for (const crew of [['p0', 'p2'], ['p0', 'p2', 'p3'], ['p2', 'p3']]) ev = expedition(s, crew);
     assert.ok(ev.some((e) => e.type === 'hunt'));
     assert.equal(s.phase, 'accuse');
-    refused(() => mut.act(s, 'p0', { type: 'accuse', target: 'p2' }), /MUTINS/);
-    refused(() => mut.act(s, 'p1', { type: 'accuse', target: 'p4' }), /MUTIN/);
+    refused(() => mut.act(s, 'p0', { type: 'accuse', target: 'p2' }), /MUTINS/i);
+    refused(() => mut.act(s, 'p1', { type: 'accuse', target: 'p4' }), /MUTIN/i);
     mut.act(s, 'p4', { type: 'accuse', target });
     return s;
   };
@@ -200,11 +200,11 @@ test('mutinerie : les absents ne bloquent pas la partie', () => {
   const s = game('LMLLM', { captain: 0 });
   const away = new Set(['p0', 'p3']);
   const env = { online: (id) => !away.has(id) };
-  refused(() => mut.act(s, 'p1', { type: 'vote', yes: true }, undefined, env), /PAS DE VOTE/);
+  refused(() => mut.act(s, 'p1', { type: 'vote', yes: true }, undefined, env), /PAS DE VOTE/i);
   // capitaine absent : la main passe au suivant présent
   mut.act(s, 'p2', { type: 'afk' }, undefined, env);
   assert.equal(s.captain, 1);
-  refused(() => mut.act(s, 'p2', { type: 'afk' }, undefined, env), /CAPITAINE EST LÀ/);
+  refused(() => mut.act(s, 'p2', { type: 'afk' }, undefined, env), /CAPITAINE EST LÀ/i);
   mut.act(s, 'p1', { type: 'propose', crew: ['p1', 'p3'] }, undefined, env);
   for (const p of ['p1', 'p2', 'p4']) mut.act(s, p, { type: 'vote', yes: false }, undefined, env);
   // les absents votent POUR par défaut : 2 pour, 3 contre
@@ -215,7 +215,7 @@ test('mutinerie : les absents ne bloquent pas la partie', () => {
   mut.act(s, 'p2', { type: 'propose', crew: ['p2', 'p3'] }, undefined, env);
   voteAll(s, true);
   mut.act(s, 'p2', { type: 'play', card: 'ok' }, undefined, env);
-  refused(() => mut.act(s, 'p2', { type: 'afk' }, undefined, { online: () => true }), /ABSENT/);
+  refused(() => mut.act(s, 'p2', { type: 'afk' }, undefined, { online: () => true }), /ABSENT/i);
   mut.act(s, 'p1', { type: 'afk' }, undefined, env);
   assert.equal(s.results[0].ok, true);
 });

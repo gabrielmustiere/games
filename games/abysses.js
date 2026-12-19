@@ -7,32 +7,32 @@
 const { defaultRng, shuffle, clampInt, assert, str } = require('./common');
 
 const COLORS = ['R', 'G', 'B', 'Y'];
-const COLOR_NAMES = { R: 'CORAIL', G: 'ALGUE', B: 'LAGON', Y: 'SABLE', S: 'SONAR' };
+const COLOR_NAMES = { R: 'Corail', G: 'Algue', B: 'Lagon', Y: 'Sable', S: 'Sonar' };
 const TOKENS = ['1', '2', '3']; // missions ordonnées ; 'O' = Ω, en tout dernier
 
 const meta = {
   id: 'abysses',
-  name: 'ABYSSES',
+  name: 'Abysses',
   min: 3,
   max: 5,
-  pitch: 'PLIS EN ÉQUIPE : REMPLISSEZ LES MISSIONS SANS VOUS PARLER.',
+  pitch: 'Plis en équipe : remplissez les missions sans vous parler.',
   options: [
-    { key: 'goal', label: 'PROFONDEUR', min: 5, max: 20, default: 10 },
+    { key: 'goal', label: 'Profondeur', min: 5, max: 20, default: 10 },
   ],
   rules: [
-    'JEU COOPÉRATIF : TOUT L’ÉQUIPAGE GAGNE OU PERD ENSEMBLE.',
-    '4 COULEURS DE 1 À 9 (CORAIL, ALGUE, LAGON, SABLE) + 4 SONARS (1 À 4) QUI SONT L’ATOUT. TOUT EST DISTRIBUÉ.',
-    'À 3 JOUEURS : UNE CARTE DE COULEUR TIRÉE AU HASARD EST MISE HORS JEU (ANNONCÉE À TOUS) POUR AVOIR 13 CARTES CHACUN.',
-    'LE CAPITAINE (QUI A LE SONAR 4) ENTAME LE PREMIER PLI.',
-    'FOURNIS LA COULEUR DEMANDÉE SI TU PEUX. SINON, JOUE CE QUE TU VEUX (SONAR COMPRIS).',
-    'LE PLUS FORT SONAR GAGNE LE PLI, SINON LA PLUS FORTE CARTE DE LA COULEUR DEMANDÉE. LE GAGNANT ENTAME.',
-    'MISSIONS : CHACUN CHOISIT À SON TOUR UNE CARTE MISSION, EN COMMENÇANT PAR LE CAPITAINE. IL DOIT REMPORTER LE PLI QUI CONTIENT CETTE CARTE.',
-    'SI UN AUTRE REMPORTE UNE CARTE MISSION, LA PLONGÉE EST RATÉE.',
-    'JETONS 1, 2, 3 : DANS CET ORDRE. JETON Ω : EN TOUT DERNIER.',
-    'MISSIONS : 1 À LA PROFONDEUR 1, 2 EN 2-3, 3 EN 4-6, 4 EN 7-9, 5 AU-DELÀ. ORDRE DÈS 4, Ω DÈS 7, JETON 3 DÈS 10.',
-    'UNE FOIS PAR PLONGÉE, ENTRE DEUX PLIS : RÉVÈLE UNE CARTE (PAS UN SONAR) QUI EST TA PLUS HAUTE, TA PLUS BASSE OU TA SEULE DE SA COULEUR.',
-    'AUCUNE AUTRE INFO SUR VOS CARTES : COUPEZ LE MICRO OU PARLEZ D’AUTRE CHOSE !',
-    'PLONGÉE RATÉE : ON RETENTE. RÉUSSIE : ON DESCEND. ATTEINDRE LA PROFONDEUR CHOISIE GAGNE LA PARTIE.',
+    'Jeu coopératif : tout l’équipage gagne ou perd ensemble.',
+    '4 couleurs de 1 à 9 (corail, algue, lagon, sable) et 4 sonars (1 à 4) qui sont l’atout. Tout est distribué.',
+    'À 3 joueurs : une carte de couleur tirée au hasard est mise hors jeu (annoncée à tous) pour avoir 13 cartes chacun.',
+    'Le capitaine (qui a le sonar 4) entame le premier pli.',
+    'Fournis la couleur demandée si tu peux. Sinon, joue ce que tu veux (sonar compris).',
+    'Le plus fort sonar gagne le pli, sinon la plus forte carte de la couleur demandée. Le gagnant entame.',
+    'Missions : chacun choisit à son tour une carte mission, en commençant par le capitaine. Il doit remporter le pli qui contient cette carte.',
+    'Si un autre remporte une carte mission, la plongée est ratée.',
+    'Jetons 1, 2, 3 : dans cet ordre. Jeton Ω : en tout dernier.',
+    'Missions : 1 à la profondeur 1, 2 en 2-3, 3 en 4-6, 4 en 7-9, 5 au-delà. Ordre dès 4, Ω dès 7, jeton 3 dès 10.',
+    'Une fois par plongée, entre deux plis : révèle une carte (pas un sonar) qui est ta plus haute, ta plus basse ou ta seule de sa couleur.',
+    'Aucune autre info sur vos cartes : coupez le micro ou parlez d’autre chose !',
+    'Plongée ratée : on retente. Réussie : on descend. Atteindre la profondeur choisie gagne la partie.',
   ],
 };
 
@@ -215,9 +215,9 @@ function resolveMissions(s, winner, events) {
 }
 
 function play(s, p, card, events) {
-  assert(s.phase === 'play', 'PAS LE MOMENT DE JOUER');
-  assert(s.turn === p.id, 'CE N’EST PAS TON TOUR');
-  assert(p.hand.includes(card), 'TU N’AS PAS CETTE CARTE');
+  assert(s.phase === 'play', 'Ce n’est pas le moment de jouer');
+  assert(s.turn === p.id, 'Ce n’est pas ton tour');
+  assert(p.hand.includes(card), 'Tu n’as pas cette carte');
   if (s.trickDone) {
     s.trick = [];
     s.trickDone = false;
@@ -225,7 +225,7 @@ function play(s, p, card, events) {
   }
   const lead = leadColor(s);
   if (lead && colorOf(card) !== lead) {
-    assert(!p.hand.some((c) => colorOf(c) === lead), `TU DOIS FOURNIR : ${COLOR_NAMES[lead]}`);
+    assert(!p.hand.some((c) => colorOf(c) === lead), `Tu dois fournir : ${COLOR_NAMES[lead].toLowerCase()}`);
   }
   p.hand = p.hand.filter((c) => c !== card);
   s.trick.push({ pid: p.id, card });
@@ -245,11 +245,11 @@ function play(s, p, card, events) {
 }
 
 function draft(s, p, card, events) {
-  assert(s.phase === 'draft', 'PAS LE MOMENT DE CHOISIR UNE MISSION');
-  assert(s.turn === p.id, 'CE N’EST PAS À TOI DE CHOISIR');
+  assert(s.phase === 'draft', 'Ce n’est pas le moment de choisir une mission');
+  assert(s.turn === p.id, 'Ce n’est pas à toi de choisir');
   const m = s.missions.find((x) => x.card === card);
-  assert(m, 'MISSION INCONNUE');
-  assert(!m.owner, 'MISSION DÉJÀ PRISE');
+  assert(m, 'Mission inconnue');
+  assert(!m.owner, 'Mission déjà prise');
   m.owner = p.id;
   events.push({ type: 'draft', pid: p.id, card });
   s.draftIdx++;
@@ -264,8 +264,8 @@ function draft(s, p, card, events) {
 
 function act(s, pid, a, rng = defaultRng, env = {}) {
   const me = byId(s, pid);
-  assert(me, 'TU NE JOUES PAS CETTE PARTIE');
-  assert(s.phase !== 'over', 'PARTIE TERMINÉE');
+  assert(me, 'Tu ne joues pas cette partie');
+  assert(s.phase !== 'over', 'La partie est terminée');
   const events = [];
 
   switch (a.type) {
@@ -278,15 +278,15 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
       return events;
 
     case 'comm': {
-      assert(s.phase === 'draft' || s.phase === 'play', 'PAS LE MOMENT');
-      assert(!me.commUsed, 'TU AS DÉJÀ COMMUNIQUÉ PENDANT CETTE PLONGÉE');
-      assert(!trickOpen(s), 'ATTENDS LA FIN DU PLI POUR COMMUNIQUER');
+      assert(s.phase === 'draft' || s.phase === 'play', 'Ce n’est pas le moment');
+      assert(!me.commUsed, 'Tu as déjà communiqué pendant cette plongée');
+      assert(!trickOpen(s), 'Attends la fin du pli pour communiquer');
       const card = str(a.card);
-      assert(me.hand.includes(card), 'TU N’AS PAS CETTE CARTE');
-      assert(colorOf(card) !== 'S', 'ON NE RÉVÈLE PAS UN SONAR');
+      assert(me.hand.includes(card), 'Tu n’as pas cette carte');
+      assert(colorOf(card) !== 'S', 'On ne révèle pas un sonar');
       const kind = commKind(me.hand, card);
-      assert(kind, 'CETTE CARTE N’EST NI TA PLUS HAUTE, NI TA PLUS BASSE, NI TA SEULE');
-      if (a.kind != null) assert(a.kind === kind, 'INDICATION FAUSSE : INTERDIT');
+      assert(kind, 'Cette carte n’est ni ta plus haute, ni ta plus basse, ni ta seule');
+      if (a.kind != null) assert(a.kind === kind, 'Indication fausse : interdit');
       me.commUsed = true;
       me.comm = { card, kind };
       events.push({ type: 'comm', pid, card, kind });
@@ -296,9 +296,9 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     case 'auto': {
       // faire jouer un équipier hors ligne : première mission libre, ou sa plus petite carte légale
       const target = byId(s, a.target);
-      assert(target, 'JOUEUR INCONNU');
-      assert(s.turn === target.id && (s.phase === 'draft' || s.phase === 'play'), 'CE N’EST PAS SON TOUR');
-      assert(env.online && !env.online(target.id), 'CE JOUEUR EST CONNECTÉ : LAISSE-LE JOUER');
+      assert(target, 'Joueur inconnu');
+      assert(s.turn === target.id && (s.phase === 'draft' || s.phase === 'play'), 'Ce n’est pas son tour');
+      assert(env.online && !env.online(target.id), 'Ce joueur est connecté : à lui de jouer');
       if (s.phase === 'draft') {
         draft(s, target, s.missions.find((m) => !m.owner).card, events);
       } else {
@@ -310,7 +310,7 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     }
 
     case 'next': {
-      assert(s.phase === 'end', 'LA PLONGÉE N’EST PAS FINIE');
+      assert(s.phase === 'end', 'La plongée n’est pas finie');
       if (s.result.ok) {
         s.depth++;
         s.attempt = 0;
@@ -321,7 +321,7 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     }
 
     default:
-      assert(false, 'ACTION INCONNUE');
+      assert(false, 'Action inconnue');
   }
   return events;
 }

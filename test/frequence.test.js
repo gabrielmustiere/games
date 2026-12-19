@@ -70,15 +70,15 @@ test('fréquence : rôles respectés (indice, réglage, verrouillage)', () => {
   const s = fq.create(seats('a', 'b', 'c'), {}, seeded(3));
   const e = s.emitter;
   const [g1] = others(s, e);
-  refused(() => fq.act(s, g1, { type: 'clue', clue: 'x' }), /ÉMETTEUR/);
-  refused(() => fq.act(s, e, { type: 'clue', clue: '   ' }), /INDICE/);
-  refused(() => fq.act(s, g1, { type: 'dial', pos: 10 }), /PAS LE MOMENT/);
-  refused(() => fq.act(s, 'zz', { type: 'lock' }), /NE JOUES PAS/);
+  refused(() => fq.act(s, g1, { type: 'clue', clue: 'x' }), /ÉMETTEUR/i);
+  refused(() => fq.act(s, e, { type: 'clue', clue: '   ' }), /INDICE/i);
+  refused(() => fq.act(s, g1, { type: 'dial', pos: 10 }), /PAS LE MOMENT/i);
+  refused(() => fq.act(s, 'zz', { type: 'lock' }), /NE JOUES PAS/i);
   fq.act(s, e, { type: 'clue', clue: '  la   plage en août, sans crème solaire du tout ' });
   assert.ok(s.clue.length <= 30);
   assert.ok(!/\s{2}/.test(s.clue));
-  refused(() => fq.act(s, e, { type: 'dial', pos: 10 }), /BOUTON/);
-  refused(() => fq.act(s, e, { type: 'lock' }), /ÉMETTEUR/);
+  refused(() => fq.act(s, e, { type: 'dial', pos: 10 }), /BOUTON/i);
+  refused(() => fq.act(s, e, { type: 'lock' }), /ÉMETTEUR/i);
   fq.act(s, g1, { type: 'dial', pos: 140 });
   assert.equal(s.dial, 100);
   fq.act(s, g1, { type: 'dial', pos: -5 });
@@ -90,10 +90,10 @@ test('fréquence : un seul changement de spectre par manche, par l’émetteur',
   const s = fq.create(seats('a', 'b'), {}, seeded(5));
   const e = s.emitter;
   const before = s.spectrum;
-  refused(() => fq.act(s, others(s, e)[0], { type: 'reroll' }), /ÉMETTEUR/);
+  refused(() => fq.act(s, others(s, e)[0], { type: 'reroll' }), /ÉMETTEUR/i);
   fq.act(s, e, { type: 'reroll' }, seeded(9));
   assert.notEqual(s.spectrum, before);
-  refused(() => fq.act(s, e, { type: 'reroll' }), /UN SEUL/);
+  refused(() => fq.act(s, e, { type: 'reroll' }), /UN SEUL/i);
   assert.equal(fq.view(s, e).canReroll, false);
 });
 
@@ -117,9 +117,9 @@ test('fréquence : coop, score commun, rotation de l’émetteur, victoire à 60
   assert.equal(s.score, 16);
   assert.equal(s.phase, 'over');
   assert.deepEqual(s.winners.sort(), ['a', 'b', 'c']);
-  assert.equal(fq.view(s, 'a').finalRating, 'STUDIO PARFAIT');
+  assert.equal(fq.view(s, 'a').finalRating, 'Studio parfait');
   assert.equal(s.history.length, 4);
-  refused(() => fq.act(s, 'a', { type: 'next' }), /TERMINÉE/);
+  refused(() => fq.act(s, 'a', { type: 'next' }), /TERMINÉE/i);
 });
 
 test('fréquence : coop, sous 60 % personne ne gagne', () => {
@@ -138,7 +138,7 @@ test('fréquence : coop, sous 60 % personne ne gagne', () => {
 });
 
 test('fréquence : équipes, 4 joueurs minimum', () => {
-  refused(() => fq.create(seats('a', 'b', 'c'), { mode: 1 }, seeded()), /4 JOUEURS/);
+  refused(() => fq.create(seats('a', 'b', 'c'), { mode: 1 }, seeded()), /4 JOUEURS/i);
   const s = fq.create(seats('a', 'b', 'c', 'd'), { mode: 1 }, seeded());
   assert.deepEqual(s.players.map((p) => p.team), [0, 1, 0, 1]);
 });
@@ -153,13 +153,13 @@ test('fréquence : équipes, alternance, pari gauche/droite et victoire à 10', 
   assert.ok(v.guessers.every((id) => s.players.find((p) => p.id === id).team === first));
   const opp = v.bettors[0];
   fq.act(s, e, { type: 'clue', clue: 'chaud' });
-  refused(() => fq.act(s, opp, { type: 'dial', pos: 10 }), /AUTRE ÉQUIPE/);
+  refused(() => fq.act(s, opp, { type: 'dial', pos: 10 }), /AUTRE ÉQUIPE/i);
   s.target = 70;
   fq.act(s, v.guessers[0], { type: 'dial', pos: 60 }); // écart 10 -> 2 pts
-  refused(() => fq.act(s, opp, { type: 'lock' }), /AUTRE ÉQUIPE/);
+  refused(() => fq.act(s, opp, { type: 'lock' }), /AUTRE ÉQUIPE/i);
   fq.act(s, v.guessers[1], { type: 'lock' });
   assert.equal(s.phase, 'bet');
-  refused(() => fq.act(s, v.guessers[0], { type: 'bet', side: 'right' }), /ADVERSE/);
+  refused(() => fq.act(s, v.guessers[0], { type: 'bet', side: 'right' }), /ADVERSE/i);
   fq.act(s, opp, { type: 'bet', side: 'right' });
   assert.equal(s.teams[first].score, 2);
   assert.equal(s.teams[1 - first].score, 1);
@@ -212,7 +212,7 @@ test('fréquence : un émetteur absent ne bloque pas la partie', () => {
   const e = s.emitter;
   const g = others(s, e)[0];
   const onlineAll = { online: () => true };
-  refused(() => fq.act(s, g, { type: 'skip' }, undefined, onlineAll), /ATTENDS/);
+  refused(() => fq.act(s, g, { type: 'skip' }, undefined, onlineAll), /ATTENDS/i);
   const env = { online: (id) => id !== e };
   const ev = fq.act(s, g, { type: 'skip' }, seeded(2), env);
   assert.equal(ev[0].type, 'skip');
@@ -229,10 +229,10 @@ test('fréquence : des régleurs absents ou une équipe adverse absente ne bloqu
   s.dial = 10;
   // le seul régleur est parti : l'émetteur peut verrouiller pour lui
   const gone = { online: (id) => !v.guessers.includes(id) && !v.bettors.includes(id) };
-  refused(() => fq.act(s, e, { type: 'lock' }, undefined, { online: () => true }), /ÉMETTEUR/);
+  refused(() => fq.act(s, e, { type: 'lock' }, undefined, { online: () => true }), /ÉMETTEUR/i);
   fq.act(s, e, { type: 'lock' }, undefined, gone);
   assert.equal(s.phase, 'bet');
-  refused(() => fq.act(s, e, { type: 'skip' }, undefined, { online: () => true }), /ATTENDS/);
+  refused(() => fq.act(s, e, { type: 'skip' }, undefined, { online: () => true }), /ATTENDS/i);
   fq.act(s, e, { type: 'skip' }, undefined, gone);
   assert.equal(s.phase, 'reveal');
   assert.equal(s.result.bet, null);

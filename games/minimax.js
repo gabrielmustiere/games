@@ -13,23 +13,23 @@ const START_REVEAL = 2;
 
 const meta = {
   id: 'minimax',
-  name: 'MINIMAX',
+  name: 'Minimax',
   min: 2,
   max: 8,
-  pitch: '12 CARTES CACHÉES. VISE LE SCORE LE PLUS BAS.',
+  pitch: '12 cartes cachées. Vise le score le plus bas.',
   options: [
-    { key: 'limit', label: 'FIN À', min: 50, max: 200, step: 10, default: 100 },
+    { key: 'limit', label: 'Fin à', min: 50, max: 200, step: 10, default: 100 },
   ],
   rules: [
-    '132 CARTES DE -2 À 12. CHACUN A UNE GRILLE DE 12 CARTES CACHÉES (3 × 4).',
-    'DÉPART : CHACUN RETOURNE 2 CARTES. LE PLUS GROS TOTAL COMMENCE.',
-    'À TON TOUR : PRENDS LA CARTE DE LA DÉFAUSSE ET ÉCHANGE-LA AVEC UNE CARTE DE TA GRILLE (CACHÉE OU NON)…',
-    '…OU PIOCHE : ÉCHANGE LA CARTE PIOCHÉE, OU DÉFAUSSE-LA ET RETOURNE UNE DE TES CARTES CACHÉES.',
-    'LA CARTE REMPLACÉE VA SUR LA DÉFAUSSE, FACE VISIBLE.',
-    'UNE COLONNE DE 3 CARTES VISIBLES IDENTIQUES DISPARAÎT : ELLE VAUT 0.',
-    'QUAND QUELQU’UN A TOUT RETOURNÉ, LES AUTRES JOUENT UN DERNIER TOUR.',
-    'ON RETOURNE TOUT ET ON COMPTE. CELUI QUI A FERMÉ VOIT SES POINTS DOUBLÉS S’IL N’A PAS LE PLUS PETIT SCORE (ET UN SCORE POSITIF).',
-    'LA PARTIE S’ARRÊTE QUAND QUELQU’UN ATTEINT LA LIMITE. LE PLUS PETIT TOTAL GAGNE.',
+    '132 cartes de -2 à 12. Chacun a une grille de 12 cartes cachées (3 × 4).',
+    'Départ : chacun retourne 2 cartes. Le plus gros total commence.',
+    'À ton tour : prends la carte de la défausse et échange-la avec une carte de ta grille, cachée ou non…',
+    '…ou pioche : échange la carte piochée, ou défausse-la et retourne une de tes cartes cachées.',
+    'La carte remplacée va sur la défausse, face visible.',
+    'Une colonne de 3 cartes visibles identiques disparaît : elle vaut 0.',
+    'Quand quelqu’un a tout retourné, les autres jouent un dernier tour.',
+    'On retourne tout et on compte. Celui qui a fermé voit ses points doublés s’il n’a pas le plus petit score (et un score positif).',
+    'La partie s’arrête quand quelqu’un atteint la limite. Le plus petit total gagne.',
   ],
 };
 
@@ -89,8 +89,8 @@ const visibleSum = (p) => p.cells.reduce((t, c) => t + (c && c.up ? c.v : 0), 0)
 
 function cellOf(p, i) {
   const k = num(i);
-  assert(Number.isInteger(k) && k >= 0 && k < SIZE, 'CASE INVALIDE');
-  assert(p.cells[k], 'CETTE COLONNE A DISPARU');
+  assert(Number.isInteger(k) && k >= 0 && k < SIZE, 'Case invalide');
+  assert(p.cells[k], 'Cette colonne a disparu');
   return k;
 }
 
@@ -101,7 +101,7 @@ function drawCard(s, rng) {
     s.deck = shuffle(s.discard, rng);
     s.discard = [top];
   }
-  assert(s.deck.length, 'PLUS DE CARTE À PIOCHER');
+  assert(s.deck.length, 'Plus de carte à piocher');
   return s.deck.pop();
 }
 
@@ -212,24 +212,24 @@ function autoTurn(s, idx, rng, events) {
 
 function act(s, pid, a, rng = defaultRng, env = {}) {
   const idx = s.players.findIndex((p) => p.id === pid);
-  assert(idx >= 0, 'TU NE JOUES PAS CETTE PARTIE');
+  assert(idx >= 0, 'Tu ne joues pas cette partie');
   const me = s.players[idx];
   const online = (id) => (env.online ? env.online(id) : true);
   const events = [];
 
   if (a.type === 'next') {
-    assert(s.phase === 'score', 'LA MANCHE N’EST PAS FINIE');
+    assert(s.phase === 'score', 'La manche n’est pas finie');
     startRound(s, rng);
     events.push({ type: 'round', round: s.round });
     return events;
   }
 
-  assert(s.phase !== 'over', 'PARTIE TERMINÉE');
+  assert(s.phase !== 'over', 'La partie est terminée');
 
   if (a.type === 'afk') {
     if (s.phase === 'reveal') {
       const late = s.players.filter((p) => p.revealed < START_REVEAL && !online(p.id));
-      assert(late.length, 'PERSONNE À ATTENDRE');
+      assert(late.length, 'Personne à attendre');
       for (const p of late) {
         while (p.revealed < START_REVEAL) {
           const hid = hidden(p);
@@ -242,18 +242,18 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
       if (s.players.every((p) => p.revealed >= START_REVEAL)) beginPlay(s, events);
       return events;
     }
-    assert(s.phase === 'play', 'PERSONNE À ATTENDRE');
+    assert(s.phase === 'play', 'Personne à attendre');
     const cur = s.players[s.turn];
-    assert(!online(cur.id), 'LE JOUEUR EST LÀ : ATTENDS SON COUP');
+    assert(!online(cur.id), 'Le joueur est là : attends son coup');
     autoTurn(s, s.turn, rng, events);
     return events;
   }
 
   if (a.type === 'reveal') {
-    assert(s.phase === 'reveal', 'LA MANCHE A COMMENCÉ');
-    assert(me.revealed < START_REVEAL, `TU AS DÉJÀ RETOURNÉ ${START_REVEAL} CARTES`);
+    assert(s.phase === 'reveal', 'La manche a commencé');
+    assert(me.revealed < START_REVEAL, `Tu as déjà retourné ${START_REVEAL} cartes`);
     const k = cellOf(me, a.cell);
-    assert(!me.cells[k].up, 'CETTE CARTE EST DÉJÀ VISIBLE');
+    assert(!me.cells[k].up, 'Cette carte est déjà visible');
     me.cells[k].up = true;
     me.revealed++;
     s.last = { pid, cell: k };
@@ -262,11 +262,11 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     return events;
   }
 
-  assert(s.phase === 'play', 'RETOURNE D’ABORD TES 2 CARTES');
-  assert(s.turn === idx, 'CE N’EST PAS TON TOUR');
+  assert(s.phase === 'play', 'Retourne d’abord tes 2 cartes');
+  assert(s.turn === idx, 'Ce n’est pas ton tour');
 
   if (a.type === 'draw') {
-    assert(s.drawn == null, 'TU AS DÉJÀ PIOCHÉ');
+    assert(s.drawn == null, 'Tu as déjà pioché');
     s.drawn = drawCard(s, rng);
     events.push({ type: 'draw', pid, v: s.drawn });
     return events;
@@ -277,11 +277,11 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     let v;
     const from = a.from === 'discard' ? 'discard' : 'deck';
     if (from === 'discard') {
-      assert(s.drawn == null, 'TU AS PIOCHÉ : ÉCHANGE OU DÉFAUSSE CETTE CARTE');
-      assert(s.discard.length, 'LA DÉFAUSSE EST VIDE');
+      assert(s.drawn == null, 'Tu as pioché : échange ou défausse cette carte');
+      assert(s.discard.length, 'La défausse est vide');
       v = s.discard.pop();
     } else {
-      assert(s.drawn != null, 'PIOCHE OU PRENDS LA DÉFAUSSE D’ABORD');
+      assert(s.drawn != null, 'Pioche ou prends la défausse d’abord');
       v = s.drawn;
       s.drawn = null;
     }
@@ -295,9 +295,9 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
   }
 
   if (a.type === 'flip') {
-    assert(s.drawn != null, 'PIOCHE D’ABORD');
+    assert(s.drawn != null, 'Pioche d’abord');
     const k = cellOf(me, a.cell);
-    assert(!me.cells[k].up, 'CHOISIS UNE CARTE CACHÉE');
+    assert(!me.cells[k].up, 'Choisis une carte cachée');
     const v = s.drawn;
     s.discard.push(v);
     s.drawn = null;
@@ -308,7 +308,7 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     return events;
   }
 
-  assert(false, 'ACTION INCONNUE');
+  assert(false, 'Action inconnue');
 }
 
 function view(s) {

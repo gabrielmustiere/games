@@ -45,8 +45,8 @@ test('complot : mise en place', () => {
 
 test('complot : revenu, pas son tour, action inconnue', () => {
   const s = rig({ a: ['garde', 'corsaire'], b: ['tresorier', 'alchimiste'] });
-  refused(() => act(s, 'b', { type: 'action', action: 'revenu' }), /TOUR/);
-  refused(() => act(s, 'a', { type: 'action', action: 'voler' }), /INCONNUE/);
+  refused(() => act(s, 'b', { type: 'action', action: 'revenu' }), /TOUR/i);
+  refused(() => act(s, 'a', { type: 'action', action: 'voler' }), /INCONNUE/i);
   act(s, 'a', { type: 'action', action: 'revenu' });
   assert.equal(P(s, 'a').gold, 3);
   assert.equal(s.turn, 'b');
@@ -58,7 +58,7 @@ test('complot : impôt non contesté, puis contesté à tort', () => {
   act(s, 'a', { type: 'action', action: 'impot' });
   assert.equal(s.phase, 'challenge');
   assert.deepEqual(complot.waitingFor(s), ['b', 'c']);
-  refused(() => act(s, 'a', { type: 'pass' }), /RÉPONSE/);
+  refused(() => act(s, 'a', { type: 'pass' }), /RÉPONSE/i);
   act(s, 'b', { type: 'pass' });
   act(s, 'c', { type: 'pass' });
   assert.equal(P(s, 'a').gold, 5);
@@ -72,7 +72,7 @@ test('complot : impôt non contesté, puis contesté à tort', () => {
   assert.ok(ev.some((e) => e.type === 'challenge' && e.truth === true));
   assert.equal(s.phase, 'lose');
   assert.equal(complot.view(s, 'c').loser, 'b');
-  refused(() => act(s, 'c', { type: 'lose', index: 0 }), /RÉVÉLER/);
+  refused(() => act(s, 'c', { type: 'lose', index: 0 }), /RÉVÉLER/i);
   act(s, 'b', { type: 'lose', index: 1 });
   assert.equal(P(s, 'b').cards[1].revealed, true);
   // le trésorier a été remis dans la pioche et remplacé ; l'impôt s'applique
@@ -98,7 +98,7 @@ test('complot : collecte contrée par un trésorier, contre contesté avec succ�
   act(s, 'a', { type: 'action', action: 'collecte' });
   assert.equal(s.phase, 'block');
   assert.deepEqual(complot.waitingFor(s), ['b', 'c']);
-  refused(() => act(s, 'b', { type: 'block', role: 'garde' }), /TRÉSORIER/);
+  refused(() => act(s, 'b', { type: 'block', role: 'garde' }), /TRÉSORIER/i);
   act(s, 'b', { type: 'block' }); // bluff : b n'a pas de trésorier
   assert.equal(s.phase, 'challengeBlock');
   assert.deepEqual(complot.waitingFor(s), ['a', 'c']);
@@ -123,14 +123,14 @@ test('complot : collecte contrée, personne ne conteste', () => {
 
 test('complot : pillage, contres possibles et cible sans or', () => {
   const s = rig({ a: ['corsaire', 'garde'], b: ['alchimiste', 'garde'], c: ['garde', 'garde'] }, { gold: { a: 2, b: 2, c: 0 } });
-  refused(() => act(s, 'a', { type: 'action', action: 'pillage', target: 'c' }), /PAS D’OR/);
-  refused(() => act(s, 'a', { type: 'action', action: 'pillage', target: 'a' }), /CIBLE/);
+  refused(() => act(s, 'a', { type: 'action', action: 'pillage', target: 'c' }), /PAS D’OR/i);
+  refused(() => act(s, 'a', { type: 'action', action: 'pillage', target: 'a' }), /CIBLE/i);
   act(s, 'a', { type: 'action', action: 'pillage', target: 'b' });
   passAll(s);
   // seule la cible peut contrer
   assert.equal(s.phase, 'block');
   assert.deepEqual(complot.waitingFor(s), ['b']);
-  refused(() => act(s, 'b', { type: 'block', role: 'garde' }), /CORSAIRE OU ALCHIMISTE/);
+  refused(() => act(s, 'b', { type: 'block', role: 'garde' }), /CORSAIRE OU ALCHIMISTE/i);
   act(s, 'b', { type: 'block', role: 'alchimiste' });
   act(s, 'a', { type: 'challenge' }); // b a bien l'alchimiste : a perd une influence
   assert.equal(s.phase, 'lose');
@@ -159,7 +159,7 @@ test('complot : poison payé d’avance, contré par la garde', () => {
   assert.equal(P(s, 'a').gold, 0);
   assert.equal(s.turn, 'b');
   act(s, 'b', { type: 'action', action: 'revenu' });
-  refused(() => act(s, 'a', { type: 'action', action: 'poison', target: 'b' }), /3 PIÈCES/);
+  refused(() => act(s, 'a', { type: 'action', action: 'poison', target: 'b' }), /3 PIÈCES/i);
 });
 
 test('complot : poison qui passe, la cible choisit sa carte ; contestation ratée de la cible = élimination', () => {
@@ -193,8 +193,8 @@ test('complot : transmutation, choix des cartes et pioche secrète', () => {
   const va = complot.view(s, 'a');
   assert.deepEqual(va.options, ['alchimiste', 'garde', 'empoisonneuse', 'tresorier']);
   assert.equal(complot.view(s, 'b').options, null);
-  refused(() => act(s, 'a', { type: 'exchange', keep: [0] }), /EXACTEMENT 2/);
-  refused(() => act(s, 'a', { type: 'exchange', keep: [2, 2] }), /INVALIDE/);
+  refused(() => act(s, 'a', { type: 'exchange', keep: [0] }), /EXACTEMENT 2/i);
+  refused(() => act(s, 'a', { type: 'exchange', keep: [2, 2] }), /INVALIDE/i);
   act(s, 'a', { type: 'exchange', keep: [2, 3] });
   assert.deepEqual(P(s, 'a').cards.map((c) => c.role), ['empoisonneuse', 'tresorier']);
   assert.equal(s.deck.length, 4);
@@ -203,14 +203,14 @@ test('complot : transmutation, choix des cartes et pioche secrète', () => {
 
 test('complot : révolte obligatoire à 10 pièces, révolte à 7', () => {
   const s = rig({ a: ['garde', 'corsaire'], b: ['corsaire', 'alchimiste'] }, { gold: { a: 10, b: 2 } });
-  refused(() => act(s, 'a', { type: 'action', action: 'impot' }), /RÉVOLTE OBLIGATOIRE/);
-  refused(() => act(s, 'b', { type: 'action', action: 'revolte', target: 'a' }), /TOUR/);
+  refused(() => act(s, 'a', { type: 'action', action: 'impot' }), /RÉVOLTE OBLIGATOIRE/i);
+  refused(() => act(s, 'b', { type: 'action', action: 'revolte', target: 'a' }), /TOUR/i);
   act(s, 'a', { type: 'action', action: 'revolte', target: 'b' });
   assert.equal(P(s, 'a').gold, 3);
   assert.equal(s.phase, 'lose'); // rien n'arrête une révolte
   act(s, 'b', { type: 'lose', index: 0 });
   act(s, 'b', { type: 'action', action: 'revenu' });
-  refused(() => act(s, 'a', { type: 'action', action: 'revolte', target: 'b' }), /7 PIÈCES/);
+  refused(() => act(s, 'a', { type: 'action', action: 'revolte', target: 'b' }), /7 PIÈCES/i);
 });
 
 test('complot : dernière influence perdue = victoire de l’autre', () => {
@@ -222,14 +222,14 @@ test('complot : dernière influence perdue = victoire de l’autre', () => {
   assert.equal(s.phase, 'over');
   assert.deepEqual(complot.view(s, 'b').winners, ['a']);
   assert.ok(complot.isOver(s));
-  refused(() => act(s, 'a', { type: 'action', action: 'revenu' }), /TERMINÉE/);
+  refused(() => act(s, 'a', { type: 'action', action: 'revenu' }), /TERMINÉE/i);
 });
 
 test('complot : les absents ne bloquent pas la partie', () => {
   const env = (off) => ({ online: (id) => !off.includes(id) });
   const s = rig({ a: ['tresorier', 'garde'], b: ['corsaire', 'alchimiste'], c: ['garde', 'corsaire'] });
   act(s, 'a', { type: 'action', action: 'impot' });
-  refused(() => act(s, 'a', { type: 'afk' }, env([])), /ABSENT/);
+  refused(() => act(s, 'a', { type: 'afk' }, env([])), /ABSENT/i);
   act(s, 'b', { type: 'pass' });
   act(s, 'a', { type: 'afk' }, env(['c']));
   assert.equal(P(s, 'a').gold, 5);

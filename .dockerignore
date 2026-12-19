@@ -3,3 +3,6 @@
 environments
 deploy.sh
 README.md
+node_modules
+tools
+public/dev

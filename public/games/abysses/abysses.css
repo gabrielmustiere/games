@@ -1,0 +1,35 @@
+/* ABYSSES — missions, profondeur, carte révélée */
+.fond { display: inline-flex; align-items: flex-end; gap: 2px; align-self: center; }
+.fond i { width: 7px; height: 8px; background: var(--c-nuit3); }
+.fond .fait { background: var(--c-lune); }
+.fond .ici { height: 16px; background: var(--c-orange); }
+/* à droite : les messages passent à gauche */
+.missions { position: absolute; right: calc(var(--u)); top: 8px; justify-items: end; list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.mission { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; background: var(--c-nuit0); border-left: var(--px) solid var(--c-bois2); font-weight: 700; }
+.mission.a-moi { border-color: var(--c-laiton); background: var(--c-nuit2); }
+.mission .qui { max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plaquette { width: calc(var(--px) * 23); height: calc(var(--px) * 13); image-rendering: pixelated; flex: none; }
+.jeton-ordre { display: grid; place-items: center; width: 26px; height: 26px; background: var(--c-laiton); color: var(--c-nuit0); font: 700 1.125rem/1 var(--texte); flex: none; }
+.sceau { width: 20px; height: 16px; background: var(--i-ok) center / contain no-repeat; image-rendering: pixelated; }
+.ratee .sceau { background-image: var(--i-croix); }
+.mission.ratee { background: var(--c-vin2); border-color: var(--c-orange); }
+.mission.faite .qui { color: var(--c-feuille); }
+.hors-jeu { border-color: var(--c-nuit3); font-weight: 400; color: var(--c-papier1); }
+.hors-jeu .plaquette { filter: brightness(.75); }
+.btn.prise { gap: 6px; min-height: 56px; }
+.prise .jeton-ordre { margin-right: 2px; }
+.revele { display: inline-flex; align-items: center; gap: 4px; color: var(--c-lueur); }
+.revele .plaquette { width: 46px; height: 26px; }
+.revele.jouee { opacity: .6; }
+.fin-plongee { display: grid; justify-items: center; gap: var(--u); text-align: center; max-width: 30rem; }
+.fin-plongee.ko h2 { color: var(--c-orange); }
+@container jeu (max-width: 699px) {
+  .missions { top: calc(104px + env(safe-area-inset-top)); left: 0; right: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }
+  .mission { flex-wrap: wrap; justify-content: center; padding: 3px 4px; border-left: 0; border-bottom: var(--px) solid var(--c-bois2); gap: 2px 3px; font-size: .8125rem; line-height: 1.1; max-width: 25%; }
+  .mission .qui { order: 3; max-width: 4.6rem; }
+  .mission .sceau { order: 4; }
+  .plaquette { width: calc(var(--px) * 16); height: calc(var(--px) * 9); }
+  .jeton-ordre { width: 18px; height: 18px; font-size: .9375rem; }
+  .lecteur .missions { top: 48px; }
+}
+@container jeu (max-height: 479px) { .missions { top: 46px; right: 0; } .mission { padding: 2px 6px 2px 2px; font-size: .875rem; } .plaquette { width: 46px; height: 26px; } .jeton-ordre { width: 20px; height: 20px; font-size: 1rem; } }

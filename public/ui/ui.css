@@ -1,0 +1,131 @@
+/* DESIGN SYSTEM — bois, laiton, papier. Les couleurs (--c-*) et les cadres (--s-*) viennent de skin.js ; --px est le
+   « gros pixel » commun à la scène et à l'interface (scale.js). Police pixel : grands titres, noms de jeux et scores
+   seulement. Tout le reste, boutons et pseudos compris, en Atkinson Hyperlegible. */
+@font-face { font-family: 'Pixelify Sans'; src: url('/fonts/pixelify-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+/* les chiffres de Pixelify se confondent avec des lettres (5 et S, 2 et Z) : Silkscreen les remplace partout */
+@font-face { font-family: 'Chiffres'; src: url('/fonts/silkscreen-latin-400-normal.woff2') format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+2B, U+2D, U+30-39; }
+@font-face { font-family: 'Atkinson'; src: url('/fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Atkinson'; src: url('/fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
+:root {
+  --px: 3px;
+  --u: calc(var(--px) * 2); /* pas d'espacement */
+  --titre: 'Chiffres', 'Pixelify Sans', system-ui, sans-serif;
+  --texte: 'Atkinson', system-ui, sans-serif;
+  color-scheme: dark;
+}
+.hd { font: 400 1rem/1.5 var(--texte); color: var(--c-creme); -webkit-tap-highlight-color: transparent; }
+.hd *, .hd *::before, .hd *::after { box-sizing: border-box; }
+.hd [hidden] { display: none !important; }
+.hd-canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; transform-origin: 0 0; }
+.hd h1, .hd h2, .hd h3, .titre { font-family: var(--titre); font-weight: 600; line-height: 1.1; margin: 0; letter-spacing: .01em; font-variant-ligatures: none; }
+.hd h1 { font-size: 2.25rem; color: var(--c-lueur); }
+.hd h2 { font-size: 1.5rem; color: var(--c-lueur); }
+.hd h3 { font-size: 1.125rem; color: var(--c-laiton); }
+.hd p { margin: 0; text-wrap: pretty; }
+.discret { color: var(--c-papier1); font-size: .875rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* un panneau qui reçoit le focus par programme n'a pas besoin de liseré */
+.hd section[tabindex='-1']:focus, .hd main:focus { outline: none !important; }
+/* focus : toujours le même liseré bleu lune, détaché de l'objet */
+.hd :focus-visible { outline: var(--px) solid var(--c-lune); outline-offset: var(--px); }
+.hd :focus:not(:focus-visible) { outline: none; }
+
+/* --- surfaces (9 morceaux) --- */
+.panneau, .papier, .ardoise, .plaque, .champ, .btn { border-style: solid; border-color: transparent; image-rendering: pixelated; }
+.panneau { border-width: calc(var(--px) * 6); border-image: var(--s-panel) 6 fill stretch; padding: var(--u) calc(var(--u) * 1.5); }
+.papier { border-width: calc(var(--px) * 4); border-image: var(--s-papier) 4 fill stretch; padding: var(--px) var(--u); color: var(--c-bois0); }
+.papier h3 { color: var(--c-vin1); }
+.ardoise { border-width: calc(var(--px) * 5); border-image: var(--s-ardoise) 5 fill stretch; padding: var(--u); text-align: center; font-size: 1.125rem; }
+.plaque { display: inline-block; border-width: calc(var(--px) * 4); border-image: var(--s-plaque) 4 fill stretch; padding: 0 var(--u); color: var(--c-nuit0); font: 600 1.125rem/1.2 var(--titre); }
+
+/* --- boutons --- */
+.btn {
+  --v: bois;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--u); min-height: 44px; margin: 0;
+  border-width: calc(var(--px) * 4); padding: 0 calc(var(--px) * 3) var(--px); background: none; cursor: pointer;
+  border-image: var(--s-btn-bois) 4 fill stretch; color: var(--c-creme); font: 700 1.0625rem/1.15 var(--texte); text-decoration: none; user-select: none; touch-action: manipulation;
+}
+.btn:hover { border-image-source: var(--s-btn-bois-survol); }
+.btn[aria-pressed="true"] { border-image-source: var(--s-btn-bois-choisi); }
+.btn:active { border-image-source: var(--s-btn-bois-presse); padding: var(--px) calc(var(--px) * 3) 0; }
+.btn.laiton { border-image-source: var(--s-btn-laiton); color: var(--c-nuit0); }
+.btn.laiton:hover { border-image-source: var(--s-btn-laiton-survol); }
+.btn.laiton:active, .btn.laiton[aria-pressed="true"] { border-image-source: var(--s-btn-laiton-presse); }
+.btn.rouge { border-image-source: var(--s-btn-rouge); }
+.btn.rouge:hover { border-image-source: var(--s-btn-rouge-survol); }
+.btn.rouge:active { border-image-source: var(--s-btn-rouge-presse); }
+.btn.nuit { border-image-source: var(--s-btn-nuit); }
+.btn.nuit:hover { border-image-source: var(--s-btn-nuit-survol); }
+.btn.nuit[aria-pressed="true"] { border-image-source: var(--s-btn-nuit-choisi); }
+.btn.nuit:active { border-image-source: var(--s-btn-nuit-presse); }
+.btn[aria-pressed="true"] { color: var(--c-lueur); }
+.btn.laiton[aria-pressed="true"] { color: var(--c-nuit0); }
+.btn:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; border-image-source: var(--s-btn-nuit); color: var(--c-papier1); filter: saturate(.5); }
+.btn.grand { min-height: 56px; font-size: 1.25rem; }
+
+/* jeton de laiton : « copier le lien » */
+.jeton { width: calc(var(--px) * 24); height: calc(var(--px) * 24); padding: 0; border: 0; cursor: pointer; background: var(--i-lien) center / calc(var(--px) * 9) calc(var(--px) * 8) no-repeat, var(--s-jeton) center / 100% 100% no-repeat; image-rendering: pixelated; transition: transform .12s steps(2); }
+.jeton:hover { transform: translateY(calc(var(--px) * -1)); }
+.jeton:active { transform: translateY(var(--px)); }
+.jeton.fait { background-image: var(--i-ok), var(--s-jeton); }
+
+/* --- saisie --- */
+.champ { width: 100%; min-height: 48px; border-width: calc(var(--px) * 3); border-image: var(--s-champ) 3 fill stretch; background: none; padding: 0 var(--u); color: var(--c-creme); font: 400 1.125rem/1.2 var(--texte); }
+.champ::placeholder { color: var(--c-papier0); opacity: 1; }
+.hd .champ:focus-visible { border-image-source: var(--s-champ-actif); outline-offset: 0; }
+select.champ { appearance: none; cursor: pointer; }
+select.champ option { background: var(--c-nuit1); }
+.etiquette { display: grid; gap: calc(var(--px) * 1); font-size: .9375rem; color: var(--c-papier1); }
+.choix { display: flex; flex-wrap: wrap; gap: var(--px); }
+.choix .btn { flex: 1 1 auto; font-size: 1rem; }
+
+/* --- joueurs et scores --- */
+.joueur { display: flex; align-items: center; gap: var(--u); min-width: 0; }
+.joueur img { width: calc(var(--px) * 20); height: calc(var(--px) * 20); image-rendering: pixelated; border: var(--px) solid var(--c-nuit0); outline: var(--px) solid var(--c-bois2); margin: var(--px); flex: none; }
+.joueur .nom { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.joueur .etat { font-size: .875rem; color: var(--c-papier1); }
+.joueur.actif img { outline-color: var(--c-laiton); }
+.joueur.actif .nom { color: var(--c-lueur); }
+.joueur.absent img { filter: grayscale(1) brightness(.6); }
+.compteur { font: 400 1.5rem/1 var(--titre); color: var(--c-lueur); font-variant-numeric: tabular-nums; }
+.connexion { display: inline-flex; align-items: center; gap: var(--u); font-size: .9375rem; }
+.connexion::before { content: ''; width: calc(var(--px) * 3); height: calc(var(--px) * 3); background: var(--c-feuille); }
+.connexion[data-etat="attente"]::before { background: var(--c-laiton); animation: clignote 1s steps(2) infinite; }
+.connexion[data-etat="coupee"]::before { background: var(--c-rouge); transform: rotate(45deg); }
+@keyframes clignote { 50% { opacity: .2; } }
+
+/* --- main du joueur : mêmes images que sur la table --- */
+.main-joueur { display: flex; justify-content: center; align-items: flex-end; list-style: none; margin: 0; padding: calc(var(--px) * 8) var(--u) 0; pointer-events: none; }
+.main-joueur li { pointer-events: auto; flex: none; margin: 0 calc(var(--px) * var(--serre, 1)); min-width: 0; }
+.carte { display: block; width: calc(var(--px) * 30); height: calc(var(--px) * 42); padding: 0; border: 0; background: none; cursor: pointer; transition: transform .14s steps(4); }
+.carte img { display: block; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; box-shadow: 0 var(--px) 0 var(--c-nuit0); }
+/* survolée, une carte se lève sans passer devant sa voisine : dans une main serrée, la souris ne saute aucune carte */
+.carte:not([aria-disabled="true"]):hover, .carte:focus-visible { transform: translateY(calc(var(--px) * -6)); }
+.clavier .carte:focus-visible { z-index: 2; }
+.carte[aria-pressed="true"] { transform: translateY(calc(var(--px) * -6)); }
+.carte[aria-disabled="true"] { cursor: default; }
+.carte[aria-disabled="true"] img { filter: brightness(.72); }
+.calme-main .carte[aria-disabled="true"] img { filter: none; }
+
+.carte { position: relative; }
+.carte .note { position: absolute; left: 0; bottom: calc(100% - var(--px) * 3); padding: 1px 4px; background: var(--c-laiton); color: var(--c-nuit0); font: 700 .875rem/1.2 var(--texte); white-space: nowrap; }
+.carte.reperee img { outline: var(--px) solid var(--c-laiton); outline-offset: calc(var(--px) * -1); }
+/* trop de cartes pour la largeur : deux rangs, le second couvre le bas du premier */
+.deux-rangs { display: grid; grid-template-columns: repeat(var(--par-rang), minmax(0, 1fr)) calc(var(--px) * 30); }
+.deux-rangs li { margin: 0; position: relative; }
+.deux-rangs .rang-2 { margin-top: calc(var(--px) * -16); z-index: 1; }
+
+/* --- info-bulle, messages, dialogue --- */
+.bulle { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; display: grid; justify-items: center; text-align: center; }
+.messages { position: fixed; left: 50%; top: max(var(--u), env(safe-area-inset-top)); transform: translateX(-50%); z-index: 40; display: grid; gap: var(--px); justify-items: center; width: min(92vw, 30rem); pointer-events: none; }
+.message { animation: tombe .22s steps(5); }
+@keyframes tombe { from { transform: translateY(-120%); } }
+.hd dialog { color: inherit; max-width: min(92vw, 28rem); background: none; }
+.hd dialog::backdrop { background: rgb(11 13 28 / .72); }
+.dialogue { display: grid; gap: calc(var(--u) * 2); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--u); justify-content: flex-end; }
+
+@media (prefers-reduced-motion: reduce) { .hd *, .hd *::before { animation: none !important; transition: none !important; } }
+.calme *, .calme *::before { animation: none !important; transition: none !important; }

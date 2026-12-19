@@ -51,7 +51,7 @@ test('menteurs : on ne voit que ses dés avant la révélation', () => {
 test('menteurs : surenchères légales et refusées', () => {
   const E = (prev, q, f, pal = false, tot = 20) => g.bidError(prev, q, f, pal, tot);
   assert.equal(E(null, 2, 3), null);
-  assert.match(E(null, 2, 1), /PACOS/);
+  assert.match(E(null, 2, 1), /PACOS/i);
   assert.equal(E(null, 2, 1, true), null);
   const p = { qty: 4, face: 3 };
   assert.equal(E(p, 4, 5), null);
@@ -70,16 +70,16 @@ test('menteurs : surenchères légales et refusées', () => {
   assert.ok(E({ qty: 2, face: 4 }, 3, 5, true));
   assert.equal(E({ qty: 2, face: 4 }, 3, 4, true), null);
   // pas plus que les dés en jeu
-  assert.match(E(null, 21, 3), /20/);
+  assert.match(E(null, 21, 3), /20/i);
 });
 
 test('menteurs : pas son tour, puis DUDO perdu par l’enchérisseur', () => {
   const s = rig({ a: [2, 3, 3, 5, 6], b: [1, 3, 4, 4, 6], c: [2, 2, 5, 5, 6] });
-  refused(() => g.act(s, 'b', { type: 'bid', qty: 2, face: 3 }), /TOUR/);
-  refused(() => g.act(s, 'a', { type: 'dudo' }), /ENCHÈRE/);
+  refused(() => g.act(s, 'b', { type: 'bid', qty: 2, face: 3 }), /TOUR/i);
+  refused(() => g.act(s, 'a', { type: 'dudo' }), /ENCHÈRE/i);
   g.act(s, 'a', { type: 'bid', qty: 5, face: 3 });
   assert.equal(s.turn, 'b');
-  refused(() => g.act(s, 'b', { type: 'bid', qty: 5, face: 2 }), /PLUS/);
+  refused(() => g.act(s, 'b', { type: 'bid', qty: 5, face: 2 }), /PLUS/i);
   // il y a 4 « 3 » (trois 3 + un paco) : l'enchère de 5 est fausse
   const ev = g.act(s, 'b', { type: 'dudo' });
   const r = ev.find((e) => e.type === 'reveal');
@@ -109,7 +109,7 @@ test('menteurs : PILE exact regagne un dé, faux en fait perdre un', () => {
   const s = rig({ a: [2, 3], b: [3, 3, 5, 6, 6], c: [1, 4, 4, 5, 6] }, {});
   s.players[0].count = 2;
   g.act(s, 'a', { type: 'bid', qty: 3, face: 3 });
-  refused(() => g.act(s, 'a', { type: 'pile' }), /PROPRE/);
+  refused(() => g.act(s, 'a', { type: 'pile' }), /PROPRE/i);
   assert.equal(g.view(s, 'c').canPile, true);
   // c pile hors de son tour : 3 « 3 » + 1 paco = 4, ce n'est pas exact
   g.act(s, 'c', { type: 'pile' });
@@ -129,10 +129,10 @@ test('menteurs : PILE exact regagne un dé, faux en fait perdre un', () => {
 test('menteurs : pas de PILE en duel ni si l’option est coupée', () => {
   const s = rig({ a: [2, 3, 4], b: [3, 5, 6] });
   g.act(s, 'a', { type: 'bid', qty: 2, face: 3 });
-  refused(() => g.act(s, 'b', { type: 'pile' }), /DUEL/);
+  refused(() => g.act(s, 'b', { type: 'pile' }), /DUEL/i);
   const t = rig({ a: [2], b: [3], c: [4] }, { exact: 0 });
   g.act(t, 'a', { type: 'bid', qty: 1, face: 3 });
-  refused(() => g.act(t, 'c', { type: 'pile' }), /PILE/);
+  refused(() => g.act(t, 'c', { type: 'pile' }), /PILE/i);
 });
 
 test('menteurs : palifico à la première chute à 1 dé', () => {
@@ -156,7 +156,7 @@ test('menteurs : palifico à la première chute à 1 dé', () => {
   t.players[2].dice = [1, 5, 6];
   // on peut ouvrir sur les 1 ; la valeur est figée
   g.act(t, 'a', { type: 'bid', qty: 2, face: 1 });
-  refused(() => g.act(t, 'b', { type: 'bid', qty: 3, face: 4 }), /PALIFICO/);
+  refused(() => g.act(t, 'b', { type: 'bid', qty: 3, face: 4 }), /PALIFICO/i);
   g.act(t, 'b', { type: 'bid', qty: 3, face: 1 });
   // pas de joker pour une autre valeur en palifico
   assert.equal(g.countFace(t, 6), 1);
@@ -174,7 +174,7 @@ test('menteurs : élimination et victoire du dernier', () => {
   assert.equal(s.phase, 'over');
   assert.deepEqual(s.winners, ['b']);
   assert.deepEqual(ev.at(-1), { type: 'over', winners: ['b'] });
-  refused(() => g.act(s, 'b', { type: 'next' }), /TERMINÉE/);
+  refused(() => g.act(s, 'b', { type: 'next' }), /TERMINÉE/i);
   assert.ok(g.isOver(s));
 });
 
@@ -188,15 +188,15 @@ test('menteurs : un éliminé est sauté, le suivant ouvre', () => {
   assert.equal(s.turn, 'c');
   g.act(s, 'c', { type: 'bid', qty: 1, face: 2 });
   assert.equal(s.turn, 'a');
-  refused(() => g.act(s, 'b', { type: 'pile' }), /ÉLIMINÉ/);
+  refused(() => g.act(s, 'b', { type: 'pile' }), /ÉLIMINÉ/i);
 });
 
 test('menteurs : faire jouer un absent', () => {
   const s = rig({ a: [2, 3], b: [3, 4], c: [5, 6] });
   const here = { online: () => true };
   const gone = { online: (id) => id !== 'a' };
-  refused(() => g.act(s, 'b', { type: 'auto' }, undefined, here), /LÀ/);
-  refused(() => g.act(s, 'a', { type: 'auto' }, undefined, gone), /TON TOUR/);
+  refused(() => g.act(s, 'b', { type: 'auto' }, undefined, here), /LÀ/i);
+  refused(() => g.act(s, 'a', { type: 'auto' }, undefined, gone), /TON TOUR/i);
   g.act(s, 'b', { type: 'auto' }, undefined, gone);
   assert.deepEqual(s.bid, { pid: 'a', qty: 1, face: 2 });
   assert.equal(s.turn, 'b');

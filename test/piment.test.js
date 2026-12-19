@@ -66,19 +66,19 @@ test('piment : options par défaut et bornées', () => {
   assert.equal(pts.mode, 'points');
   assert.equal(pts.limit, 1000);
   assert.equal(pm.create(seats('a', 'b', 'c'), { fin: 9, limite: 10 }, seeded()).limit, 100);
-  refused(() => pm.create(seats('a', 'b'), {}, seeded()), /JOUEURS/);
+  refused(() => pm.create(seats('a', 'b'), {}, seeded()), /JOUEURS/i);
 });
 
 test('piment : écart refusé si mauvais nombre, carte absente, doublon ou deuxième fois', () => {
   const s = pm.create(seats('a', 'b', 'c', 'd'), {}, seeded());
   const hand = s.players[0].hand;
-  refused(() => pm.act(s, 'a', { type: 'pass', cards: hand.slice(0, 4) }), /EXACTEMENT 5/);
-  refused(() => pm.act(s, 'a', { type: 'pass', cards: [hand[0], hand[0], hand[1], hand[2], hand[3]] }), /EXACTEMENT 5/);
-  refused(() => pm.act(s, 'a', { type: 'pass', cards: [...hand.slice(0, 4), s.players[1].hand[0]] }), /PAS CETTE CARTE/);
-  refused(() => pm.act(s, 'a', { type: 'pass', cards: 'S1' }), /EXACTEMENT 5/);
+  refused(() => pm.act(s, 'a', { type: 'pass', cards: hand.slice(0, 4) }), /EXACTEMENT 5/i);
+  refused(() => pm.act(s, 'a', { type: 'pass', cards: [hand[0], hand[0], hand[1], hand[2], hand[3]] }), /EXACTEMENT 5/i);
+  refused(() => pm.act(s, 'a', { type: 'pass', cards: [...hand.slice(0, 4), s.players[1].hand[0]] }), /PAS CETTE CARTE/i);
+  refused(() => pm.act(s, 'a', { type: 'pass', cards: 'S1' }), /EXACTEMENT 5/i);
   pm.act(s, 'a', { type: 'pass', cards: hand.slice(0, 5) });
-  refused(() => pm.act(s, 'a', { type: 'pass', cards: s.players[0].hand.slice(0, 5) }), /DÉJÀ DONNÉ/);
-  refused(() => pm.act(s, 'a', { type: 'roll' }), /PAS LE MOMENT/);
+  refused(() => pm.act(s, 'a', { type: 'pass', cards: s.players[0].hand.slice(0, 5) }), /DÉJÀ DONNÉ/i);
+  refused(() => pm.act(s, 'a', { type: 'roll' }), /PAS LE MOMENT/i);
 });
 
 test('piment : écart à l’aveugle vers le siège suivant, sans rien révéler', () => {
@@ -114,7 +114,7 @@ test('piment : seul le donneur lance le dé, le 7 tiré devient le Piment du dia
   for (const p of s.players) pm.act(s, p.id, { type: 'pass', cards: p.hand.slice(0, 5) });
   const dealer = s.players[s.dealer].id;
   const other = s.players.find((p) => p.id !== dealer).id;
-  refused(() => pm.act(s, other, { type: 'roll' }), /DONNEUR/);
+  refused(() => pm.act(s, other, { type: 'roll' }), /DONNEUR/i);
   const [e] = pm.act(s, dealer, { type: 'roll' }, () => 2);
   assert.deepEqual(e, { type: 'roll', pid: dealer, suit: 'D', card: 'D7' });
   const v = pm.view(s, other);
@@ -129,8 +129,8 @@ test('piment : seul le donneur lance le dé, le 7 tiré devient le Piment du dia
 test('piment : il faut fournir (piments compris), la plus forte de la couleur demandée gagne', () => {
   const s = setup({ a: ['H2', 'S5', 'P1'], b: ['H9', 'P20', 'S6'], c: ['S3', 'P2', 'P4'] });
   pm.act(s, 'a', { type: 'play', card: 'H2' });
-  refused(() => pm.act(s, 'a', { type: 'play', card: 'S5' }), /TOUR/);
-  refused(() => pm.act(s, 'b', { type: 'play', card: 'P20' }), /FOURNIR : CŒUR/);
+  refused(() => pm.act(s, 'a', { type: 'play', card: 'S5' }), /TOUR/i);
+  refused(() => pm.act(s, 'b', { type: 'play', card: 'P20' }), /FOURNIR : CŒUR/i);
   pm.act(s, 'b', { type: 'play', card: 'H9' });
   assert.deepEqual(pm.view(s, 'c').playable, ['S3', 'P2', 'P4']);
   const events = pm.act(s, 'c', { type: 'play', card: 'P4' });
@@ -143,7 +143,7 @@ test('piment : il faut fournir (piments compris), la plus forte de la couleur de
   assert.equal(pm.view(s, 'a').trick.length, 1, 'nouveau pli');
   assert.equal(pm.view(s, 'c').lead, 'P');
   assert.deepEqual(pm.view(s, 'c').playable, ['P2']);
-  refused(() => pm.act(s, 'c', { type: 'play', card: 'S3' }), /FOURNIR : PIMENT/);
+  refused(() => pm.act(s, 'c', { type: 'play', card: 'S3' }), /FOURNIR : PIMENT/i);
 });
 
 test('piment : un piment plus fort joué en défausse ne remporte pas le pli', () => {
@@ -194,7 +194,7 @@ test('piment : en mode MANCHES, autant de manches que de joueurs, chacun donne u
     const best = Math.min(...s.players.map((p) => p.score));
     assert.deepEqual(over.winners, s.players.filter((p) => p.score === best).map((p) => p.id));
     assert.deepEqual(s.winners, over.winners);
-    refused(() => step(s, rng), /TERMINÉE/);
+    refused(() => step(s, rng), /TERMINÉE/i);
   }
 });
 
@@ -223,7 +223,7 @@ test('piment : en mode POINTS sous la limite, on passe au récapitulatif puis à
   pm.act(s, 'b', { type: 'play', card: 'P20' });
   pm.act(s, 'c', { type: 'play', card: 'S3' });
   assert.equal(s.phase, 'score');
-  refused(() => pm.act(s, 'a', { type: 'play', card: 'S5' }), /PAS LE MOMENT/);
+  refused(() => pm.act(s, 'a', { type: 'play', card: 'S5' }), /PAS LE MOMENT/i);
   const dealer = s.dealer;
   const events = pm.act(s, 'c', { type: 'next' });
   assert.equal(events[0].type, 'manche');
@@ -233,20 +233,20 @@ test('piment : en mode POINTS sous la limite, on passe au récapitulatif puis à
   assert.equal(s.results, null);
   assert.deepEqual(s.players.map((p) => p.points), [0, 0, 0]);
   assert.equal(s.players[0].score, 20);
-  refused(() => pm.act(s, 'a', { type: 'next' }), /PAS FINIE/);
+  refused(() => pm.act(s, 'a', { type: 'next' }), /PAS FINIE/i);
 });
 
 test('piment : écart prudent d’un absent, les plus dangereuses d’abord', () => {
   assert.deepEqual(pm.autoPass(['S2', 'S7', 'H10', 'D3', 'C9', 'P3', 'P20'], 5), ['P20', 'P3', 'S7', 'H10', 'C9']);
   const s = pm.create(seats('a', 'b', 'c'), {}, seeded());
   const expected = pm.autoPass(s.players[1].hand, 5);
-  refused(() => pm.act(s, 'a', { type: 'auto', target: 'b' }, undefined, online), /CONNECTÉ/);
-  refused(() => pm.act(s, 'a', { type: 'auto', target: 'b' }), /CONNECTÉ/);
-  refused(() => pm.act(s, 'a', { type: 'auto', target: 'zz' }, undefined, offline), /INCONNU/);
+  refused(() => pm.act(s, 'a', { type: 'auto', target: 'b' }, undefined, online), /CONNECTÉ/i);
+  refused(() => pm.act(s, 'a', { type: 'auto', target: 'b' }), /CONNECTÉ/i);
+  refused(() => pm.act(s, 'a', { type: 'auto', target: 'zz' }, undefined, offline), /INCONNU/i);
   const events = pm.act(s, 'a', { type: 'auto', target: 'b' }, undefined, offline);
   assert.deepEqual(events, [{ type: 'auto', pid: 'b', by: 'a' }, { type: 'pass', pid: 'b' }]);
   assert.deepEqual(pm.view(s, 'b').given, expected);
-  refused(() => pm.act(s, 'a', { type: 'auto', target: 'b' }, undefined, offline), /DÉJÀ DONNÉ/);
+  refused(() => pm.act(s, 'a', { type: 'auto', target: 'b' }, undefined, offline), /DÉJÀ DONNÉ/i);
 });
 
 test('piment : un absent donneur lance le dé, mais pas un autre absent', () => {
@@ -254,7 +254,7 @@ test('piment : un absent donneur lance le dé, mais pas un autre absent', () => 
   for (const p of s.players) pm.act(s, p.id, { type: 'pass', cards: p.hand.slice(0, 5) });
   const dealer = s.players[s.dealer].id;
   const other = s.players.find((p) => p.id !== dealer).id;
-  refused(() => pm.act(s, dealer, { type: 'auto', target: other }, undefined, offline), /PAS À LUI/);
+  refused(() => pm.act(s, dealer, { type: 'auto', target: other }, undefined, offline), /PAS À LUI/i);
   const events = pm.act(s, other, { type: 'auto', target: dealer }, () => 0, offline);
   assert.deepEqual(events.map((e) => e.type), ['auto', 'roll']);
   assert.equal(s.devil, 'S7');
@@ -268,7 +268,7 @@ test('piment : coups prudents d’un absent en entame, pour fournir et en défau
 
   const s = setup({ a: ['H5'], b: ['H9', 'H2', 'S1'], c: ['P3', 'D7', 'P12'], d: ['S8', 'C10', 'P1'] }, { devil: 'D7' });
   pm.act(s, 'a', { type: 'play', card: 'H5' });
-  refused(() => pm.act(s, 'a', { type: 'auto', target: 'c' }, undefined, offline), /PAS SON TOUR/);
+  refused(() => pm.act(s, 'a', { type: 'auto', target: 'c' }, undefined, offline), /PAS SON TOUR/i);
   pm.act(s, 'a', { type: 'auto', target: 'b' }, undefined, offline);
   assert.equal(s.trick.at(-1).card, 'H2', 'fournit sa plus petite');
   pm.act(s, 'a', { type: 'auto', target: 'c' }, undefined, offline);
@@ -280,9 +280,9 @@ test('piment : coups prudents d’un absent en entame, pour fournir et en défau
 
 test('piment : actions inconnues ou hors partie refusées', () => {
   const s = pm.create(seats('a', 'b', 'c'), {}, seeded());
-  refused(() => pm.act(s, 'zz', { type: 'pass', cards: [] }), /NE JOUES PAS/);
-  refused(() => pm.act(s, 'a', { type: 'boom' }), /INCONNUE/);
-  refused(() => pm.act(s, 'a', { type: 'play', card: s.players[0].hand[0] }), /PAS LE MOMENT/);
+  refused(() => pm.act(s, 'zz', { type: 'pass', cards: [] }), /NE JOUES PAS/i);
+  refused(() => pm.act(s, 'a', { type: 'boom' }), /INCONNUE/i);
+  refused(() => pm.act(s, 'a', { type: 'play', card: s.players[0].hand[0] }), /PAS LE MOMENT/i);
 });
 
 // Simulation : parties complètes au hasard, coups des joueurs et des absents mêlés

@@ -1,0 +1,20 @@
+/* SURCHAUFFE — voyants, risque, décompte */
+.valeurs { display: inline-flex; gap: 2px; align-items: center; }
+.perle.vide { filter: brightness(.3) saturate(.4); }
+.risque { display: grid; gap: 2px; font-weight: 700; color: var(--c-feuille); white-space: nowrap; }
+.risque.moyen { color: var(--c-laiton); }
+.risque.fort { color: var(--c-orange); }
+.jauge { display: block; height: calc(var(--px) * 3); min-width: 6rem; background: var(--c-nuit3); }
+.jauge i { display: block; height: 100%; background: currentColor; }
+.etat-saute { color: var(--c-orange); }
+.etat-abri { color: var(--c-feuille); }
+.etat-hyper { color: var(--c-lueur); }
+.cibles .btn { gap: 8px; }
+.cibles .visage { width: calc(var(--px) * 14); height: calc(var(--px) * 14); }
+.restes { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 17rem; }
+.restante { height: 26px; image-rendering: pixelated; }
+/* cartes trop petites pour être chiffrées sur la table : on les écrit */
+.pli-texte.montre { position: static; width: auto; height: auto; clip-path: none; max-width: min(94%, 62rem); padding: 2px var(--u); background: var(--c-nuit0); text-align: center; text-wrap: balance; }
+.pli-texte.montre:empty { display: none; }
+@container jeu (max-width: 699px) { .pli-texte { position: static; width: auto; height: auto; clip-path: none; max-width: 100%; padding: 2px 6px; background: var(--c-nuit0); text-align: center; text-wrap: balance; font-size: .9375rem; line-height: 1.35; } .pli-texte:empty { display: none; } .restes { max-width: 8.5rem; } .restante { height: 19.5px; } .results th .visage { display: none; } .results th, .results td { padding: 2px 5px; } .moi { align-items: center; column-gap: 10px; } .risque { display: inline-flex; align-items: center; gap: 6px; } .jauge { min-width: 3rem; } }
+@container jeu (max-height: 479px) { .restes { max-width: 22rem; } .moi .discret { display: none; } .pli-texte { max-width: 70%; text-align: center; font-size: .9375rem; } }

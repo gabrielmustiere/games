@@ -69,10 +69,10 @@ test('abysses : draft à tour de rôle depuis le capitaine, puis le capitaine en
   assert.equal(s.missions.length, 2);
   const first = s.turn;
   assert.equal(first, s.captain);
-  refused(() => ab.act(s, s.draftOrder[1], { type: 'draft', card: s.missions[0].card }), /CHOISIR/);
-  refused(() => ab.act(s, first, { type: 'play', card: s.players.find((p) => p.id === first).hand[0] }), /PAS LE MOMENT/);
+  refused(() => ab.act(s, s.draftOrder[1], { type: 'draft', card: s.missions[0].card }), /CHOISIR/i);
+  refused(() => ab.act(s, first, { type: 'play', card: s.players.find((p) => p.id === first).hand[0] }), /pas le moment/i);
   ab.act(s, first, { type: 'draft', card: s.missions[0].card });
-  refused(() => ab.act(s, s.turn, { type: 'draft', card: s.missions[0].card }), /DÉJÀ PRISE/);
+  refused(() => ab.act(s, s.turn, { type: 'draft', card: s.missions[0].card }), /DÉJÀ PRISE/i);
   const second = s.turn;
   assert.equal(second, s.draftOrder[1]);
   ab.act(s, second, { type: 'draft', card: s.missions[1].card });
@@ -84,7 +84,7 @@ test('abysses : draft à tour de rôle depuis le capitaine, puis le capitaine en
 test('abysses : obligation de fournir, sinon libre', () => {
   const s = setup({ a: ['R5', 'G2'], b: ['R1', 'B9'], c: ['G7', 'Y3'] }, [['Y9', 'a']]);
   ab.act(s, 'a', { type: 'play', card: 'R5' });
-  refused(() => ab.act(s, 'b', { type: 'play', card: 'B9' }), /FOURNIR/);
+  refused(() => ab.act(s, 'b', { type: 'play', card: 'B9' }), /FOURNIR/i);
   assert.deepEqual(ab.view(s, 'b').playable, ['R1']);
   ab.act(s, 'b', { type: 'play', card: 'R1' });
   assert.deepEqual(ab.view(s, 'c').playable.sort(), ['G7', 'Y3']);
@@ -163,15 +163,15 @@ test('abysses : communication véridique, une fois, hors pli en cours', () => {
   assert.equal(ab.commKind(s.players[0].hand, 'R8'), 'high');
   assert.equal(ab.commKind(s.players[0].hand, 'R2'), 'low');
   assert.equal(ab.commKind(s.players[0].hand, 'G4'), 'only');
-  refused(() => ab.act(s, 'a', { type: 'comm', card: 'R5' }), /NI TA PLUS HAUTE/);
-  refused(() => ab.act(s, 'a', { type: 'comm', card: 'S3' }), /SONAR/);
-  refused(() => ab.act(s, 'a', { type: 'comm', card: 'R8', kind: 'low' }), /FAUSSE/);
+  refused(() => ab.act(s, 'a', { type: 'comm', card: 'R5' }), /NI TA PLUS HAUTE/i);
+  refused(() => ab.act(s, 'a', { type: 'comm', card: 'S3' }), /SONAR/i);
+  refused(() => ab.act(s, 'a', { type: 'comm', card: 'R8', kind: 'low' }), /FAUSSE/i);
   ab.act(s, 'a', { type: 'comm', card: 'R8', kind: 'high' });
   assert.deepEqual(ab.view(s, 'b').players[0].comm, { card: 'R8', kind: 'high', played: false });
-  refused(() => ab.act(s, 'a', { type: 'comm', card: 'G4' }), /DÉJÀ/);
+  refused(() => ab.act(s, 'a', { type: 'comm', card: 'G4' }), /DÉJÀ/i);
   // pli en cours : interdit
   ab.act(s, 'a', { type: 'play', card: 'R2' });
-  refused(() => ab.act(s, 'c', { type: 'comm', card: 'Y4' }), /FIN DU PLI/);
+  refused(() => ab.act(s, 'c', { type: 'comm', card: 'Y4' }), /FIN DU PLI/i);
   assert.deepEqual(ab.view(s, 'c').commOptions, []);
 });
 
@@ -193,8 +193,8 @@ test('abysses : faire jouer un équipier hors ligne', () => {
   const s = setup({ a: ['R5', 'G2'], b: ['R1', 'R3', 'B9'], c: ['G7', 'Y3'] }, [['Y9', 'a']]);
   ab.act(s, 'a', { type: 'play', card: 'R5' });
   const online = (id) => id !== 'b';
-  refused(() => ab.act(s, 'c', { type: 'auto', target: 'b' }, undefined, { online: () => true }), /CONNECTÉ/);
-  refused(() => ab.act(s, 'a', { type: 'auto', target: 'c' }, undefined, { online }), /SON TOUR/);
+  refused(() => ab.act(s, 'c', { type: 'auto', target: 'b' }, undefined, { online: () => true }), /CONNECTÉ/i);
+  refused(() => ab.act(s, 'a', { type: 'auto', target: 'c' }, undefined, { online }), /SON TOUR/i);
   ab.act(s, 'c', { type: 'auto', target: 'b' }, undefined, { online });
   assert.deepEqual(s.trick.map((t) => t.card), ['R5', 'R1']);
   // draft automatique

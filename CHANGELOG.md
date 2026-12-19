@@ -4,6 +4,36 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 
 ## [Unreleased]
 
+### ✨ Fonctionnel
+- **La salle de jeux de nuit** — nouvel accueil isométrique : 14 tables habillées, la caméra plonge vers celle qu'on choisit.
+- **Avatar au choix** — « Qui es-tu ? » compose un personnage, assis ensuite autour des tables et visible des autres.
+- **Tarot africain refait** — cartes à masques distribuées et retournées sur la table, carte tenue sur le front, vies en perles de laiton, et règles en vidéo jouées à la nouvelle table.
+- **Yams refait** — gobelet, piste et réglette de laiton pour les dés gardés, carnets de tous les joueurs à côté de la table, règles en vidéo rejouées.
+- **Abysses refait** — plis sur l'écran du sonar, sous-marin qui descend dans son profondimètre, missions et cartes révélées toujours sous les yeux.
+- **8 américain refait** — enseigne qui affiche la couleur demandée ou la pénalité, flèches du sens de jeu sur le tapis, addition en fin de manche avec les cartes de chacun.
+- **Minimax refait** — un pupitre par joueur, tuiles colorées comme une température, aperçu de chaque échange avant de le faire.
+- **Surchauffe refait** — un fourneau qui rougeoie avec le risque, jauge et voyants près de la main, décompte avec les cartes de chacun.
+- **Dés menteurs refait** — gobelets qui se lèvent sur « Dudo ! », ardoise au centre, enchères de la manche et chances toujours visibles.
+- **Néon refait** — une enseigne à quatre tubes par joueur, dés de couleur sur la table, cases permises et points annoncés avant de valider.
+- **Palette refait** — pots et pigments sur la table, un plateau par joueur, points et pénalités annoncés ligne par ligne avant de poser.
+- **Complot refait** — cinq portraits, annonces posées au centre de la table, « Tu l'as » ou « Bluff » sur chaque action, chronique de la cour.
+- **Mutinerie refait** — carte marine et navire sur la table, votes en jetons, cartes d'expédition mélangées puis retournées, rôle secret caché par défaut, journal de bord.
+- **Oracles refait** — grimoire de 25 tablettes, grille lisible en un coup d'œil, un emblème par guilde, indice vérifié pendant la saisie, liste des indices donnés.
+- **Fréquence refait** — un vieux poste de radio sur la table, une réglette à glisser du doigt, secteurs qui s'ouvrent à la révélation, journal d'antenne.
+- **Piment** — nouveau jeu de plis à pénalités, de 3 à 8 joueurs (proposé par Romain Gautier) : un gril qui chauffe avec les points du pli, le dé du Piment du diable, 20 piments à refiler aux autres.
+- **Mains serrées** — la carte survolée ne recouvre plus sa voisine : la souris n'en saute plus aucune.
+- **Ambiance sonore** — le feu dans la salle, la mer, la pluie ou la friture selon la table ; coupée par défaut, dans les réglages.
+- **Sans carte graphique** — la salle n'est plus dessinée mais tout reste jouable, au lieu de l'ancienne interface.
+- **Plus lisible pour tous** — contrastes, noms des commandes, taille des cibles et focus vérifiés pendant des parties entières des quatorze jeux.
+- **Salon d'attente** — les chaises se remplissent quand les joueurs arrivent.
+
+### 🔧 Technique
+- **Ancien style supprimé** — interface, décors, styles et police Press Start 2P retirés ; plus aucun domaine externe autorisé par la politique de sécurité.
+- **Contrôles** — `check:voice` (vocal entre deux navigateurs) et audit d'accessibilité dans `check:game` et `check:app`.
+- **Champ `look`** — apparence du joueur, partagée à côté du pseudo.
+- **Socle de la refonte HD-2D** — moteur de rendu isométrique, design system et bac à sable (`/dev/sandbox.html`). Aucune page du site ne les utilise encore.
+- **Fichiers statiques compressés** — Brotli ou gzip selon le navigateur.
+
 ## [1.2.1] - 2026-12-15 — Parallaxe fluide
 
 ### ✨ Fonctionnel

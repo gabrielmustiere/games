@@ -17,20 +17,20 @@ const CLOSE_TO_END = 2;
 
 const meta = {
   id: 'neon',
-  name: 'NÉON',
+  name: 'Néon',
   min: 1,
   max: 8,
-  pitch: 'LANCE, ALLUME TES TUBES, FERME-LES AVANT LES AUTRES.',
+  pitch: 'Lance, allume tes tubes, ferme-les avant les autres.',
   options: [],
   rules: [
-    '4 TUBES : ROSE ET JAUNE DE 2 À 12, VERT ET BLEU DE 12 À 2.',
-    'ON ALLUME DE GAUCHE À DROITE : ON PEUT SAUTER DES CASES, JAMAIS REVENIR EN ARRIÈRE.',
-    'LE LANCEUR LANCE 2 DÉS BLANCS ET LES DÉS DE COULEUR ENCORE EN JEU.',
-    'TOUT LE MONDE PEUT ALLUMER LA SOMME DES 2 BLANCS, DANS LE TUBE DE SON CHOIX.',
-    'LE LANCEUR PEUT EN PLUS ALLUMER 1 BLANC + 1 DÉ DE COULEUR, DANS LE TUBE DE CETTE COULEUR.',
-    'LE LANCEUR QUI N’ALLUME RIEN PREND UNE PÉNALITÉ (-5), MÊME S’IL EST ABSENT.',
-    'DERNIÈRE CASE (12 OU 2) : IL FAUT DÉJÀ 5 CASES DANS LE TUBE. +1 CASE BONUS ET LE TUBE FERME POUR TOUS.',
-    'FIN : 2 TUBES FERMÉS OU 4 PÉNALITÉS. TUBE : 1, 3, 6, 10, 15… POINTS SELON LE NOMBRE DE CASES.',
+    '4 tubes : rose et jaune de 2 à 12, vert et bleu de 12 à 2.',
+    'On allume de gauche à droite : on peut sauter des cases, jamais revenir en arrière.',
+    'Le lanceur lance 2 dés blancs et les dés de couleur encore en jeu.',
+    'Tout le monde peut allumer la somme des 2 blancs, dans le tube de son choix.',
+    'Le lanceur peut en plus allumer 1 blanc + 1 dé de couleur, dans le tube de cette couleur.',
+    'Le lanceur qui n’allume rien prend une pénalité (-5), même s’il est absent.',
+    'Dernière case (12 ou 2) : il faut déjà 5 cases dans le tube. +1 case bonus et le tube ferme pour tous.',
+    'Fin : 2 tubes fermés ou 4 pénalités. Tube : 1, 3, 6, 10, 15… points selon le nombre de cases.',
   ],
 };
 
@@ -102,21 +102,21 @@ function choose(s, p, isRoller, a) {
   const sum = s.dice.w1 + s.dice.w2;
   let whiteIdx = -1;
   if (white) {
-    assert(ROWS.includes(white), 'TUBE INCONNU');
-    assert(!s.closed[white], 'CE TUBE EST FERMÉ');
-    assert(canMark(s, p, white, sum), `IMPOSSIBLE D’ALLUMER ${sum} DANS CE TUBE`);
+    assert(ROWS.includes(white), 'Tube inconnu');
+    assert(!s.closed[white], 'Ce tube est fermé');
+    assert(canMark(s, p, white, sum), `Impossible d’allumer ${sum} dans ce tube`);
     whiteIdx = indexOf(white, sum);
   }
   let colorChoice = null;
   if (color) {
-    assert(isRoller, 'SEUL LE LANCEUR COMBINE UN DÉ DE COULEUR');
+    assert(isRoller, 'Seul le lanceur combine un dé de couleur');
     const row = str(color.row);
     const w = num(color.w);
-    assert(ROWS.includes(row), 'TUBE INCONNU');
-    assert(w === 0 || w === 1, 'CHOISIS UN DÉ BLANC');
-    assert(!s.closed[row] && s.dice[row] != null, 'CE DÉ EST RETIRÉ');
+    assert(ROWS.includes(row), 'Tube inconnu');
+    assert(w === 0 || w === 1, 'Choisis un dé blanc');
+    assert(!s.closed[row] && s.dice[row] != null, 'Ce dé est retiré');
     const value = (w === 0 ? s.dice.w1 : s.dice.w2) + s.dice[row];
-    assert(canMark(s, p, row, value, white === row ? whiteIdx : -1), `IMPOSSIBLE D’ALLUMER ${value} DANS CE TUBE`);
+    assert(canMark(s, p, row, value, white === row ? whiteIdx : -1), `Impossible d’allumer ${value} dans ce tube`);
     colorChoice = { row, w, value };
   }
   p.choice = { white: white ? { row: white, value: sum } : null, color: colorChoice };
@@ -168,22 +168,22 @@ function resolve(s, events) {
 }
 
 function act(s, pid, a, rng = defaultRng, env) {
-  assert(s.phase !== 'over', 'PARTIE TERMINÉE');
+  assert(s.phase !== 'over', 'La partie est terminée');
   const me = byId(s, pid);
-  assert(me, 'TU NE JOUES PAS CETTE PARTIE');
+  assert(me, 'Tu ne joues pas cette partie');
   const online = env?.online || (() => true);
   const roller = s.players[s.roller];
 
   if (a.type === 'roll') {
-    assert(s.phase === 'roll', 'LES DÉS SONT DÉJÀ LANCÉS');
-    assert(pid === roller.id || !online(roller.id), 'CE N’EST PAS À TOI DE LANCER');
+    assert(s.phase === 'roll', 'Les dés sont déjà lancés');
+    assert(pid === roller.id || !online(roller.id), 'Ce n’est pas à toi de lancer');
     roll(s, rng);
     return [{ type: 'roll', pid: roller.id, by: pid, dice: s.dice }];
   }
 
   if (a.type === 'done') {
-    assert(s.phase === 'mark', 'LANCE LES DÉS D’ABORD');
-    assert(!me.done, 'TU AS DÉJÀ VALIDÉ');
+    assert(s.phase === 'mark', 'Lance les dés d’abord');
+    assert(!me.done, 'Tu as déjà validé');
     choose(s, me, me === roller, a);
     const events = [{ type: 'done', pid }];
     if (s.players.every((p) => p.done)) resolve(s, events);
@@ -191,9 +191,9 @@ function act(s, pid, a, rng = defaultRng, env) {
   }
 
   if (a.type === 'afk') {
-    assert(s.phase === 'mark', 'PERSONNE À ATTENDRE');
+    assert(s.phase === 'mark', 'Personne à attendre');
     const absent = s.players.filter((p) => !p.done && !online(p.id));
-    assert(absent.length > 0, 'PERSONNE N’EST ABSENT');
+    assert(absent.length > 0, 'Personne n’est absent');
     const events = [];
     for (const p of absent) {
       p.choice = { white: null, color: null, afk: true };
@@ -204,7 +204,7 @@ function act(s, pid, a, rng = defaultRng, env) {
     return events;
   }
 
-  assert(false, 'ACTION INCONNUE');
+  assert(false, 'Action inconnue');
 }
 
 function view(s, pid) {
