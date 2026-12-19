@@ -6,6 +6,8 @@ import { startServer, launch, VIEWPORTS, ROOT, openRoom } from './lib.mjs';
 import { load, idle, layout } from './play.mjs';
 const args = process.argv.slice(2); const docs = args.includes('--docs'); const [id, fmt = 'tous'] = args.filter((a) => !a.startsWith('--'));
 const dir = docs ? `${ROOT}docs/refonte/phase-3-${id}` : `${ROOT}shots/${id}`; mkdirSync(dir, { recursive: true });
+// le serveur limite le débit par adresse : on attend qu'il accepte à nouveau
+const patient = async (fn) => { for (let i = 0; ; i++) try { return await fn(); } catch (e) { if (i > 40 || !/Trop de requêtes/.test(e.message)) throw e; await new Promise((r) => setTimeout(r, 250)); } };
 const g = await load(id); const o = g.shots; const browser = await launch(); let bad = 0;
 const CAST = [['Léa', '0-2-3-1-0'], ['Maximilien', '2-1-4-4-2'], ['Zoé', '0-7-7-2-3'], ['Noa', '1-5-2-7-0'], ['Inès', '2-5-0-5-4'], ['Tom', '0-1-5-6-1'], ['Jade', '1-2-6-0-5'], ['Hugo', '0-3-2-3-2'], ['Lina', '2-6-4-1-3']];
 await Promise.all((fmt === 'tous' ? Object.keys(VIEWPORTS) : fmt.split(',')).map(async (f) => {
@@ -24,9 +26,10 @@ await Promise.all((fmt === 'tous' ? Object.keys(VIEWPORTS) : fmt.split(',')).map
         await p.screenshot({ path: `${dir}/${name}-${f}.png` }); await o.after?.[name]?.(p); seen.push(name); break;
       }
       if (s.over) break;
-      let acted = false;
-      for (const gst of guests) { while (gst.state.seq < s.seq) await new Promise((r) => setTimeout(r, 2)); const act = o.bot(gst.state.match.view, gst.pid, rng); if (act) { await gst.act(act); acted = true; break; } }
-      if (!acted) { const act = o.bot(s.view, s.me, rng); if (!act) throw new Error(`personne ne peut jouer : ${JSON.stringify(s.view).slice(0, 300)}`); const r = await p.evaluate(async ([url, n, action]) => { const key = localStorage.getItem('pixeltable.key') || window.pixeltable.key; const q = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, match: n, action }) }); return q.ok ? null : q.text(); }, [`/api/rooms/${room}/act`, s.n, act]); if (r) throw new Error(`${r} ${JSON.stringify(act)}`); }
+      let acted = false; for (const gst of guests) while (gst.state.seq < s.seq) await new Promise((r) => setTimeout(r, 2));
+      const all = [{ me: s.me, view: s.view }, ...guests.map((x) => ({ me: x.pid, view: x.state.match.view }))];
+      for (const gst of guests) { const act = o.bot(gst.state.match.view, gst.pid, rng, all); if (act) { await patient(() => gst.act(act)); acted = true; break; } }
+      if (!acted) { const act = o.bot(s.view, s.me, rng, all); if (!act) throw new Error(`personne ne peut jouer : ${JSON.stringify(s.view).slice(0, 300)}`); await patient(async () => { const r = await p.evaluate(async ([url, n, action]) => { const key = localStorage.getItem('pixeltable.key') || window.pixeltable.key; const q = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, match: n, action }) }); return q.ok ? null : q.text(); }, [`/api/rooms/${room}/act`, s.n, act]); if (r) throw new Error(`${r} ${JSON.stringify(act)}`); }); }
       await p.waitForFunction((x) => window.pixeltable.seq > x, s.seq);
     }
   } catch (e) { complain(e.message); await p.screenshot({ path: `${ROOT}shots/echec-${id}-${f}.png` }); }

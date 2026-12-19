@@ -1,6 +1,7 @@
 // Contrôles et captures communs à tous les jeux. Un jeu décrit seulement ce qui lui est propre (tools/games/<jeu>.mjs) :
 //   options   réglages du salon ; seats : joueurs au contrôle (2 par défaut)
 //   next      sélecteurs cliqués dans l'ordre, le premier présent gagne ; move(page) pour un coup plus long
+//   sees      move reçoit aussi la vue de chaque joueur (jeux coopératifs : il faut un équipage qui sait jouer)
 //   boxes     éléments qui doivent rester dans l'écran ; recap : lignes attendues à la fin
 import assert from 'node:assert/strict';
 import { VIEWPORTS, startServer, openRoom } from './lib.mjs';
@@ -26,9 +27,9 @@ export async function checkGame(id, { browser, only = null }) {
     const ctx = await browser.newContext({ ...VIEWPORTS[f], ...extra }); await ctx.addInitScript((n) => { if (!localStorage.getItem('pixeltable.name')) localStorage.setItem('pixeltable.name', n); }, name);
     const page = await ctx.newPage(); page.on('pageerror', (e) => errors.push(`${name} : ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error' && !/ERR_INTERNET|Failed to load/.test(m.text())) errors.push(`${name} : ${m.text()}`); }); return { ctx, page, name };
   };
-  async function move({ page, keyboard }) {
+  async function move({ page, keyboard }, players) {
     const press = async (el) => { if (keyboard) { await el.focus(); await page.keyboard.press('Enter'); } else await el.click(); };
-    if (g.move) return g.move(page, press);
+    if (g.move) return g.move(page, press, g.sees ? await Promise.all(players.map((x) => x.page.evaluate(() => { const { me, match } = window.pixeltable.state; return { me, view: match.view }; }))) : null);
     const el = page.locator(g.next.join(', ')).first(); if (!(await el.count())) return false;
     await press(el); return true;
   }
@@ -37,7 +38,7 @@ export async function checkGame(id, { browser, only = null }) {
     for (let i = 0; i < limit; i++) {
       if ((await Promise.all(players.map((x) => x.page.locator('.fin').count()))).every(Boolean)) return;
       const seqs = await Promise.all(players.map((x) => x.page.evaluate(() => window.pixeltable.seq))); const seq = Math.max(...seqs); let moved = false;
-      for (const x of players) if (await move(x)) { moved = true; if (checks++ % 5 === 0) assert.deepEqual(await layout(x.page, g.boxes), [], `mise en page (${x.name})`); break; }
+      for (const x of players) if (await move(x, players)) { moved = true; if (checks++ % 5 === 0) assert.deepEqual(await layout(x.page, g.boxes), [], `mise en page (${x.name})`); break; }
       // un coup joué : tout le monde reçoit l'état suivant ; sinon on attend qu'une commande apparaisse
       if (moved) await Promise.all(players.map((x) => x.page.waitForFunction((s) => window.pixeltable.seq > s, seq, { timeout: 8000 }).catch(() => { throw new Error(`coup sans effet chez ${x.name} : ${g.next?.join(' ') || ''}`); })));
       else await Promise.race(players.map((x) => x.page.waitForFunction(([sel]) => document.querySelector(sel) || document.querySelector('.fin'), [[...(g.next || []), ...(g.wait || [])].join(', ')], { timeout: 8000 })));
@@ -62,17 +63,17 @@ export async function checkGame(id, { browser, only = null }) {
     await step('règles : chaque repère et chaque cible existe', async () => {
       await r.page.goto(`${srv2.base}/regles/${id}?pause=1`); await r.page.waitForSelector('.legende:not(:empty)'); const missing = [];
       for (const c of demo.chapters) for (const s of c.shots) {
-        await r.page.waitForFunction((t) => document.querySelector('.legende').textContent === t, s.caption);
+        await r.page.waitForFunction((t) => document.querySelector('.legende').textContent.replaceAll('\u00a0', ' ') === t, s.caption);
         for (const w of [].concat(s.mark ?? [], s.click ?? [], s.point ?? [], s.type?.[0] ?? [])) await r.page.waitForFunction((x) => [...document.querySelectorAll(x.split(',').map((y) => `.lecteur ${y}`).join(','))].some((e) => e.getBoundingClientRect().width > 0), w, { timeout: 2500 }).catch(() => missing.push(`${s.caption} → ${w}`));
         if (s.mark) await r.page.waitForSelector('.reperes i', { timeout: 2500 }).catch(() => missing.push(`${s.caption} : aucun cadre`));
         await r.page.keyboard.press('ArrowRight');
       }
       assert.deepEqual(missing, []);
     });
-    await step('règles : la lecture enchaîne toute seule', async () => { const p = await person('desktop', 'Max'); const c = demo.chapters.findIndex((x) => x.shots.length > 2); await p.page.goto(`${srv2.base}/regles/${id}?ch=${c}&shot=0`); await p.page.waitForFunction((t) => document.querySelector('.legende')?.textContent === t, demo.chapters[c].shots[2].caption, { timeout: 30000 }); await p.ctx.close(); });
+    await step('règles : la lecture enchaîne toute seule', async () => { const p = await person('desktop', 'Max'); const c = demo.chapters.findIndex((x) => x.shots.length > 2); await p.page.goto(`${srv2.base}/regles/${id}?ch=${c}&shot=0`); await p.page.waitForFunction((t) => document.querySelector('.legende')?.textContent.replaceAll('\u00a0', ' ') === t, demo.chapters[c].shots[2].caption, { timeout: 30000 }); await p.ctx.close(); });
     await step('règles sur mobile : rien ne déborde', async () => {
       const m = await person('mobile', 'Mia', { reducedMotion: 'reduce' }); const bad = [];
-      for (const [c] of demo.chapters.entries()) { await m.page.goto(`${srv2.base}/regles/${id}?pause=1&ch=${c}`); await m.page.waitForFunction((t) => document.querySelector('.legende')?.textContent === t, demo.chapters[c].shots[0].caption); await m.page.waitForSelector('.partie .dock'); await idle(m.page); bad.push(...await m.page.evaluate(([sel, c2]) => { const b = document.querySelector('.regles').getBoundingClientRect().top; return [...document.querySelectorAll(sel)].filter((e) => { const q = e.getBoundingClientRect(); return q.width && (q.bottom > b + 2 || q.right > innerWidth + 1 || q.left < -1 || q.top < -1); }).map((e) => `chapitre ${c2} : ${e.className}`); }, [['.partie .commandes button', '.partie .statut', ...(g.boxes || []).map((x) => `.partie ${x}`)].join(','), c])); }
+      for (const [c] of demo.chapters.entries()) { await m.page.goto(`${srv2.base}/regles/${id}?pause=1&ch=${c}`); await m.page.waitForFunction((t) => document.querySelector('.legende')?.textContent.replaceAll('\u00a0', ' ') === t, demo.chapters[c].shots[0].caption); await m.page.waitForSelector('.partie .dock'); await idle(m.page); bad.push(...await m.page.evaluate(([sel, c2]) => { const b = document.querySelector('.regles').getBoundingClientRect().top; return [...document.querySelectorAll(sel)].filter((e) => { const q = e.getBoundingClientRect(); return q.width && (q.bottom > b + 2 || q.right > innerWidth + 1 || q.left < -1 || q.top < -1); }).map((e) => `chapitre ${c2} : ${e.className}`); }, [['.partie .commandes button', '.partie .statut', ...(g.boxes || []).map((x) => `.partie ${x}`)].join(','), c])); }
       assert.deepEqual([...new Set(bad)], []);
     });
   }

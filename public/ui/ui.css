@@ -106,6 +106,14 @@ select.champ option { background: var(--c-nuit1); }
 .carte[aria-disabled="true"] img { filter: brightness(.72); }
 .calme-main .carte[aria-disabled="true"] img { filter: none; }
 
+.carte { position: relative; }
+.carte .note { position: absolute; left: 0; bottom: calc(100% - var(--px) * 3); padding: 1px 4px; background: var(--c-laiton); color: var(--c-nuit0); font: 700 .875rem/1.2 var(--texte); white-space: nowrap; }
+.carte.reperee img { outline: var(--px) solid var(--c-laiton); outline-offset: calc(var(--px) * -1); }
+/* trop de cartes pour la largeur : deux rangs, le second couvre le bas du premier */
+.deux-rangs { display: grid; grid-template-columns: repeat(var(--par-rang), minmax(0, 1fr)) calc(var(--px) * 30); }
+.deux-rangs li { margin: 0; position: relative; }
+.deux-rangs .rang-2 { margin-top: calc(var(--px) * -16); z-index: 1; }
+
 /* --- info-bulle, messages, dialogue --- */
 .bulle { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; display: grid; justify-items: center; text-align: center; }
 .messages { position: fixed; left: 50%; top: max(var(--u), env(safe-area-inset-top)); transform: translateX(-50%); z-index: 40; display: grid; gap: var(--px); justify-items: center; width: min(92vw, 30rem); pointer-events: none; }

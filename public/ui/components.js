@@ -52,31 +52,35 @@ export class Hand {
       this.focus((i + d + list.length) % list.length);
     });
   }
-  /** Les cartes se chevauchent juste assez pour tenir dans la largeur disponible */
+  /** Les cartes se chevauchent juste assez pour tenir ; si elles devenaient trop fines à toucher, deux rangs */
   fit() {
     const px = parseFloat(getComputedStyle(this.root).getPropertyValue('--px')) || 3;
-    const room = this.root.clientWidth / px - 6; const n = this.count;
+    const room = this.root.clientWidth / px - 6; const two = room > 0 && this.count > 6 && (room / this.count) * px < 36; const n = two ? Math.ceil(this.count / 2) : this.count;
+    this.root.classList.toggle('deux-rangs', two); [...this.root.children].forEach((li, i) => li.classList.toggle('rang-2', two && i >= n));
     this.root.style.setProperty('--serre', room > 0 && n > 1 ? Math.max(-13, Math.min(1, (room - 30 * n) / (2 * (n - 1)))).toFixed(2) : 1);
+    this.root.style.setProperty('--par-rang', Math.max(1, n - 1));
   }
   focus(i) { const list = [...this.root.querySelectorAll('button')]; list.forEach((b, k) => { b.tabIndex = k === i ? 0 : -1; }); list[i]?.focus(); }
-  /** cards : [{ id, pix: Pixmap, label, playable }]. Le clavier garde sa place quand une carte part. */
+  /** cards : [{ id, pix: Pixmap, label, playable, note (petit texte posé dessus), mark (liseré) }]. Le clavier garde sa place quand une carte part. */
   sync(cards, { calm = false } = {}) {
     this.root.classList.toggle('calme-main', calm); // pas ton tour : les cartes restent bien lisibles
     const list = [...this.root.querySelectorAll('button')];
     const had = list.indexOf(document.activeElement);
     this.count = cards.length;
-    this.fit();
     this.root.replaceChildren(...cards.map((c, i) => el('li', {}, el('button', {
-      type: 'button', class: 'carte', 'aria-label': c.label, 'aria-disabled': c.playable ? null : 'true', tabindex: i === Math.max(0, Math.min(had, cards.length - 1)) ? '0' : '-1',
+      type: 'button', class: `carte ${c.mark ? 'reperee' : ''}`, 'aria-label': c.label, 'aria-disabled': c.playable ? null : 'true', tabindex: i === Math.max(0, Math.min(had, cards.length - 1)) ? '0' : '-1',
       onclick: () => { if (c.playable) this.onPlay(c.id); }, ...Object.fromEntries(Object.entries(c.data || {}).map(([k, v]) => [`data-${k}`, String(v)])),
-    }, el('img', { src: c.pix.toURL(), alt: '' })))));
+    }, el('img', { src: c.pix.toURL(), alt: '' }), c.note && el('span', { class: 'note', text: c.note })))));
+    this.fit();
     if (had >= 0 && cards.length) this.focus(Math.min(had, cards.length - 1));
   }
 }
 
+/** Espaces insécables : jamais de ponctuation ni de guillemet seul en bout de ligne */
+export const typo = (t) => String(t).replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 let box = null;
 export function message(raw, ms = 2600) {
-  const text = String(raw).replace(/ ([!?:;»])/g, '\u00a0$1'); // jamais de ponctuation seule à la ligne
+  const text = typo(raw);
   box ??= document.body.appendChild(el('div', { class: 'messages', role: 'status', 'aria-live': 'polite' }));
   const m = el('div', { class: 'plaque message', text });
   box.append(m);

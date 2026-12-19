@@ -1,7 +1,7 @@
 /* RÈGLES EN VIDÉO — le scénario d'un jeu (GET /api/demos/<jeu>), joué avec le vrai moteur de règles, est rejoué sur la
    vraie table et dans la vraie interface. Une légende explique, un cadre montre, une main clique.
    Chaque plan : { caption, view, me, same, mark, point, click, type, toast, fx, ms, over, offline } */
-import { el, button, swap } from '../ui/components.js';
+import { el, button, swap, typo } from '../ui/components.js';
 import { pixmap } from '../engine/pixmap.js';
 import { loadGame } from '../games/registry.js';
 import { TablePlace } from './table.js';
@@ -36,7 +36,7 @@ export async function openRules(engine, ui, meta, { onClose }) {
   const size = new ResizeObserver(fit); size.observe(panel); addEventListener('resize', fit); fit();
   if (!demo) { caption.textContent = 'La vidéo n’a pas pu se charger. Voici les règles en bref.'; memo(); return handle; }
 
-  const toast = (t) => { toastBox.textContent = t; toastBox.classList.add('on'); later(() => toastBox.classList.remove('on'), 1900); };
+  const toast = (t) => { toastBox.textContent = typo(t); toastBox.classList.add('on'); later(() => toastBox.classList.remove('on'), 1900); };
   const state = (shot) => { const off = new Set(shot.offline || []); return { id: 'REGLES', game: meta.id, options: {}, wins: {}, players: demo.players.map((p, i) => ({ ...p, look: LOOKS[i % LOOKS.length], online: !off.has(p.id), seated: true })), match: { n: 1, game: meta.id, seats: (shot.view.players || demo.players).map((p) => p.id), over: !!shot.over, view: shot.view } }; };
   function mount() { match?.dispose(); match = new Match(frame, { place, module, on: { act: async () => true, again() {}, lobby() {} }, demo: { me: () => shown?.me || demo.me, toast } }); match.hud.append(marks, hand, toastBox); }
   function draw(shot, first) { const other = !shown || state(shown).match.seats.join() !== state(shot).match.seats.join(); shown = shot; if (first || other) mount(); match.update(state(shot), [], { first: first || other }); }
@@ -55,7 +55,7 @@ export async function openRules(engine, ui, meta, { onClose }) {
   async function go(c, i, { next = false } = {}) {
     const my = ++run; clear(); clearMarks(); toastBox.classList.remove('on');
     const shots = demo.chapters[c].shots; const shot = shots[i]; const turned = c !== ch; ch = c; si = i;
-    caption.textContent = shot.caption; playBtn.textContent = playing ? 'Pause' : 'Lire'; count.textContent = `${i + 1} / ${shots.length}`;
+    caption.textContent = typo(shot.caption); playBtn.textContent = playing ? 'Pause' : 'Lire'; count.textContent = `${i + 1} / ${shots.length}`;
     if (turned) { chapters(); memo(); }
     if (!next || (turned && !shot.same)) {
       let j = i; while (j > 0 && shots[j].same) j--;
@@ -91,7 +91,7 @@ export async function openRules(engine, ui, meta, { onClose }) {
   function toggle() { const end = playBtn.textContent === 'Revoir'; playing = end || !playing; go(end ? 0 : ch, end ? 0 : si); }
   function progress(ms, on) { bar.replaceChildren(...demo.chapters[ch].shots.map((_, i) => el('i', { class: i < si ? 'fait' : i === si ? 'ici' : '' }, i === si && el('b', { style: on && ms ? `animation-duration:${Math.round(ms)}ms` : 'animation:none' })))); }
   function chapters() { swap(nav, demo.chapters.map((c, i) => el('li', {}, button(c.title, () => { playing = true; go(i, 0); }, { kind: 'nuit', 'data-k': `ch${i}`, ...(i === ch ? { 'aria-current': 'step', 'aria-pressed': 'true' } : {}) })))); }
-  function memo() { const c = demo?.chapters[ch]; text.replaceChildren(...[c && el('h3', { text: c.title.replace(/^\d · /, '') }), c && el('ul', {}, c.lines.map((l) => el('li', { text: l }))), el('h3', { text: 'En bref' }), el('ul', {}, meta.rules.map((r) => el('li', { text: r })))].filter(Boolean)); }
+  function memo() { const c = demo?.chapters[ch]; text.replaceChildren(...[c && el('h3', { text: c.title.replace(/^\d · /, '') }), c && el('ul', {}, c.lines.map((l) => el('li', { text: typo(l) }))), el('h3', { text: 'En bref' }), el('ul', {}, meta.rules.map((r) => el('li', { text: typo(r) })))].filter(Boolean)); }
   const onKey = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
     if (e.key === 'Escape') { onClose(); return; }

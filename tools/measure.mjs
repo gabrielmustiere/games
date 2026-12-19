@@ -19,14 +19,14 @@ try {
       let url = path;
       let guest = null;
       if (path.startsWith('@')) {
-        const { id } = await post('/api/rooms', { game: path.slice(1) });
+        const { id } = await post('/api/rooms', { game: path.slice(1) }); const min = (await fetch(`${srv.base}/api/games`).then((r) => r.json())).find((g) => g.id === path.slice(1)).min;
         guest = new AbortController();
-        const key = 'b'.repeat(32);
-        fetch(`${srv.base}/api/rooms/${id}/stream?name=BOB`, { headers: { cookie: `pt_key=${key}` }, signal: guest.signal }).then(async (r) => { for await (const _ of r.body); }).catch(() => {});
+        const key = 'b'.repeat(32); const seats = Math.max(2, min); // autant de joueurs que le jeu en demande
+        for (let i = 0; i < seats - 1; i++) fetch(`${srv.base}/api/rooms/${id}/stream?name=BOB${i}`, { headers: { cookie: `pt_key=${i ? String(i).repeat(32) : key}` }, signal: guest.signal }).then(async (r) => { for await (const _ of r.body); }).catch(() => {});
         await page.addInitScript(() => localStorage.setItem('pixeltable.name', 'ALICE'));
         url = `/s/${id}`;
         await page.goto(srv.base + url);
-        await page.waitForFunction(() => document.querySelectorAll('#players li, .salon .joueur').length === 2);
+        await page.waitForFunction((n) => document.querySelectorAll('#players li, .salon .joueur').length === n, seats);
         await post(`/api/rooms/${id}/start`, { key });
         await page.waitForSelector('#game *, .dock');
       } else await page.goto(srv.base + url, { waitUntil: 'load' });

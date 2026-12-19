@@ -2,6 +2,7 @@
    Un jeu absent de READY se joue encore dans l'ancienne page (/ancien.html). */
 export const READY = {
   tarot: () => import('./tarot/index.js'),
+  abysses: () => import('./abysses/index.js'),
   yams: () => import('./yams/index.js'),
 };
 export const isReady = (id) => Object.hasOwn(READY, id);
