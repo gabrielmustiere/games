@@ -1,4 +1,4 @@
-/* LA SALLE — les 13 tables de la ludothèque. Elle se réorganise selon l'écran : autant de colonnes que la largeur le
+/* LA SALLE — les 14 tables de la ludothèque. Elle se réorganise selon l'écran : autant de colonnes que la largeur le
    permet, et un défilement vertical quand tout ne tient pas. La caméra plonge vers la table choisie. */
 import { Group, Vector3 } from '../vendor/three.js';
 import { Place } from '../engine/place.js';

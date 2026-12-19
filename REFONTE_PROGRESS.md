@@ -2,7 +2,7 @@
 
 À lire en premier pour reprendre le chantier sans contexte. Direction artistique et mode d'emploi du moteur : `ART_DIRECTION.md`.
 
-**Les quatre phases sont terminées ; reste la relecture et la fusion des PR, dans l'ordre.** Elles s'empilent : socle (n° 2) → coque (n° 3) → Tarot (n° 4) → Yams (n° 5) → Abysses (n° 6) → 8 américain (n° 7) → Minimax (n° 8) → Surchauffe (n° 9) → Dés menteurs (n° 10) → Néon (n° 11) → Palette (n° 12) → Complot (n° 13) → Mutinerie (n° 14) → Oracles (n° 15) → Fréquence (n° 16) → polish (n° 17). Tarot validé par Gabriel (« reprends »), les autres jeux s'enchaînent, une PR par jeu.
+**Les quatre phases sont terminées et les PR n° 2 à 17 sont fusionnées dans `refonte/hd2d`.** `main` ayant reçu entre-temps un quatorzième jeu, Piment (PR n° 1, de Romain Gautier), une dernière PR intègre `main` et porte ce jeu. Reste ensuite `refonte/hd2d` → `main`.
 
 Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps réel, ni au modèle de données. Chaque phase se termine par un arrêt et un « go » de Gabriel.
 
@@ -85,13 +85,21 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
   - `tools/check-voice.mjs` : vocal entre deux navigateurs, liaison gardée au lancement de la partie ;
   - image Docker construite et interrogée : pages servies, ancien style et bac à sable absents.
 
+- **Piment** (quatorzième jeu, arrivé par `main` pendant la refonte) :
+  - `main` fusionné dans la refonte : moteur, tests et règles en vidéo repris ; son ancienne interface (`public/js`, `public/css`) ne l'est pas ;
+  - un gril au centre, qui rougeoie avec les points étalés dans le pli ; le dé du diable dans sa coupelle ; une pile de jetons rouges (un par tranche de 20 points) et une flamme pour qui tient le Piment du diable ;
+  - piments sur papier jaune bordé de rouge, couleurs classiques sur papier clair : ce qui coûte se voit tout de suite ;
+  - tant que le dé roule, ni l'interface ni la main ne trahissent le Piment du diable (testé) ;
+  - corrigé pour tous les jeux de cartes : la carte survolée ou cliquée ne passe plus devant sa voisine, la souris n'en saute plus ;
+  - briques : `Die({ faces })`, `TrickScene({ plain })` (cartes insensibles à la lumière), cartes à cocher dans `Hand` (`pressed`).
+
 ## Bilan face à la définition de terminé
 
 | Critère | État |
 |---|---|
 | Plus aucune trace de l'ancien style | Oui : fichiers supprimés, 404 dans l'image Docker, plus de texte en capitales |
 | Une échelle, une palette, une lumière | Oui : `--px` partout, 30 couleurs (contrôlées pixel par pixel), une lampe et une lune |
-| Tous les jeux jouables de bout en bout | Oui : partie complète pour les 13, souris, clavier, mouvement réduit, ordinateur et format mobile |
+| Tous les jeux jouables de bout en bout | Oui : partie complète pour les 14, souris, clavier, mouvement réduit, ordinateur et format mobile |
 | 60 i/s sur ordinateur, 30 sur mobile | 60 sur les deux, mais le mobile est émulé |
 | Accessibilité | Audit automatique au vert ; pas de passage avec un vrai lecteur d'écran |
 | `ART_DIRECTION.md` à jour | Oui |
@@ -100,7 +108,7 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
 ## Reste à faire
 
 - Essayer sur un vrai téléphone, vocal compris.
-- Relire et fusionner les PR dans l'ordre, puis déployer.
+- Relire et fusionner la PR Piment, puis `refonte/hd2d` dans `main`, puis déployer.
 
 ## Décisions prises
 
@@ -207,6 +215,7 @@ L'accueil actuel varie de 43 à 49 fps sur mobile bridé selon les passages. Le 
 | Mutinerie | 231 Ko | 11 Ko | 60 | 60 | 2,4 ms desktop, 2,3 ms mobile |
 | Néon | 224 Ko | 10 Ko | 60 | 60 | 2,3 ms desktop, 1,9 ms mobile |
 | Palette | 223 Ko | 10 Ko | 60 | 60 | 2 ms desktop, 1,9 ms mobile |
+| Piment | 233 Ko | 10 Ko | 60 | 60 | 2,7 ms desktop, 2,3 ms mobile |
 
 Avant la refonte, l'accueil pesait 369 Ko de JS et 65 Ko de CSS, police externe en plus.
 

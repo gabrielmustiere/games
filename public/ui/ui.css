@@ -101,7 +101,10 @@ select.champ option { background: var(--c-nuit1); }
 .main-joueur li { pointer-events: auto; flex: none; margin: 0 calc(var(--px) * var(--serre, 1)); min-width: 0; }
 .carte { display: block; width: calc(var(--px) * 30); height: calc(var(--px) * 42); padding: 0; border: 0; background: none; cursor: pointer; transition: transform .14s steps(4); }
 .carte img { display: block; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; box-shadow: 0 var(--px) 0 var(--c-nuit0); }
-.carte:not([aria-disabled="true"]):hover, .carte:focus-visible { transform: translateY(calc(var(--px) * -6)); z-index: 2; position: relative; }
+/* survolée, une carte se lève sans passer devant sa voisine : dans une main serrée, la souris ne saute aucune carte */
+.carte:not([aria-disabled="true"]):hover, .carte:focus-visible { transform: translateY(calc(var(--px) * -6)); }
+.clavier .carte:focus-visible { z-index: 2; }
+.carte[aria-pressed="true"] { transform: translateY(calc(var(--px) * -6)); }
 .carte[aria-disabled="true"] { cursor: default; }
 .carte[aria-disabled="true"] img { filter: brightness(.72); }
 .calme-main .carte[aria-disabled="true"] img { filter: none; }

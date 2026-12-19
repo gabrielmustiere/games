@@ -15,6 +15,7 @@ const back = (b, u, v, r, fond = 'vin1', y = 0) => at(b, u, v, { r, y }, () => {
 const coins = (b, u, v, n, kind = 'laiton') => at(b, u, v, {}, () => { for (let i = 0; i < n; i++) b.cyl((i % 2) * 0.04, i * 0.1, 0, 0.27, 0.27, 0.09, 10, i % 2 ? C.bois3 : C[kind], { top: C[kind] }); });
 const candle = (b, u, v, h = 0.7, wax = 'creme', flame = 'lueur') => at(b, u, v, {}, () => { b.cyl(0, 0, 0, 0.3, 0.26, 0.08, 8, C.laiton); b.cyl(0, 0.08, 0, 0.14, 0.12, h, 6, C[wax]); b.glow(1, () => b.cyl(0, h + 0.12, 0, 0.11, 0, 0.34, 4, C[flame])); });
 const die = (b, u, v, r, pips = 5) => at(b, u, v, { r }, () => { b.box(0, 0, 0, 0.56, 0.56, 0.56, { top: C.creme, side: C.papier1 }); const P = { 1: [[0, 0]], 3: [[-1, -1], [0, 0], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[pips]; for (const [x, z] of P) b.box(x * 0.15, 0.56, z * 0.15, 0.1, 0.01, 0.1, C.bois0); });
+const chili = (b, u, v, r, y = 0) => at(b, u, v, { r, y: y + 0.12 }, () => { b.at(0, 0, 0, { rx: Math.PI / 2 }, () => { b.cyl(0, -0.05, 0, 0.13, 0.11, 0.3, 6, C.rouge); b.cyl(0, 0.25, 0, 0.11, 0.02, 0.32, 6, C.orange); b.cyl(0, -0.22, 0, 0.04, 0.09, 0.18, 5, C.feuille); }); });
 const cup = (b, u, v, kind = 'bois2', down = true) => at(b, u, v, {}, () => drawCup(b, { kind, down }));
 
 export const DRESS = {
@@ -75,5 +76,10 @@ export const DRESS = {
   palette: { felt: null, tapis: 'vert', cotes: 8, props(b) {
     at(b, 0, 0.35, {}, () => { b.box(0, 0, 0, 1.7, 0.08, 1.7, C.bois3); const r = rng('fresque'); for (let x = 0; x < 5; x++) for (let z = 0; z < 5; z++) b.box((x - 2) * 0.32, 0.08, (z - 2) * 0.32, 0.27, 0.04, 0.27, C[r.chance(0.35) ? 'papier1' : ['rouge', 'lune', 'laiton', 'feutre2', 'violet'][(x + z * 2) % 5]]); });
     [['rouge', -1.5, -0.1], ['lune', -1.2, -0.95], ['laiton', -0.3, -1.25], ['violet', 0.6, -1.2], ['feutre2', 1.35, -0.7]].forEach(([c, u, v]) => at(b, u, v, {}, () => { b.cyl(0, 0, 0, 0.3, 0.36, 0.44, 8, C.verre, { top: C[c] }); b.cyl(0, 0.44, 0, 0.3, 0.3, 0.04, 8, C[c]); }));
+  } },
+  piment: { felt: 'vert', tapis: 'bordeaux', cotes: 8, props(b) {
+    at(b, 0.1, -0.45, {}, () => { b.cyl(0, 0, 0, 0.55, 0.8, 0.34, 10, C.nuit1, { top: C.nuit0 }); b.glow(0.8, () => b.cyl(0, 0.34, 0, 0.66, 0.66, 0.02, 10, C.orange)); for (let i = -2; i < 3; i++) b.box(i * 0.26, 0.37, 0, 0.07, 0.05, 1.4 - Math.abs(i) * 0.2, C.nuit1); });
+    [[-0.25, -0.5, 0.3], [0.2, -0.3, -0.2], [0.5, -0.6, 0.5]].forEach(([u, v, r]) => chili(b, u, v, r, 0.42)); // sur le gril
+    card(b, -1.25, 0.6, 0.2, 'lueur', 'rouge'); card(b, -0.45, 0.95, -0.08, 'creme', 'lune', 0.05); chili(b, 1.2, 0.5, 0.5); chili(b, 0.75, 1, -0.35); chili(b, 1.4, 1, 0.1);
   } },
 };

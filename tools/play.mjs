@@ -1,6 +1,6 @@
 // Contrôles et captures communs à tous les jeux. Un jeu décrit seulement ce qui lui est propre (tools/games/<jeu>.mjs) :
 //   options   réglages du salon ; seats : joueurs au contrôle (2 par défaut)
-//   next      sélecteurs cliqués dans l'ordre, le premier présent gagne ; move(page) pour un coup plus long
+//   next      sélecteurs cliqués dans l'ordre, le premier présent gagne ; move(page, press) pour un coup plus long (press(élément, point) : le point visible d'une carte à moitié couverte)
 //   sees      move reçoit aussi la vue de chaque joueur (jeux coopératifs : il faut un équipage qui sait jouer)
 //   boxes     éléments qui doivent rester dans l'écran ; recap : lignes attendues à la fin
 import assert from 'node:assert/strict';
@@ -29,7 +29,7 @@ export async function checkGame(id, { browser, only = null }) {
     const page = await ctx.newPage(); page.on('pageerror', (e) => errors.push(`${name} : ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error' && !/ERR_INTERNET|Failed to load/.test(m.text())) errors.push(`${name} : ${m.text()}`); }); return { ctx, page, name };
   };
   async function move({ page, keyboard }, players) {
-    const press = async (el) => { if (keyboard) { await el.focus(); const f = await ringed(el); if (f) faults.add(f); await page.keyboard.press('Enter'); } else await el.click(); };
+    const press = async (el, position) => { if (keyboard) { await el.focus(); const f = await ringed(el); if (f) faults.add(f); await page.keyboard.press('Enter'); } else await el.click({ position }); };
     if (g.move) return g.move(page, press, g.sees ? await Promise.all(players.map((x) => x.page.evaluate(() => { const { me, match } = window.pixeltable.state; return { me, view: match.view }; }))) : null);
     const el = page.locator(g.next.join(', ')).first(); if (!(await el.count())) return false;
     await press(el); return true;

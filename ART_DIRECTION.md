@@ -130,3 +130,4 @@ Exemple complet : `public/games/tarot/`. Le cadre commun (places, étiquettes, b
 11. Jeu d'équipe : `title(view)` donne le titre de fin. Dans `tools/games/<jeu>.mjs`, `sees: true` fournit toutes les mains aux joueurs automatiques.
 12. Chiffre ou couleur à lire sur la table : `steady(mesh)`, et pas de chiffre s'il manque des pixels pour le dessiner.
 13. Styles propres au jeu : `games/<jeu>/<jeu>.css`, annoncé par `export const css`. Un panneau à droite se déclare avec `c.inset({ right })` ; le bandeau et le bas de l'écran se recentrent seuls.
+14. Cartes à choisir avant d'envoyer (écart, échange) : `pressed: true | false` dans `hand.sync`. Jeu de plis sur une surface lumineuse : `plain: true` dans `TrickScene`, les cartes gardent leurs couleurs. Dé à symboles : `new Die({ faces })`.

@@ -42,6 +42,8 @@ export class Hand {
     this.onPlay = onPlay;
     this.root = el('ul', { class: 'main-joueur', 'aria-label': label });
     new ResizeObserver(() => this.fit()).observe(this.root);
+    // au clavier seulement, la carte choisie passe devant sa voisine : après un clic, elle la cacherait
+    for (const [type, on] of [['keydown', true], ['keyup', true], ['pointerdown', false]]) this.root.addEventListener(type, () => this.root.classList.toggle('clavier', on));
     this.root.addEventListener('keydown', (e) => {
       const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
       if (!d) return;
@@ -61,14 +63,14 @@ export class Hand {
     this.root.style.setProperty('--par-rang', Math.max(1, n - 1));
   }
   focus(i) { const list = [...this.root.querySelectorAll('button')]; list.forEach((b, k) => { b.tabIndex = k === i ? 0 : -1; }); list[i]?.focus(); }
-  /** cards : [{ id, pix: Pixmap, label, playable, note (petit texte posé dessus), mark (liseré) }]. Le clavier garde sa place quand une carte part. */
+  /** cards : [{ id, pix: Pixmap, label, playable, note (petit texte posé dessus), mark (liseré), pressed (choisie ou non) }]. Le clavier garde sa place quand une carte part. */
   sync(cards, { calm = false } = {}) {
     this.root.classList.toggle('calme-main', calm); // pas ton tour : les cartes restent bien lisibles
     const list = [...this.root.querySelectorAll('button')];
     const had = list.indexOf(document.activeElement);
     this.count = cards.length;
     this.root.replaceChildren(...cards.map((c, i) => el('li', {}, el('button', {
-      type: 'button', class: `carte ${c.mark ? 'reperee' : ''}`, 'aria-label': c.label, 'aria-disabled': c.playable ? null : 'true', tabindex: i === Math.max(0, Math.min(had, cards.length - 1)) ? '0' : '-1',
+      type: 'button', class: `carte ${c.mark ? 'reperee' : ''}`, 'aria-label': c.label, 'aria-disabled': c.playable ? null : 'true', 'aria-pressed': c.pressed == null ? null : String(c.pressed), tabindex: i === Math.max(0, Math.min(had, cards.length - 1)) ? '0' : '-1',
       onclick: () => { if (c.playable) this.onPlay(c.id); }, ...Object.fromEntries(Object.entries(c.data || {}).map(([k, v]) => [`data-${k}`, String(v)])),
     }, el('img', { src: c.pix.toURL(), alt: '' }), c.note && el('span', { class: 'note', text: c.note })))));
     this.fit();

@@ -1,8 +1,10 @@
-// Règles en vidéo de PIMENT : une vraie partie à 4 joueurs, mains choisies pour montrer chaque règle.
+// Règles en vidéo de Piment : une vraie partie à 4 joueurs, mains choisies pour montrer chaque règle.
 
 const ORDER = { S: 0, H: 1, D: 2, C: 3, P: 4 };
 const sortHand = (h) => [...h].sort((a, b) => ORDER[a[0]] - ORDER[b[0]] || Number(a.slice(1)) - Number(b.slice(1)));
-const FIRE = ['#ffe08a', '#ff9a3a', '#e8361c'];
+const hand = (card) => `.hand [data-card="${card}"]`;
+const tag = (i) => `.etiquette-joueur[data-pid="p${i}"]`;
+const WIN = '[data-a="gagnant"]';
 
 // Donne choisie, en début de manche (phase d'écart)
 function deal(s, hands, dealer) {
@@ -50,69 +52,64 @@ module.exports = (d) => {
     ['S8', 'H4', 'H7', 'D4', 'D5', 'D9', 'D10', 'C4', 'C8', 'C10', 'P2', 'P7', 'P12', 'P16', 'P20'],
   ], 0);
 
-  d.chapter('LE BUT DU JEU', [
-    'UN JEU DE PLIS DE 3 À 8 JOUEURS, EN PLUSIEURS MANCHES.',
-    'LES PIMENTS RAMASSÉS DANS LES PLIS COÛTENT DES POINTS.',
-    'LE PLUS PETIT TOTAL À LA FIN DE LA PARTIE GAGNE.',
+  d.chapter('Le but du jeu', [
+    'Un jeu de plis de 3 à 8 joueurs, en plusieurs manches.',
+    'Les piments ramassés dans les plis coûtent des points.',
+    'Le plus petit total à la fin de la partie gagne.',
   ]);
-  d.shot('PIMENT : UN JEU DE PLIS OÙ IL FAUT ÉVITER DE RAMASSER DES PIMENTS. LE PLUS PETIT TOTAL GAGNE.', { ms: 4200 });
-  d.shot('CHACUN VOIT EN DIRECT LES POINTS DE LA MANCHE ET LE TOTAL DE TOUS LES JOUEURS.', { focus: '.seats', mark: '.seat[data-pid="p1"] .seat-stats' });
+  d.shot('Piment : un jeu de plis où il faut éviter de ramasser des piments. Le plus petit total gagne.', { ms: 4200 });
+  d.shot('Les points de la manche et le total de chacun restent toujours affichés.', { mark: [tag(1), '.moi'] });
 
   // -------------------------------------------------------------------------
-  d.chapter('LES CARTES', [
-    '60 CARTES : PIQUE, CŒUR, CARREAU ET TRÈFLE DE 1 À 10, ET 20 PIMENTS DE 1 À 20.',
-    'LES PIMENTS SONT UNE COULEUR COMME LES AUTRES : IL N’Y A PAS D’ATOUT.',
-    'TOUT LE PAQUET EST DISTRIBUÉ. À 7 OU 8 JOUEURS, ON RETIRE LES QUATRE 1.',
+  d.chapter('Les cartes', [
+    '60 cartes : pique, cœur, carreau et trèfle de 1 à 10, et 20 piments de 1 à 20.',
+    'Les piments sont une couleur comme les autres : il n’y a pas d’atout.',
+    'Tout le paquet est distribué. À 7 ou 8 joueurs, on retire les quatre 1.',
   ]);
-  d.shot('QUATRE COULEURS CLASSIQUES DE 1 À 10 : PIQUE, CŒUR, CARREAU ET TRÈFLE. ELLES NE COÛTENT RIEN.', { focus: '.pm-hand', mark: '.pm-hand .pm-card-H' });
-  d.shot('ET 20 PIMENTS, DE 1 À 20 : UNE CINQUIÈME COULEUR. CHAQUE PIMENT COÛTE SA VALEUR.', { focus: '.pm-hand', mark: '.pm-hand .pm-card-P' });
-  d.shot('LES FLAMMES EN BAS DE LA CARTE DISENT À QUEL POINT ELLE PIQUE : UNE PAR TRANCHE DE 5.', { focus: '.pm-hand', mark: '.pm-hand [data-card="P19"]' });
+  d.shot('Quatre couleurs classiques de 1 à 10 : pique, cœur, carreau et trèfle. Elles ne coûtent rien.', { mark: '.hand [data-suit="H"]' });
+  d.shot('Et 20 piments, de 1 à 20 : une cinquième couleur. Chaque piment coûte sa valeur.', { mark: '.hand [data-suit="P"]' });
+  d.shot('Les flammes en bas de la carte disent à quel point elle pique : une par tranche de 5.', { mark: hand('P19') });
 
   // -------------------------------------------------------------------------
-  d.chapter('1 · L’ÉCART', [
-    'CHACUN DONNE DES CARTES À SON VOISIN DE GAUCHE : 5 À 3 OU 4 JOUEURS, 4 À 5 JOUEURS, 3 DE 6 À 8.',
-    'ON DONNE FACE CACHÉE, AVANT DE VOIR CE QU’ON REÇOIT. C’EST DÉFINITIF.',
-    'L’ÉCHANGE A LIEU QUAND TOUT LE MONDE A DONNÉ.',
+  d.chapter('1 · L’écart', [
+    'Chacun donne des cartes à son voisin de gauche : 5 à 3 ou 4 joueurs, 4 à 5 joueurs, 3 de 6 à 8.',
+    'On donne face cachée, avant de voir ce qu’on reçoit. C’est définitif.',
+    'L’échange a lieu quand tout le monde a donné.',
   ]);
-  d.shot('DÉBUT DE MANCHE : CHOISIS 5 CARTES À DONNER À LÉA, TA VOISINE DE GAUCHE.', { focus: ['.status', '.pm-hand'], mark: '.status' });
-  d.shot('TU TE DÉBARRASSES DE TES PLUS GROS PIMENTS : LE 19…', { same: true, focus: '.pm-hand', click: '.pm-hand [data-card="P19"]', ms: 2000 });
-  d.shot('…PUIS LE 17…', { same: true, focus: '.pm-hand', click: '.pm-hand [data-card="P17"]', ms: 1200 });
-  d.shot('…PUIS LE 14…', { same: true, focus: '.pm-hand', click: '.pm-hand [data-card="P14"]', ms: 1200 });
-  d.shot('…PUIS LE 11…', { same: true, focus: '.pm-hand', click: '.pm-hand [data-card="P11"]', ms: 1200 });
-  d.shot('…ET ENFIN LE 9.', { same: true, focus: '.pm-hand', click: '.pm-hand [data-card="P9"]', ms: 1400 });
-  d.shot('5 CARTES CHOISIES : TU LES DONNES.', { same: true, focus: '.pm-pass-bar', click: '[data-give]' });
+  d.shot('Début de manche : choisis 5 cartes à donner à Léa, ta voisine de gauche.', { mark: '.statut' });
+  d.shot('Tu te débarrasses de tes plus gros piments : le 19…', { same: true, click: hand('P19'), ms: 2000 });
+  d.shot('…puis le 17…', { same: true, click: hand('P17'), ms: 1200 });
+  d.shot('…puis le 14…', { same: true, click: hand('P14'), ms: 1200 });
+  d.shot('…puis le 11…', { same: true, click: hand('P11'), ms: 1200 });
+  d.shot('…et enfin le 9.', { same: true, click: hand('P9'), ms: 1400 });
+  d.shot('5 cartes choisies : tu les donnes.', { same: true, click: '[data-give]' });
   d.act(0, { type: 'pass', cards: ['P19', 'P17', 'P14', 'P11', 'P9'] });
-  d.shot('TES CARTES SONT PARTIES. TANT QUE LES AUTRES N’ONT PAS DONNÉ, TU NE VOIS RIEN DE CE QUE TU REÇOIS.', { focus: ['.status', '.pm-given'], mark: '.pm-given' });
+  d.shot('Tes cartes sont parties. Tant que les autres n’ont pas donné, tu ne vois rien de ce que tu reçois.', { mark: ['.donnees', '[data-a="ecart-p0"]'] });
   d.act(1, { type: 'pass', cards: ['P13', 'P8', 'D7', 'C9', 'S9'] });
   d.act(2, { type: 'pass', cards: ['P18', 'P15', 'H10', 'S7', 'C6'] });
   d.act(3, { type: 'pass', cards: ['H7', 'P20', 'D10', 'C10', 'S8'] });
-  d.shot('TOUT LE MONDE A DONNÉ : ÉCHANGE ! LES CARTES REÇUES DE ZOÉ SONT ENCADRÉES JUSQU’AU PREMIER PLI.', {
-    focus: '.pm-hand', mark: '.pm-hand .pm-recv', toast: 'ÉCHANGE : TU REÇOIS 5 CARTES DE ZOÉ',
-  });
-  d.shot('AÏE : ZOÉ T’A REFILÉ SON PIMENT 20… ET UN 7 DE CŒUR. RETIENS-LE.', { focus: '.pm-hand', mark: ['.pm-hand [data-card="P20"]', '.pm-hand [data-card="H7"]'] });
+  d.shot('Tout le monde a donné : échange ! Les cartes reçues de Zoé sont encadrées jusqu’au premier pli.', { mark: '.hand [data-recue]', toast: 'Échange : tu reçois 5 cartes de Zoé' });
+  d.shot('Aïe : Zoé t’a refilé son piment 20… et un 7 de cœur. Retiens-le.', { mark: [hand('P20'), hand('H7')] });
 
   // -------------------------------------------------------------------------
-  d.chapter('2 · LE PIMENT DU DIABLE', [
-    'APRÈS L’ÉCART, LE DONNEUR LANCE LE DÉ : IL DÉSIGNE UNE DES 4 COULEURS.',
-    'LE 7 DE CETTE COULEUR DEVIENT LE PIMENT DU DIABLE : IL VAUT 40 POINTS POUR LA MANCHE.',
-    'ON NE LE SAIT QU’APRÈS L’ÉCART : IMPOSSIBLE DE LE PRÉVOIR EN DONNANT SES CARTES.',
+  d.chapter('2 · Le Piment du diable', [
+    'Après l’écart, le donneur lance le dé : il désigne une des 4 couleurs.',
+    'Le 7 de cette couleur devient le Piment du diable : il vaut 40 points pour la manche.',
+    'On ne le sait qu’après l’écart : impossible de le prévoir en donnant ses cartes.',
   ]);
-  d.shot('TU ES LE DONNEUR DE CETTE MANCHE : C’EST À TOI DE LANCER LE DÉ.', { focus: '.pm-felt', click: '[data-roll]' });
+  d.shot('Tu es le donneur de cette manche : c’est à toi de lancer le dé.', { click: '[data-roll]' });
   d.act(0, { type: 'roll' });
   d.s.suit = 'H';
   d.s.devil = 'H7';
-  d.shot('LE DÉ TOMBE SUR CŒUR : LE 7 DE CŒUR DEVIENT LE PIMENT DU DIABLE. IL VAUT 40 POINTS !', {
-    focus: ['.pm-head', '.pm-felt'], mark: ['.pm-devil-badge', '.pm-die-corner'], toast: 'PIMENT DU DIABLE : LE 7 DE CŒUR !',
-    fx: { burst: '.pm-die-corner .pm-die', colors: FIRE, shape: 'spark' },
-  });
-  d.shot('ET C’EST TOI QUI L’AS : IL BRÛLE DANS TA MAIN. À TOI DE LE REFILER À UN AUTRE DANS UN PLI !', { focus: '.pm-hand', mark: '.pm-hand .pm-devil' });
+  d.shot('Le dé tombe sur cœur : le 7 de cœur devient le Piment du diable. Il vaut 40 points !', { mark: ['.sept', '[data-a="de"]'], toast: 'Piment du diable : le 7 de cœur !' });
+  d.shot('Et c’est toi qui l’as ! À toi de le refiler à un autre dans un pli.', { mark: '.hand [data-diable]' });
 
   // -------------------------------------------------------------------------
-  d.chapter('3 · LES PLIS', [
-    'LE DONNEUR ENTAME LE PREMIER PLI. CHACUN JOUE UNE CARTE, VERS LA GAUCHE.',
-    'FOURNIS LA COULEUR DEMANDÉE SI TU PEUX. SINON, JOUE CE QUE TU VEUX : C’EST LE MOMENT DE TE DÉFAUSSER.',
-    'LA PLUS FORTE CARTE DE LA COULEUR DEMANDÉE REMPORTE LE PLI. LE GAGNANT ENTAME LE SUIVANT.',
-    'LES PIMENTS SE JOUENT COMME LES AUTRES COULEURS : UN PIMENT N’EST PAS UN ATOUT.',
+  d.chapter('3 · Les plis', [
+    'Le donneur entame le premier pli. Chacun joue une carte, vers la gauche.',
+    'Fournis la couleur demandée si tu peux. Sinon, joue ce que tu veux : c’est le moment de te défausser.',
+    'La plus forte carte de la couleur demandée remporte le pli. Le gagnant entame le suivant.',
+    'Les piments se jouent comme les autres couleurs : un piment n’est pas un atout.',
   ]);
   rig(d.s, {
     hands: [['S2', 'H7', 'P5'], ['S4', 'D2', 'P19'], ['S5', 'D8', 'P3'], ['S7', 'D4', 'P12']],
@@ -122,49 +119,44 @@ module.exports = (d) => {
     turn: 0,
     tricks: 12,
   });
-  d.shot('QUELQUES PLIS PLUS TARD, IL TE RESTE 3 CARTES. À TOI D’ENTAMER : TU JOUES TON 2 DE PIQUE.', { focus: ['.status', '.pm-hand'], click: '.pm-hand [data-card="S2"]' });
+  d.shot('Quelques plis plus tard, il te reste 3 cartes. À toi d’entamer : tu joues ton 2 de pique.', { click: hand('S2') });
   d.act(0, { type: 'play', card: 'S2' });
   d.act(1, { type: 'play', card: 'S4' });
   d.act(2, { type: 'play', card: 'S5' });
   d.act(3, { type: 'play', card: 'S7' });
-  d.shot('LÉA, MAX ET ZOÉ ONT DU PIQUE : ILS DOIVENT FOURNIR. LE 7 DE ZOÉ EST LE PLUS FORT, ELLE RAMASSE.', { focus: '.pm-felt', mark: '.pm-felt .card.win' });
+  d.shot('Léa, Max et Zoé ont du pique : il faut fournir. Le 7 de Zoé est le plus fort, elle ramasse.', { mark: WIN });
   d.act(3, { type: 'play', card: 'D4' });
-  d.shot('ZOÉ ENTAME CARREAU. TU N’AS PAS DE CARREAU : TU TE DÉFAUSSES… DU PIMENT DU DIABLE !', { focus: ['.pm-felt', '.pm-hand'], click: '.pm-hand [data-card="H7"]' });
+  d.shot('Zoé entame carreau. Tu n’as pas de carreau : tu te défausses… du Piment du diable !', { click: hand('H7') });
   d.act(0, { type: 'play', card: 'H7' });
   d.act(1, { type: 'play', card: 'D2' });
   d.act(2, { type: 'play', card: 'D8' });
-  d.shot('LE 8 DE MAX EST LE PLUS FORT CARREAU : IL RAMASSE LE PLI… ET LES 40 POINTS DU DIABLE.', {
-    focus: ['.pm-felt', '.seats'], mark: ['.pm-felt .card.win', '.seat[data-pid="p2"] .seat-stats'],
-    toast: 'MAX RAMASSE LE PIMENT DU DIABLE : +40 !', fx: 'shake',
-  });
+  d.shot('Le 8 de Max est le plus fort carreau : il ramasse le pli… et les 40 points du diable.', { mark: [WIN, tag(2)], toast: 'Max ramasse le Piment du diable : +40 !' });
   d.act(2, { type: 'play', card: 'P3' });
   d.act(3, { type: 'play', card: 'P12' });
-  d.shot('MAX ENTAME UN PIMENT, ZOÉ FOURNIT. TU DOIS FOURNIR DU PIMENT AUSSI : TU POSES TON PLUS PETIT, LE 5.', { focus: ['.pm-felt', '.pm-hand'], click: '.pm-hand [data-card="P5"]' });
+  d.shot('Max entame un piment, Zoé fournit. Tu dois fournir du piment aussi : il ne te reste que le 5.', { click: hand('P5') });
   d.act(0, { type: 'play', card: 'P5' });
   d.act(1, { type: 'play', card: 'P19' });
-  d.shot('LE 19 DE LÉA EST LE PLUS FORT : ELLE RAMASSE 3 + 12 + 5 + 19 = 39 POINTS.', { focus: '.pm-felt', mark: '.pm-felt .card.win' });
+  d.shot('Le 19 de Léa est le plus fort : elle ramasse 3 + 12 + 5 + 19 = 39 points.', { mark: tag(1) });
 
   // -------------------------------------------------------------------------
-  d.chapter('4 · LE DÉCOMPTE', [
-    'QUAND TOUTES LES CARTES SONT JOUÉES, CHACUN COMPTE SES PIMENTS.',
-    'CHAQUE PIMENT COÛTE SA VALEUR, LE PIMENT DU DIABLE 40, TOUT LE RESTE 0.',
-    'UNE MANCHE DISTRIBUE TOUJOURS 250 POINTS. LE RÔLE DE DONNEUR PASSE À GAUCHE.',
+  d.chapter('4 · Le décompte', [
+    'Quand toutes les cartes sont jouées, chacun compte ses piments.',
+    'Chaque piment coûte sa valeur, le Piment du diable 40, tout le reste 0.',
+    'Une manche distribue toujours 250 points. Le rôle de donneur passe à gauche.',
   ]);
-  d.shot('FIN DE LA MANCHE : LE TABLEAU DONNE LES POINTS DE LA MANCHE ET LE TOTAL DE CHACUN.', { focus: '.pm-score', mark: '.pm-score .results' });
-  d.shot('LE PIMENT MARQUE CELUI QUI A RAMASSÉ LE PIMENT DU DIABLE : MAX, AVEC SES 40 POINTS.', { focus: '.pm-score', mark: '.pm-score .pm-chili' });
-  d.shot('TU N’AS QUE 14 POINTS : TU ES EN TÊTE, CAR LE PLUS PETIT TOTAL GAGNE.', { focus: '.pm-score', mark: '.pm-score tr.pm-best' });
-  d.shot('MANCHE SUIVANTE : LÉA DEVIENT DONNEUSE, ET TOUT RECOMMENCE PAR L’ÉCART.', { same: true, focus: '.pm-score', click: '[data-next]' });
+  d.shot('Fin de la manche : le tableau donne les points de la manche et le total de chacun.', { mark: '.resultats .results' });
+  d.shot('Le petit piment marque celui qui a ramassé le Piment du diable : Max, avec ses 40 points.', { mark: '.resultats .diable' });
+  d.shot('Tu n’as que 14 points : tu es en tête, car le plus petit total gagne.', { mark: '.resultats .tete-de-course' });
+  d.shot('Manche suivante : Léa devient donneuse, et tout recommence par l’écart.', { same: true, click: '[data-next]' });
   d.act(0, { type: 'next' });
-  d.shot('NOUVELLE DONNE, NOUVEL ÉCART ET NOUVEAU PIMENT DU DIABLE À CHAQUE MANCHE.', {
-    focus: ['.pm-head', '.seats'], mark: '.seat[data-pid="p1"] .tag-dealer', toast: 'MANCHE 2 : LÉA DONNE',
-  });
+  d.shot('Nouvelle donne, nouvel écart et nouveau Piment du diable à chaque manche.', { mark: `${tag(1)} .donneur`, toast: 'Manche 2 : Léa donne' });
 
   // -------------------------------------------------------------------------
-  d.chapter('LA FIN DE LA PARTIE', [
-    'MODE MANCHES : AUTANT DE MANCHES QUE DE JOUEURS, POUR QUE CHACUN DONNE UNE FOIS.',
-    'MODE POINTS : LA PARTIE S’ARRÊTE À LA FIN DE LA MANCHE OÙ UN JOUEUR ATTEINT LA LIMITE.',
-    'LE PLUS PETIT TOTAL GAGNE. EN CAS D’ÉGALITÉ, LES EX ÆQUO GAGNENT ENSEMBLE.',
-    'UN JOUEUR HORS LIGNE NE BLOQUE RIEN : LES AUTRES PEUVENT LE FAIRE JOUER.',
+  d.chapter('La fin de la partie', [
+    'Fin par manches : autant de manches que de joueurs, pour que chacun donne une fois.',
+    'Fin par points : la partie s’arrête à la fin de la manche où un joueur atteint la limite.',
+    'Le plus petit total gagne. En cas d’égalité, les ex æquo gagnent ensemble.',
+    'Un joueur hors ligne ne bloque rien : les autres peuvent le faire jouer.',
   ]);
   rig(d.s, {
     hands: [['S1'], ['S5'], ['P20'], ['S2']],
@@ -177,13 +169,13 @@ module.exports = (d) => {
     dealer: 3,
     tricks: 14,
   });
-  d.shot('DERNIÈRE MANCHE (4 SUR 4 À 4 JOUEURS), DERNIER PLI. TU ENTAMES TON 1 DE PIQUE.', { focus: ['.pm-head', '.pm-hand'], click: '.pm-hand [data-card="S1"]' });
+  d.shot('Dernière manche (4 sur 4 à 4 joueurs), dernier pli. Tu entames ton 1 de pique.', { click: hand('S1') });
   d.act(0, { type: 'play', card: 'S1' });
   d.act(1, { type: 'play', card: 'S5' });
   d.act(2, { type: 'play', card: 'P20' });
   d.offline(3);
-  d.shot('ZOÉ EST HORS LIGNE : N’IMPORTE QUI PEUT LA FAIRE JOUER. ELLE JOUE ALORS PRUDEMMENT.', { focus: ['.seats', '.pm-felt'], click: '[data-auto="p3"]' });
+  d.shot('Zoé est hors ligne : n’importe qui peut la faire jouer. Elle joue alors prudemment.', { click: '[data-auto="p3"]' });
   d.act(0, { type: 'auto', target: 'p3' });
-  d.shot('MAX N’AVAIT PLUS DE PIQUE ET S’EST DÉFAUSSÉ DU PIMENT 20. LE 5 DE LÉA RAMASSE LE PLI.', { focus: '.pm-felt', mark: '.pm-felt .card.win' });
-  d.shot('C’ÉTAIT LA DERNIÈRE MANCHE : TU FINIS AVEC LE PLUS PETIT TOTAL ET TU GAGNES LA PARTIE !', { focus: '.pm-score', mark: '.pm-score tr.pm-best', fx: 'confetti', ms: 5600 });
+  d.shot('Max n’avait plus de pique et s’est défaussé du piment 20. Le 5 de Léa ramasse le pli.', { mark: WIN });
+  d.shot('C’était la dernière manche : tu finis avec le plus petit total et tu gagnes la partie !', { fx: 'confetti', ms: 5600 });
 };
