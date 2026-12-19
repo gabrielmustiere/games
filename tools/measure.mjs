@@ -3,12 +3,13 @@ import { gzipSync } from 'node:zlib';
 import { startServer, launch, VIEWPORTS } from './lib.mjs';
 
 const paths = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const srv = await startServer();
+let srv; // un serveur par page : la création de salons est limitée par adresse
 const browser = await launch();
 const post = (p, body) => fetch(srv.base + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
 const rows = [];
 try {
   for (const path of paths) {
+    srv?.stop(); srv = await startServer();
     for (const [name, cpu] of [['desktop', 1], ['mobile', 4]]) {
       const ctx = await browser.newContext(VIEWPORTS[name]);
       const page = await ctx.newPage();
@@ -26,14 +27,13 @@ try {
         await page.addInitScript(() => localStorage.setItem('pixeltable.name', 'ALICE'));
         url = `/s/${id}`;
         await page.goto(srv.base + url);
-        await page.waitForFunction((n) => document.querySelectorAll('#players li, .salon .joueur').length === n, seats);
+        await page.waitForFunction((n) => document.querySelectorAll('.salon .joueur').length === n, seats);
         await post(`/api/rooms/${id}/start`, { key });
-        await page.waitForSelector('#game *, .dock');
+        await page.waitForSelector('.dock');
       } else await page.goto(srv.base + url, { waitUntil: 'load' });
       const cdp = await ctx.newCDPSession(page);
       if (cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
-      // chauffe : le moteur dit quand il est prêt ; l'ancienne interface prépare ses décors en tâche de fond, sans signal
-      if (await page.evaluate(() => !!document.querySelector('#ui, #tiroir'))) await page.waitForFunction(() => window.ready); else await page.waitForTimeout(2500);
+      await page.waitForFunction(() => window.ready);
       const f = await page.evaluate(() => new Promise((done) => {
         const d = []; let last = performance.now(); const t0 = last;
         requestAnimationFrame(function tick(t) { d.push(t - last); last = t; if (t - t0 < 5000) requestAnimationFrame(tick); else { d.shift(); d.sort((a, b) => a - b); done({ fps: 1000 / (d.reduce((a, b) => a + b, 0) / d.length), p95: d[Math.floor(d.length * 0.95)] }); } });
@@ -52,5 +52,5 @@ try {
       await ctx.close();
     }
   }
-} finally { await browser.close(); srv.stop(); }
+} finally { await browser.close(); srv?.stop(); }
 if (process.argv.includes('--json')) console.log(JSON.stringify(rows, null, 1)); else console.table(rows);

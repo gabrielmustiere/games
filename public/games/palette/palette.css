@@ -21,7 +21,7 @@ button.pigment:hover .carreau { outline: 2px solid var(--c-creme); }
 .ligne.cible:hover { background: var(--c-laiton); }
 .ligne.refusee .cases { opacity: .45; }
 .avis-ligne { display: inline-grid; min-width: 4.9rem; white-space: nowrap; }
-.avis-ligne i { font-style: normal; color: var(--c-vin2); }
+.avis-ligne i { font-style: normal; color: var(--c-vin1); }
 .cases { display: flex; gap: 3px; }
 .fresque { display: grid; grid-template-columns: repeat(5, var(--t)); gap: 3px; align-content: start; padding-left: 10px; border-left: 2px solid var(--c-bois3); }
 .fresque .neuve { animation: depose .5s steps(5); outline: 2px solid var(--c-vin2); }

@@ -5,6 +5,7 @@
 //   boxes     éléments qui doivent rester dans l'écran ; recap : lignes attendues à la fin
 import assert from 'node:assert/strict';
 import { VIEWPORTS, startServer, openRoom } from './lib.mjs';
+import { audit, ringed } from './audit.mjs';
 
 export const load = (id) => import(`./games/${id}.mjs`).then((m) => m.default);
 export const idle = (p) => p.evaluate(async () => { const e = window.pixeltable.engine; await new Promise((r) => requestAnimationFrame(r)); await e.anim.idle(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
@@ -21,14 +22,14 @@ export const layout = (p, boxes = []) => p.evaluate((more) => {
 }, boxes);
 
 export async function checkGame(id, { browser, only = null }) {
-  const g = await load(id); const done = []; const errors = []; const srv = await startServer(); const srv2 = await startServer(); // les règles ont leur serveur : la limite de débit vaut par adresse
+  const g = await load(id); const done = []; const errors = []; const faults = new Set(); const srv = await startServer(); const srv2 = await startServer(); // les règles ont leur serveur : la limite de débit vaut par adresse
   const step = async (n, fn) => { const t = performance.now(); await fn().catch((e) => { e.message = `${n} : ${e.message}`; throw e; }); done.push(`${n} (${((performance.now() - t) / 1000).toFixed(1)} s)`); };
   const person = async (f, name, extra = {}) => {
     const ctx = await browser.newContext({ ...VIEWPORTS[f], ...extra }); await ctx.addInitScript((n) => { if (!localStorage.getItem('pixeltable.name')) localStorage.setItem('pixeltable.name', n); }, name);
     const page = await ctx.newPage(); page.on('pageerror', (e) => errors.push(`${name} : ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error' && !/ERR_INTERNET|Failed to load/.test(m.text())) errors.push(`${name} : ${m.text()}`); }); return { ctx, page, name };
   };
   async function move({ page, keyboard }, players) {
-    const press = async (el) => { if (keyboard) { await el.focus(); await page.keyboard.press('Enter'); } else await el.click(); };
+    const press = async (el) => { if (keyboard) { await el.focus(); const f = await ringed(el); if (f) faults.add(f); await page.keyboard.press('Enter'); } else await el.click(); };
     if (g.move) return g.move(page, press, g.sees ? await Promise.all(players.map((x) => x.page.evaluate(() => { const { me, match } = window.pixeltable.state; return { me, view: match.view }; }))) : null);
     const el = page.locator(g.next.join(', ')).first(); if (!(await el.count())) return false;
     await press(el); return true;
@@ -40,7 +41,7 @@ export async function checkGame(id, { browser, only = null }) {
     for (let i = 0; i < limit; i++) {
       if ((await Promise.all(players.map((x) => x.page.locator('.fin').count()))).every(Boolean)) return;
       const seqs = await Promise.all(players.map((x) => x.page.evaluate(() => window.pixeltable.seq))); const seq = Math.max(...seqs); let moved = false;
-      for (const x of players) if (await move(x, players)) { moved = true; if (checks++ % 5 === 0) assert.deepEqual(await layout(x.page, g.boxes), [], `mise en page (${x.name})`); break; }
+      for (const x of players) if (await move(x, players)) { moved = true; if (checks++ % 5 === 0) { assert.deepEqual(await layout(x.page, g.boxes), [], `mise en page (${x.name})`); for (const f of await audit(x.page)) faults.add(f); } break; }
       // un coup joué : tout le monde reçoit l'état suivant ; sinon on attend qu'une commande apparaisse
       if (moved) await Promise.all(players.map((x) => x.page.waitForFunction((s) => window.pixeltable.seq > s, seq, { timeout: 8000 }).catch(async () => { const why = await x.page.evaluate(() => `${document.querySelector('.statut')?.textContent} | actif : ${document.activeElement?.outerHTML.slice(0, 160)} | messages : ${(window.vus || []).slice(-3).join(' / ')}`); throw new Error(`coup sans effet chez ${x.name} : ${why}`); })));
       else await Promise.race(players.map((x) => x.page.waitForFunction(([sel]) => document.querySelector(sel) || document.querySelector('.fin'), [[...(g.next || []), ...(g.wait || [])].join(', ')], { timeout: 8000 })));
@@ -56,6 +57,7 @@ export async function checkGame(id, { browser, only = null }) {
     await step('lancement : tous les navigateurs sont à table', async () => { await a.page.click('[data-k="lancer"]'); for (const x of all) await x.page.waitForSelector('.dock'); });
     await step('partie complète, souris et clavier, mouvement réduit', async () => { for (const x of all) await spy(x.page); await game(all); for (const x of all) assert.deepEqual((await x.page.evaluate(() => window.vus)).filter((t) => /arrête la partie/.test(t)), [], 'fausse annonce d’arrêt'); });
     await step('fin : vainqueur annoncé chez tous', async () => { for (const x of all) { assert.ok((await x.page.locator('.fin h1').innerText()).length > 4); if (g.recap) assert.ok(await x.page.locator(`.fin ${g.recap}`).count() >= 1, 'récapitulatif'); } });
+    await step('accessibilité : noms, contrastes, cibles, focus, pendant toute la partie', async () => { for (const x of all) for (const f of await audit(x.page)) faults.add(f); assert.deepEqual([...faults], []); });
     await step('revanche, puis rechargement en pleine partie', async () => { await a.page.getByRole('button', { name: 'Rejouer' }).click(); for (const x of all) await x.page.waitForSelector('.fin', { state: 'detached' }); await b.page.reload(); await b.page.waitForSelector('.dock .statut:not(:empty)'); });
     await step('spectateur : la table sans commande', async () => { const s = await person('desktop', 'Spy'); await s.page.goto(`${srv.base}/s/${room}`); await s.page.waitForSelector('.etiquette-joueur'); assert.equal(await s.page.locator('.etiquette-joueur').count(), all.length); const n = (g.next || g.wait).join(', '); assert.equal(await s.page.locator(n).count(), 0); await s.ctx.close(); });
     await step('abandon confirmé, retour au salon', async () => { await a.page.getByRole('button', { name: 'Salon' }).click(); await a.page.getByRole('button', { name: 'Abandonner la partie' }).click(); await a.page.getByRole('button', { name: 'Abandonner', exact: true }).click(); for (const x of all) await x.page.waitForSelector('.salon h1'); });

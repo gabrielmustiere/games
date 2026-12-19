@@ -20,9 +20,14 @@ Toutes les évolutions notables de Pixel Table. Format inspiré de [Keep a Chang
 - **Mutinerie refait** — carte marine et navire sur la table, votes en jetons, cartes d'expédition mélangées puis retournées, rôle secret caché par défaut, journal de bord.
 - **Oracles refait** — grimoire de 25 tablettes, grille lisible en un coup d'œil, un emblème par guilde, indice vérifié pendant la saisie, liste des indices donnés.
 - **Fréquence refait** — un vieux poste de radio sur la table, une réglette à glisser du doigt, secteurs qui s'ouvrent à la révélation, journal d'antenne.
+- **Ambiance sonore** — le feu dans la salle, la mer, la pluie ou la friture selon la table ; coupée par défaut, dans les réglages.
+- **Sans carte graphique** — la salle n'est plus dessinée mais tout reste jouable, au lieu de l'ancienne interface.
+- **Plus lisible pour tous** — contrastes, noms des commandes, taille des cibles et focus vérifiés pendant des parties entières des treize jeux.
 - **Salon d'attente** — les chaises se remplissent quand les joueurs arrivent.
 
 ### 🔧 Technique
+- **Ancien style supprimé** — interface, décors, styles et police Press Start 2P retirés ; plus aucun domaine externe autorisé par la politique de sécurité.
+- **Contrôles** — `check:voice` (vocal entre deux navigateurs) et audit d'accessibilité dans `check:game` et `check:app`.
 - **Champ `look`** — apparence du joueur, partagée à côté du pseudo.
 - **Socle de la refonte HD-2D** — moteur de rendu isométrique, design system et bac à sable (`/dev/sandbox.html`). Aucune page du site ne les utilise encore.
 - **Fichiers statiques compressés** — Brotli ou gzip selon le navigateur.

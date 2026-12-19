@@ -2,7 +2,7 @@
 
 À lire en premier pour reprendre le chantier sans contexte. Direction artistique et mode d'emploi du moteur : `ART_DIRECTION.md`.
 
-**Phase en cours : 3.** Les PR s'empilent : socle (n° 2) → coque (n° 3) → Tarot (n° 4) → Yams (n° 5) → Abysses (n° 6) → 8 américain (n° 7) → Minimax (n° 8) → Surchauffe (n° 9) → Dés menteurs (n° 10) → Néon (n° 11) → Palette (n° 12) → Complot (n° 13) → Mutinerie (n° 14) → Oracles (n° 15) → Fréquence → polish. Tarot validé par Gabriel (« reprends »), les autres jeux s'enchaînent, une PR par jeu.
+**Les quatre phases sont terminées ; reste la relecture et la fusion des PR, dans l'ordre.** Elles s'empilent : socle (n° 2) → coque (n° 3) → Tarot (n° 4) → Yams (n° 5) → Abysses (n° 6) → 8 américain (n° 7) → Minimax (n° 8) → Surchauffe (n° 9) → Dés menteurs (n° 10) → Néon (n° 11) → Palette (n° 12) → Complot (n° 13) → Mutinerie (n° 14) → Oracles (n° 15) → Fréquence (n° 16) → polish (n° 17). Tarot validé par Gabriel (« reprends »), les autres jeux s'enchaînent, une PR par jeu.
 
 Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps réel, ni au modèle de données. Chaque phase se termine par un arrêt et un « go » de Gabriel.
 
@@ -77,10 +77,30 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
   - secteurs dessinés comparés aux points du serveur pour les 10 201 couples aiguille-cible ;
   - `check-app` : l'étape « jeu non porté » devient « lancer un autre jeu, abandonner ».
 
+- **Phase 4, polish** :
+  - ancien style supprimé : `ancien.html`, `public/js`, `public/css`, `style.css`, Press Start 2P, domaines Google dans la politique de sécurité ;
+  - `engine.flat` : sans WebGL, la salle n'est pas dessinée et l'interface suffit à jouer ;
+  - `app/ambience.js` : fond sonore par lieu, synthétisé, coupé par défaut ;
+  - `tools/audit.mjs` : noms, contrastes, cibles et focus vérifiés pendant des parties entières et sur les écrans communs ; défauts trouvés corrigés (Complot, Fréquence, Néon, Palette) ;
+  - `tools/check-voice.mjs` : vocal entre deux navigateurs, liaison gardée au lancement de la partie ;
+  - image Docker construite et interrogée : pages servies, ancien style et bac à sable absents.
+
+## Bilan face à la définition de terminé
+
+| Critère | État |
+|---|---|
+| Plus aucune trace de l'ancien style | Oui : fichiers supprimés, 404 dans l'image Docker, plus de texte en capitales |
+| Une échelle, une palette, une lumière | Oui : `--px` partout, 30 couleurs (contrôlées pixel par pixel), une lampe et une lune |
+| Tous les jeux jouables de bout en bout | Oui : partie complète pour les 13, souris, clavier, mouvement réduit, ordinateur et format mobile |
+| 60 i/s sur ordinateur, 30 sur mobile | 60 sur les deux, mais le mobile est émulé |
+| Accessibilité | Audit automatique au vert ; pas de passage avec un vrai lecteur d'écran |
+| `ART_DIRECTION.md` à jour | Oui |
+| Règles, réseau et données intacts | Oui : dans `games/*.js`, seuls les textes changent ; seul ajout serveur, `look` |
+
 ## Reste à faire
 
-- **Phase 3** — une PR par écran ou par jeu, dans cet ordre :
-  1. Polish et suppression complète de l'ancien style.
+- Essayer sur un vrai téléphone, vocal compris.
+- Relire et fusionner les PR dans l'ordre, puis déployer.
 
 ## Décisions prises
 
@@ -88,7 +108,6 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
 - Branche d'intégration `refonte/hd2d`, ciblée par toutes les PR, fusionnée dans `main` à la fin.
 - Le DOM porte l'interaction, la 3D projette l'état. Chaque jeu reste jouable au clavier et sans WebGL.
 - Trois couches par jeu : `present` (vue → modèle d'affichage, pur), `hud` (DOM), `scene` (3D). `c.act(action)` inchangé.
-- Les jeux non portés se jouent dans l'ancienne interface, sur `/ancien.html?s=CODE`. Le salon y bascule au lancement et en revient à la fin ; le vocal se coupe à ces deux passages. Porter un jeu = l'ajouter à `READY` dans `games/registry.js`.
 - Polices : voir `ART_DIRECTION.md` ; la police pixel est réservée aux titres, noms de jeux et scores.
 - three.js 0.187 n'est plus livré minifié : `tools/vendor-three.mjs` produit le fichier embarqué avec esbuild.
 - L'éclairage choisit une marche dans une rampe de palette au lieu de multiplier une couleur ; la quantification finale ne corrige que bloom et flou.
@@ -98,7 +117,7 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
 ## Points ouverts
 
 - **Tarot, joueur absent** : comme avant la refonte, rien ne permet de jouer à sa place ; la partie attend ou s'abandonne. Le changer toucherait aux règles.
-- `test/symbols.test.js` vérifie Press Start 2P : à supprimer avec l'ancien style.
+- **Ambiance sonore** : contrôlée par programme (démarrage, arrêt, choix du fond), pas à l'oreille.
 
 ## Mesures
 
@@ -172,13 +191,33 @@ L'accueil actuel varie de 43 à 49 fps sur mobile bridé selon les passages. Le 
 |---|---|---|---|---|---|
 | Partie à 2 | 222 Ko | 11 Ko | 60 | 60 | 1,5 ms desktop, 1,9 ms mobile |
 
+| Final (phase 4) | JS gzip | CSS gzip | fps desktop | fps mobile ÷4 | Image, GPU compris |
+|---|---|---|---|---|---|
+| La salle | 211 Ko | 9 Ko | 60 | 60 | 2,5 ms desktop, 3 ms mobile |
+| Tarot africain | 225 Ko | 9 Ko | 60 | 60 | 2,5 ms desktop, 2,2 ms mobile |
+| 8 américain | 225 Ko | 9 Ko | 60 | 60 | 2,2 ms desktop, 2,2 ms mobile |
+| Yams | 221 Ko | 10 Ko | 60 | 60 | 2 ms desktop, 2,3 ms mobile |
+| Minimax | 223 Ko | 10 Ko | 60 | 60 | 2,2 ms desktop, 1,9 ms mobile |
+| Surchauffe | 223 Ko | 9 Ko | 60 | 60 | 2,4 ms desktop, 1,9 ms mobile |
+| Oracles | 227 Ko | 11 Ko | 60 | 60 | 2,2 ms desktop, 2,1 ms mobile |
+| Dés menteurs | 222 Ko | 10 Ko | 60 | 60 | 1,6 ms desktop, 1,9 ms mobile |
+| Fréquence | 224 Ko | 11 Ko | 60 | 60 | 2,2 ms desktop, 1,9 ms mobile |
+| Abysses | 226 Ko | 10 Ko | 60 | 60 | 2,7 ms desktop, 2,4 ms mobile |
+| Complot | 229 Ko | 11 Ko | 60 | 60 | 2 ms desktop, 1,8 ms mobile |
+| Mutinerie | 231 Ko | 11 Ko | 60 | 60 | 2,4 ms desktop, 2,3 ms mobile |
+| Néon | 224 Ko | 10 Ko | 60 | 60 | 2,3 ms desktop, 1,9 ms mobile |
+| Palette | 223 Ko | 10 Ko | 60 | 60 | 2 ms desktop, 1,9 ms mobile |
+
+Avant la refonte, l'accueil pesait 369 Ko de JS et 65 Ko de CSS, police externe en plus.
+
 ## Commandes
 
 - `npm run check:game -- yams` : partie complète à deux navigateurs (souris, clavier, mouvement réduit), revanche, spectateur, abandon, règles en vidéo. Ce qui est propre au jeu est dans `tools/games/<jeu>.mjs`.
 - `npm run shots:game -- yams tous --docs` : captures d'une vraie partie à 4, rangées dans `docs/refonte/`. `--joueurs=8` pour une table pleine.
 - `npm run shots:rules -- yams chapitre plan --docs` : captures des règles en vidéo.
 
-- `npm run check:app` : parcours complet à deux joueurs, de la salle à l'ancienne page et retour.
+- `npm run check:app` : parcours complet à deux joueurs, de la salle à une partie et retour, erreurs, sans WebGL, ambiance, accessibilité.
+- `npm run check:voice` : vocal entre deux navigateurs, micros factices.
 - `npm run shots:app -- dossier formats` : captures des écrans hors jeu.
 
 - `npm test` : règles, serveur, modules purs du moteur.

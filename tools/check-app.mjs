@@ -1,6 +1,7 @@
-// Parcours complet dans un vrai navigateur : salle, profil, salon à deux, options, ancienne page, retour, erreurs
+// Parcours complet dans un vrai navigateur : salle, profil, salon à deux, options, partie abandonnée, retour, erreurs, sans WebGL, ambiance
 import assert from 'node:assert/strict';
 import { startServer, launch, VIEWPORTS, openRoom } from './lib.mjs';
+import { audit } from './audit.mjs';
 const srv = await startServer(); const browser = await launch(); const done = []; const errors = [];
 const step = async (n, fn) => { await fn(); done.push(n); };
 const person = async (f, name, look = '1-4-1-3-1', extra = {}) => {
@@ -53,6 +54,24 @@ try {
     const g = () => c.page.evaluate(() => window.pixeltable.engine.gl.info.memory.geometries); const lap = async (n) => { for (let i = 0; i < n; i++) { const t = await c.page.locator('h1').innerText(); await c.page.keyboard.press('ArrowRight'); await c.page.waitForFunction((x) => document.querySelector('h1').textContent !== x, t); } await c.page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
     await lap(13); const g0 = await g(); await lap(13); assert.ok(await g() <= g0 + 2, `${g0} → ${await g()}`);
   });
-  assert.deepEqual(errors, []); void openRoom;
+  await step('sans WebGL : la salle, le salon et une partie restent utilisables', async () => {
+    const c = await person('mobile', 'Eve'); await c.ctx.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...o) { return /webgl/.test(k) ? null : get.call(this, k, ...o); }; });
+    await c.page.goto(srv.base); await c.page.waitForFunction(() => window.ready); assert.ok(await c.page.evaluate(() => window.pixeltable.engine.flat)); await c.page.locator('[data-game="huit"]').click(); await c.page.waitForSelector('.salon h1'); const { id: room, guests } = await openRoom(srv.base, 'huit', [['Fox']]);
+    await c.page.goto(`${srv.base}/s/${room}`); await c.page.waitForFunction(() => document.querySelectorAll('.salon .joueur').length === 2); await c.page.click('[data-k="lancer"]'); await c.page.waitForSelector('.hand .carte'); await c.page.waitForFunction(() => document.querySelector('.etiquette-joueur')?.getBoundingClientRect().top > 0); assert.deepEqual(await audit(c.page), []); guests[0].leave(); await c.ctx.close();
+  });
+  await step('ambiance : coupée par défaut, propre à chaque table, arrêtée avec les sons', async () => {
+    const c = await person('desktop', 'Gil'); await c.page.goto(srv.base); await c.page.waitForFunction(() => window.ready); const playing = (v) => c.page.waitForFunction((x) => window.pixeltable.ambience.playing === x, v); await c.page.getByRole('button', { name: 'Réglages' }).click(); await playing(null);
+    const pick = (group, name) => c.page.getByRole('group', { name: group }).getByRole('button', { name, exact: true }).click(); await pick('Ambiance', 'Activée'); await playing('foyer'); await pick('Sons', 'Coupés'); await playing(null); await pick('Sons', 'Activés'); await playing('foyer'); await c.page.getByRole('button', { name: 'Fermer' }).click();
+    await c.page.locator('[data-game="mutinerie"]').click(); await c.page.waitForSelector('.salon h1'); await playing('mer'); await c.ctx.close();
+  });
+  await step('serveur muet : un écran clair, puis « Réessayer »', async () => {
+    const c = await person('mobile', 'Hal'); await c.page.route('**/api/games', (r) => r.abort()); await c.page.goto(srv.base); await c.page.waitForSelector('.perdu'); assert.deepEqual(await audit(c.page), []); await c.page.unroute('**/api/games'); await c.page.getByRole('button', { name: 'Réessayer' }).click(); await c.page.waitForFunction(() => window.ready); await c.ctx.close();
+  });
+  await step('accessibilité des écrans communs : noms, contrastes, cibles', async () => {
+    const faults = {}; const look = async (n, p) => { const f = await audit(p); if (f.length) faults[n] = f; };
+    for (const f of ['desktop', 'mobile']) { const c = await person(f, 'Ida'); await c.page.goto(srv.base); await c.page.waitForFunction(() => window.ready); await look(`salle ${f}`, c.page); await c.page.getByRole('button', { name: 'Réglages' }).click(); await look(`réglages ${f}`, c.page); await c.page.getByRole('button', { name: 'Fermer' }).click(); await c.page.locator('.profil-btn').click(); await c.page.waitForSelector('.profil'); await look(`profil ${f}`, c.page); await c.page.getByRole('button', { name: 'Annuler' }).click(); await c.page.locator('[data-game="tarot"]').click(); await c.page.waitForSelector('.salon h1'); await look(`salon ${f}`, c.page); await c.page.goto(`${srv.base}/regles/tarot`); await c.page.waitForSelector('.regles .legende:not(:empty)'); await look(`règles ${f}`, c.page); await c.page.goto(`${srv.base}/s/ZZZZZZ`); await c.page.waitForSelector('.perdu'); await look(`introuvable ${f}`, c.page); await c.ctx.close(); }
+    assert.deepEqual(faults, {});
+  });
+  assert.deepEqual(errors, []);
   console.log(done.map((d) => `✔ ${d}`).join('\n'));
 } catch (e) { console.log(done.map((d) => `✔ ${d}`).join('\n')); console.error('✖ après :', done.at(-1), '\n', e.message.slice(0, 900), '\n', errors); process.exitCode = 1; } finally { await browser.close(); srv.stop(); }
