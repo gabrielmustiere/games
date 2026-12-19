@@ -1,0 +1,106 @@
+# Direction artistique — « la salle de jeux de nuit »
+
+Une ludothèque cosy, la nuit, vue en isométrique. Des lampes chaudes sur les tables, un clair de lune froid par la fenêtre, un chat qui dort. Chaque jeu est une table de cette salle.
+
+Tout se voit et se règle dans le bac à sable : `npm start`, puis `/dev/sandbox.html`.
+
+## Les cinq règles
+
+1. **Lisibilité d'abord.** L'état de la partie se comprend en deux secondes. L'information vit dans le DOM, la scène l'illustre.
+2. **Une seule lumière.** Clé chaude (la lampe de la table), contre-jour froid (la lune), ambiance nuit. Pas d'autre ombre portée.
+3. **Une seule palette.** 29 couleurs, appliquées à toute l'image ; `npm run check:ui` le vérifie pixel par pixel.
+4. **Une seule taille de pixel.** `--px` sert à la scène et à l'interface.
+5. **Le rendu ne décide rien.** Il lit l'état du serveur. Aucun hasard dans un résultat : `engine/rng.js` ne sert qu'à l'habillage.
+
+## Palette
+
+Source unique : `public/engine/palette.js`. On nomme une couleur, on n'écrit jamais son code.
+
+| Famille | Couleurs |
+|---|---|
+| Nuit | `nuit0` #0b0d1c · `nuit1` #161a33 · `nuit2` #252a4a · `nuit3` #3a3f6b |
+| Bois | `bois0` #3b2219 · `bois1` #5e3624 · `bois2` #8a5634 · `bois3` #b9824f |
+| Feutrine verte | `feutre0` #123b2e · `feutre1` #1d5a43 · `feutre2` #2f7d5b |
+| Lumière, laiton | `laiton` #e8b04b · `lueur` #ffd98a · `creme` #fff4d6 |
+| Accents | `rouge` #c8453a (danger, bluff) · `lune` #4fa3d9 (info, focus) |
+| *Extension :* feutrine bordeaux | `vin0` #3a1224 · `vin1` #5f1c33 · `vin2` #8f3145 |
+| *Extension :* papier dans l'ombre | `papier0` #a98f6e · `papier1` #dcc79d |
+| *Extension :* peaux | `peau0` #7d4a35 · `peau1` #c98d64 · `peau2` #f2c79c |
+| *Extension :* sous la lune | `verre` #a9d8e6 · `ardoise` #5d6f9e |
+| *Extension :* couleurs de jeu | `violet` #7a4f9a · `feuille` #8fc15a · `orange` #df7a3a |
+
+**La lumière ne multiplie jamais une couleur.** Chaque couleur a deux rampes de 7 marches, l'une chaude, l'autre froide ; l'éclairage choisit la marche. La marche 4 est la couleur telle qu'on la nomme. Il reste 3 places avant la limite de 32.
+
+Une couleur de jeu (famille, guilde, pigment) est toujours doublée d'un symbole ou d'un texte.
+
+## Échelle et caméra
+
+- `--px` vaut 2 px CSS sur téléphone, 3 sur ordinateur, 4 au-delà de 2200 px de large, arrondi à un nombre entier de pixels physiques (`engine/scale.js`).
+- Caméra orthographique, yaw 45°, élévation 30° : les diagonales du sol avancent de 2 texels pour 1.
+- Elle est calée sur la grille de texels ; le reste est rendu par un décalage du canvas. L'échelle `ppu` (texels par unité) est entière au repos.
+- 1 unité de scène ≈ la largeur d'une carte. Une table fait 3,6 de rayon, son plateau est à 2 de haut.
+- Un objet posé sur la table est vu **écrasé de moitié** en hauteur : étirer les chiffres (`sy: 4` pour `sx: 2`).
+
+## Lumière
+
+Réglages par défaut dans `engine/lights.js`.
+
+- **Lampe** : intensité 1,06, cône large, ombre portée 1024². Elle s'incline vers le joueur actif (`lamp.aimAt`).
+- **Rebond** : la table renvoie un peu de chaleur autour d'elle, même dans l'ombre.
+- **Lune** : entre seulement par la fenêtre, d'en haut à gauche ; ombre portée, coupée en mode lite.
+- **Points chauds** (bougies, autres lampes) : 16 au maximum, sans ombre, vacillement par paliers.
+- **Plancher des personnages** : jamais sous la marche 3, pour rester lisibles de dos.
+- **Suspense** : `lamp.dimTo(0.4)`, pas moins. La révélation passe par `1.35` puis revient à `1`.
+
+## Passes d'image
+
+Dans l'ordre (`engine/post/`) : g-buffer → contours et couleurs → lumières dans l'air → bloom → tilt-shift → retour à la palette.
+
+- **Contours** : teinte sombre de la matière, jamais de noir uniforme ; arêtes du dessus éclairées ; liseré froid hors de la lampe.
+- **Bloom** : seulement les surfaces émissives (`glow`).
+- **Tilt-shift** : net autour de la table. Coupé en lite.
+- **Trame** Bayer 4×4, étroite, attachée au décor et non à l'écran.
+
+## Typographie
+
+- **Pixelify Sans** : titres, noms de jeux, boutons, scores.
+- **Atkinson Hyperlegible** : tout le texte courant, les mots, la saisie. 16 px au minimum, 14 pour une mention.
+- Dans la scène : police 5×7 de `engine/pixmap.js`, pour les chiffres des cartes et les plaques.
+- Jamais de Press Start 2P.
+
+## Interface
+
+`ui/ui.css` (styles), `ui/skin.js` (cadres dessinés par le code), `ui/components.js` (composants).
+
+| Élément | Classe ou fonction |
+|---|---|
+| Surfaces | `.panneau` (bois et laiton), `.papier` (règles), `.ardoise` (mots, indices), `.plaque` (noms) |
+| Boutons | `.btn` et `laiton` (action principale, une par écran), `rouge` (danger), `nuit` (secondaire), `grand` |
+| Copier le lien | `.jeton` |
+| Saisie | `.champ`, `choice()` (choix exclusifs) |
+| Joueurs | `playerChip()`, `.compteur`, `.connexion[data-etat]` |
+| Main | `Hand` : mêmes images que sur la table, flèches ← → puis Entrée |
+| Messages | `message()`, `confirmDialog()` (remplace `confirm()`), `pin()` (colle un élément à un objet) |
+
+- Focus : liseré `lune`, toujours visible. Cibles d'au moins 44 px.
+- Tout nouveau couple texte / fond s'ajoute à `TEXT_PAIRS` ; le test refuse moins de 4,5:1.
+- Un choix retenu est enfoncé **et** souligné de laiton : jamais la couleur seule.
+
+## Mouvement et qualité
+
+- Mouvement réduit : les animations arrivent aussitôt à leur fin, la caméra ne glisse pas, rien n'est redessiné au repos.
+- Lite : ni tilt-shift, ni ombre de lune, ni poussière, bloom simplifié. Automatique après 2 s sous 40 i/s, réglable à la main.
+- Cartes : arc, rotation, petit rebond, 520 ms. Caméra : 760 ms.
+
+## Créer la scène d'un jeu
+
+Modèle complet : `public/dev/scene.js`.
+
+1. Créer `Engine(host, { fit })`. `fit` renvoie les texels par unité selon la place ; `camera.inset` décale le centre quand l'interface couvre un bord.
+2. Poser le décor : `makeRoom`, `makeTable({ felt, cotes })`, `Lamp`, `Dust`, puis les objets signature avec `build((b) => …)`.
+3. Asseoir les joueurs avec `seatAt(i, n, distance)` ; la place 0 est en bas, un peu en retrait. `inFront(place, r)` donne un point de la table devant eux.
+4. Décrire les objets mobiles à partir de l'état : `[{ id, pose, face, from, make }]`, puis `director.sync(liste)`. Le régisseur anime la différence ; même état, mêmes poses.
+5. Dés : `die.roll(anim, { from, to, value, seed })`, avec la valeur du serveur et une graine tirée du tour.
+6. Dessiner les faces de cartes en `Pixmap` : la même image sert à la table et à la main.
+7. Vérifier dans les quatre formats avec `npm run shots`, en lite, en mouvement réduit et au clavier.
+8. À la sortie, appeler `engine.dispose()`.
