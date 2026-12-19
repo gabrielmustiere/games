@@ -1,4 +1,4 @@
-// Règles en vidéo d'ABYSSES : une vraie partie à 3 joueurs, mains et missions choisies pour montrer chaque règle.
+// Règles en vidéo d'Abysses : une vraie partie à 3 joueurs, mains et missions choisies pour montrer chaque règle.
 
 const ORDER = { R: 0, G: 1, B: 2, Y: 3, S: 4 };
 const sortHand = (h) => [...h].sort((a, b) => ORDER[a[0]] - ORDER[b[0]] || Number(a.slice(1)) - Number(b.slice(1)));
@@ -34,8 +34,9 @@ function rig(s, { depth, hands, out, missions, attempt = 1, dives = depth, phase
   s.winners = null;
 }
 
-const SONAR = ['#7cf5c8', '#c8f6ff', '#ffffff'];
-const BUBBLES = ['#c8f6ff', '#7cf5ff', '#ffffff'];
+const hand = (card) => `.hand [data-card="${card}"]`;
+const mission = (card) => `.mission[data-mission="${card}"]`;
+const WIN = '[data-a="gagnant"]';
 
 module.exports = (d) => {
   // -------------------------------------------------------------------------
@@ -52,108 +53,94 @@ module.exports = (d) => {
     missions: [['B7'], ['Y4']],
   });
 
-  d.chapter('LE BUT DU JEU', [
-    'JEU COOPÉRATIF : TOUT L’ÉQUIPAGE GAGNE OU PERD ENSEMBLE, DE 3 À 5 JOUEURS.',
-    'CHAQUE PLONGÉE A SES MISSIONS : DES CARTES QU’UN JOUEUR PRÉCIS DOIT REMPORTER DANS UN PLI.',
-    'PLONGÉE RÉUSSIE : ON DESCEND DE 100 M. ATTEINDRE LA PROFONDEUR CHOISIE GAGNE LA PARTIE.',
+  d.chapter('Le but du jeu', [
+    'Jeu coopératif : tout l’équipage gagne ou perd ensemble, de 3 à 5 joueurs.',
+    'Chaque plongée a ses missions : des cartes qu’un joueur précis doit remporter dans un pli.',
+    'Plongée réussie : on descend de 100 m. Atteindre la profondeur choisie gagne la partie.',
   ]);
-  d.shot('ABYSSES : UN JEU DE PLIS EN ÉQUIPE. TOUT L’ÉQUIPAGE DU SOUS-MARIN GAGNE OU PERD ENSEMBLE.', { focus: ['.ab-gauge', '.ab-missions'], ms: 3800 });
-  d.shot('LE PROFONDIMÈTRE : CHAQUE PLONGÉE RÉUSSIE FAIT DESCENDRE LE SOUS-MARIN DE 100 M.', { focus: '.ab-gauge', mark: '.ab-g-sub' });
-  d.shot('L’OBJECTIF EST CHOISI AVANT LE DÉPART : ICI 1000 M. UNE PLONGÉE RATÉE SE RETENTE AUTANT QU’IL FAUT.', { focus: '.ab-gauge', mark: ['.ab-g-chest', '.ab-tick.now'] });
-  d.shot('À CHAQUE PLONGÉE, DES MISSIONS : CES CARTES DEVRONT ÊTRE REMPORTÉES PAR UN JOUEUR PRÉCIS.', { focus: '.ab-missions', mark: '.ab-mission' });
+  d.shot('Abysses : un jeu de plis en équipe. Tout l’équipage du sous-marin gagne ou perd ensemble.', { ms: 3800 });
+  d.shot('Le profondimètre : chaque plongée réussie fait descendre le sous-marin de 100 m.', { mark: '[data-a="sous-marin"]' });
+  d.shot('L’objectif est choisi avant le départ : ici 1000 m. Une plongée ratée se retente autant qu’il faut.', { mark: '.fond' });
+  d.shot('À chaque plongée, des missions : ces cartes devront être remportées par un joueur précis.', { mark: [mission('B7'), mission('Y4')] });
 
   // -------------------------------------------------------------------------
-  d.chapter('LES CARTES', [
-    '4 COULEURS DE 1 À 9 : CORAIL, ALGUE, LAGON, SABLE. ET 4 SONARS, DE 1 À 4 : C’EST L’ATOUT.',
-    'TOUT LE PAQUET EST DISTRIBUÉ. À 3 JOUEURS, UNE CARTE DE COULEUR EST MISE HORS JEU, ANNONCÉE À TOUS.',
-    'LE CAPITAINE EST CELUI QUI A LE SONAR 4.',
+  d.chapter('Les cartes', [
+    '4 couleurs de 1 à 9 : corail, algue, lagon, sable. Et 4 sonars, de 1 à 4 : c’est l’atout.',
+    'Tout le paquet est distribué. À 3 joueurs, une carte de couleur est mise hors jeu, annoncée à tous.',
+    'Le capitaine est celui qui a le sonar 4.',
   ]);
-  d.shot('TA MAIN : 13 CARTES. QUATRE COULEURS DE 1 À 9, CHACUNE SA SCÈNE : ICI TES CORAUX.', { focus: '.ab-hand', mark: '.ab-hand .abc-R' });
-  d.shot('LES SONARS (1 À 4) SONT L’ATOUT : UN SONAR BAT N’IMPORTE QUELLE COULEUR.', { focus: '.ab-hand', mark: '.ab-hand .abc-S' });
-  d.shot('À 3 JOUEURS, UNE CARTE EST MISE DE CÔTÉ ET ANNONCÉE : PERSONNE N’A L’ALGUE 5.', { focus: '.ab-m-head', mark: '.ab-out' });
-  d.shot('TU AS LE SONAR 4 : TU ES LE CAPITAINE. TU CHOISIS TA MISSION ET TU ENTAMES EN PREMIER.', {
-    focus: '.my-zone', mark: ['.my-zone .ab-captain', '.ab-hand [data-card="S4"]'],
-  });
+  d.shot('Ta main : 13 cartes. Quatre couleurs de 1 à 9, chacune avec son dessin : ici tes coraux.', { mark: '.hand [data-suit="R"]' });
+  d.shot('Les sonars (1 à 4) sont l’atout : un sonar bat n’importe quelle couleur.', { mark: '.hand [data-suit="S"]' });
+  d.shot('À 3 joueurs, une carte est mise de côté et annoncée : personne n’a l’algue 5.', { mark: '.hors-jeu' });
+  d.shot('Tu as le sonar 4 : tu es le capitaine. Tu choisis ta mission et tu entames en premier.', { mark: ['.moi .donneur', hand('S4')] });
 
   // -------------------------------------------------------------------------
-  d.chapter('1 · RÉPARTIR LES MISSIONS', [
-    'CHACUN À SON TOUR PREND UNE MISSION, EN COMMENÇANT PAR LE CAPITAINE.',
-    'IL DEVRA REMPORTER LE PLI QUI CONTIENT CETTE CARTE.',
-    'SI UN AUTRE JOUEUR LA REMPORTE, LA PLONGÉE EST RATÉE.',
+  d.chapter('1 · Répartir les missions', [
+    'Chacun à son tour prend une mission, en commençant par le capitaine.',
+    'Il devra remporter le pli qui contient cette carte.',
+    'Si un autre joueur la remporte, la plongée est ratée.',
   ]);
-  d.shot('À 200 M, DEUX MISSIONS : LE LAGON 7 ET LE SABLE 4. LE CAPITAINE CHOISIT EN PREMIER.', { focus: '.ab-missions', mark: '.ab-mission' });
-  d.shot('TU AS LE LAGON 9, LE PLUS FORT : TU PRENDS LE LAGON 7.', { same: true, focus: '.ab-missions', click: '.ab-mission[data-mission="B7"] button' });
+  d.shot('À 200 m, deux missions : le lagon 7 et le sable 4. Le capitaine choisit en premier.', { mark: ['[data-draft="B7"]', '[data-draft="Y4"]'] });
+  d.shot('Tu as le lagon 9, le plus fort : tu prends le lagon 7.', { same: true, click: '[data-draft="B7"]' });
   d.act(0, { type: 'draft', card: 'B7' });
-  d.shot('À LÉA DE CHOISIR. IL NE RESTE QUE LE SABLE 4 : CE SERA SA MISSION.', { focus: '.ab-missions', mark: '.ab-mission[data-mission="Y4"]' });
+  d.shot('À Léa de choisir. Il ne reste que le sable 4 : ce sera sa mission.', { mark: mission('Y4') });
   d.act(1, { type: 'draft', card: 'Y4' });
-  d.shot('MISSIONS RÉPARTIES : CHAQUE PLAQUETTE PORTE LE NOM DE CELUI QUI DOIT GAGNER LA CARTE.', {
-    focus: '.ab-missions', mark: '.ab-mission .ab-owner', toast: 'MISSIONS RÉPARTIES : TOI ENTAMES',
-  });
+  d.shot('Missions réparties : chaque plaquette porte le nom de celui qui doit gagner la carte.', { mark: [mission('B7'), mission('Y4')] });
 
   // -------------------------------------------------------------------------
-  d.chapter('2 · JOUER LES PLIS', [
-    'LE CAPITAINE ENTAME. CHACUN JOUE UNE CARTE, DANS L’ORDRE DE LA TABLE.',
-    'FOURNIS LA COULEUR DEMANDÉE SI TU PEUX. SINON, JOUE CE QUE TU VEUX, SONAR COMPRIS.',
-    'LE PLUS FORT SONAR GAGNE LE PLI ; SANS SONAR, LA PLUS FORTE CARTE DE LA COULEUR DEMANDÉE.',
-    'LE GAGNANT DU PLI ENTAME LE SUIVANT.',
+  d.chapter('2 · Jouer les plis', [
+    'Le capitaine entame. Chacun joue une carte, dans l’ordre de la table.',
+    'Fournis la couleur demandée si tu peux. Sinon, joue ce que tu veux, sonar compris.',
+    'Le plus fort sonar gagne le pli ; sans sonar, la plus forte carte de la couleur demandée.',
+    'Le gagnant du pli entame le suivant.',
   ]);
-  d.shot('À TOI D’ENTAMER : TU OUVRES AVEC UN PETIT CORAIL, LE 2.', { focus: ['.status', '.ab-hand'], click: '.ab-hand [data-card="R2"]' });
+  d.shot('À toi d’entamer : tu ouvres avec un petit corail, le 2.', { click: hand('R2') });
   d.act(0, { type: 'play', card: 'R2' });
   d.act(1, { type: 'play', card: 'R5' });
-  d.shot('LÉA A DU CORAIL : ELLE DOIT FOURNIR. ELLE POSE SON 5.', { focus: '.ab-felt', mark: '.trick-slot[data-pid="p1"] .card' });
+  d.shot('Léa a du corail : elle doit fournir. Elle pose son 5.', { mark: '[data-a="pli-p1"]' });
   d.act(2, { type: 'play', card: 'S1' });
-  d.shot('MAX N’A PAS DE CORAIL : IL JOUE CE QU’IL VEUT… ET COUPE AVEC SON SONAR 1 !', {
-    focus: '.ab-felt', mark: '.ab-felt .card.win', fx: { burst: '.ab-felt .card.win', colors: SONAR, shape: 'bubble' },
-  });
-  d.shot('UN SONAR BAT TOUTES LES COULEURS : LE PLI EST POUR MAX, QUI ENTAMERA LE SUIVANT.', { focus: ['.ab-felt', '.seats'], mark: '.seat[data-pid="p2"] .seat-stats' });
+  d.shot('Max n’a pas de corail : il joue ce qu’il veut… et coupe avec son sonar 1 !', { mark: WIN });
+  d.shot('Un sonar bat toutes les couleurs : le pli est pour Max, qui entamera le suivant.', { mark: '.etiquette-joueur[data-pid="p2"]' });
 
   // -------------------------------------------------------------------------
-  d.chapter('3 · COMMUNIQUER', [
-    'UNE FOIS PAR PLONGÉE, ENTRE DEUX PLIS, TU PEUX RÉVÉLER UNE CARTE (JAMAIS UN SONAR).',
-    'ELLE DOIT ÊTRE TA PLUS HAUTE, TA PLUS BASSE OU TA SEULE DE SA COULEUR : TU LE DIS AVEC.',
-    'AUCUNE AUTRE INFORMATION : PAS UN MOT SUR TES CARTES !',
+  d.chapter('3 · Communiquer', [
+    'Une fois par plongée, entre deux plis, tu peux révéler une carte (jamais un sonar).',
+    'Elle doit être ta plus haute, ta plus basse ou ta seule de sa couleur : tu le dis avec.',
+    'Aucune autre information : pas un mot sur tes cartes !',
   ]);
-  d.shot('LE PLI EST FINI : C’EST LE MOMENT DE COMMUNIQUER. TU ALLUMES LE SONAR.', { focus: ['.ab-comm-bar', '.ab-hand'], click: '[data-comm]' });
-  d.shot('SEULES S’ALLUMENT TES CARTES « MAX », « MIN » OU « SEULE » DE LEUR COULEUR.', { same: true, focus: '.ab-hand', mark: '.ab-hand .abc.playable' });
-  d.shot('TU RÉVÈLES TON LAGON 9 : C’EST TA PLUS HAUTE CARTE DE LAGON.', { same: true, focus: '.ab-hand', click: '.ab-hand [data-card="B9"]' });
+  d.shot('Le pli est fini : c’est le moment de communiquer. Tu appuies sur « Révéler une carte ».', { click: '[data-comm]' });
+  d.shot('Seules s’allument tes cartes « max », « min » ou « seule » de leur couleur.', { same: true, mark: '.hand .carte:not([aria-disabled])' });
+  d.shot('Tu révèles ton lagon 9 : c’est ta plus haute carte de lagon.', { same: true, click: hand('B9') });
   d.act(0, { type: 'comm', card: 'B9', kind: 'high' });
-  d.shot('TOUT L’ÉQUIPAGE REÇOIT LE MESSAGE : TU PEUX PRENDRE LE LAGON 7 QUE TU VISES.', {
-    focus: '.my-zone .seat', mark: '.my-zone .ab-comm', toast: 'TOI : LAGON 9 EST SA PLUS HAUTE',
-    fx: { burst: '.my-zone .ab-comm', colors: SONAR, shape: 'bubble' },
-  });
+  d.shot('Tout l’équipage reçoit le message : tu peux prendre le lagon 7 que tu vises.', { mark: '.moi .revele', toast: 'Toi : Lagon 9, ta plus haute' });
 
   // -------------------------------------------------------------------------
-  d.chapter('4 · RÉUSSIR OU RATER', [
-    'GAGNER LE PLI QUI CONTIENT SA CARTE MISSION : LA MISSION EST RÉUSSIE.',
-    'SI UN AUTRE QUE SON PROPRIÉTAIRE LA REMPORTE, LA PLONGÉE EST RATÉE.',
-    'PLONGÉE RATÉE : ON REDISTRIBUE ET ON RETENTE LA MÊME PROFONDEUR, AVEC DE NOUVELLES MISSIONS.',
+  d.chapter('4 · Réussir ou rater', [
+    'Gagner le pli qui contient sa carte mission : la mission est réussie.',
+    'Si un autre que son propriétaire la remporte, la plongée est ratée.',
+    'Plongée ratée : on redistribue et on retente la même profondeur, avec de nouvelles missions.',
   ]);
   d.act(2, { type: 'play', card: 'B2' });
-  d.shot('MAX ENTAME LE LAGON 2. TU DOIS FOURNIR DU LAGON : TU POSES TON 9.', { focus: ['.ab-felt', '.ab-hand'], click: '.ab-hand [data-card="B9"]' });
+  d.shot('Max entame le lagon 2. Tu dois fournir du lagon : tu poses ton 9.', { click: hand('B9') });
   d.act(0, { type: 'play', card: 'B9' });
   d.act(1, { type: 'play', card: 'B7' });
-  d.shot('LÉA N’A QUE LE LAGON 7, ELLE DOIT LE FOURNIR. TON 9 REMPORTE LE PLI…', { focus: '.ab-felt', mark: '.ab-felt .card.win' });
-  d.shot('…ET AVEC LUI LE LAGON 7 : TA MISSION EST RÉUSSIE !', {
-    focus: '.ab-missions', mark: '.ab-mission[data-mission="B7"]', toast: 'MISSION LAGON 7 RÉUSSIE PAR TOI !',
-    fx: { burst: '.ab-mission[data-mission="B7"]', colors: BUBBLES, shape: 'bubble' },
-  });
-  d.shot('À TOI D’ENTAMER. TU JOUES TON SABLE 2 POUR LAISSER LÉA GAGNER SON SABLE 4.', { focus: ['.status', '.ab-hand'], click: '.ab-hand [data-card="Y2"]' });
+  d.shot('Léa n’a que le lagon 7, elle doit le fournir. Ton 9 remporte le pli…', { mark: WIN });
+  d.shot('… et avec lui le lagon 7 : ta mission est réussie !', { same: true, mark: mission('B7') });
+  d.shot('À toi d’entamer. Tu joues ton sable 2 pour laisser Léa gagner son sable 4.', { same: true, click: hand('Y2') });
   d.act(0, { type: 'play', card: 'Y2' });
   d.act(1, { type: 'play', card: 'Y4' });
   d.act(2, { type: 'play', card: 'Y8' });
-  d.shot('MAIS MAX DOIT FOURNIR DU SABLE, ET IL N’A QUE PLUS FORT : SON 8 PREND LE PLI.', { focus: '.ab-felt', mark: '.ab-felt .card.win', fx: 'shake' });
-  d.shot('LE SABLE 4 EST TOMBÉ CHEZ MAX ET NON CHEZ LÉA : PLONGÉE RATÉE !', { focus: '.ab-missions', mark: '.ab-mission[data-mission="Y4"]', fx: 'flash' });
-  d.shot('PAS DE PANIQUE : ON REDISTRIBUE ET ON RETENTE LES 200 M.', { same: true, focus: '.ab-end', click: '[data-next]' });
+  d.shot('Mais Max doit fournir du sable, et il n’a que plus fort : son 8 prend le pli.', { mark: WIN });
+  d.shot('Le sable 4 est tombé chez Max et non chez Léa : plongée ratée !', { same: true, mark: mission('Y4') });
+  d.shot('Pas de panique : on redistribue et on retente les 200 m.', { same: true, click: '[data-next]' });
   d.act(0, { type: 'next' });
-  d.shot('NOUVELLES MAINS, NOUVELLES MISSIONS : TENTATIVE 2, À LA MÊME PROFONDEUR.', {
-    focus: ['.g-head', '.ab-gauge'], mark: '.g-head .muted', toast: 'PLONGÉE VERS 200 M · TENTATIVE 2',
-  });
+  d.shot('Nouvelles mains, nouvelles missions : tentative 2, à la même profondeur.', { mark: '.manche' });
 
   // -------------------------------------------------------------------------
-  d.chapter('LES JETONS D’ORDRE', [
-    'DÈS 400 M, LES MISSIONS À JETON 1 PUIS 2 SE RÉUSSISSENT DANS CET ORDRE. LE JETON 3 ARRIVE À 1000 M.',
-    'DÈS 700 M, LE JETON Ω : CETTE MISSION DOIT ÊTRE LA TOUTE DERNIÈRE.',
-    'LES MISSIONS SANS JETON SE FONT QUAND ON VEUT.',
+  d.chapter('Les jetons d’ordre', [
+    'Dès 400 m, les missions à jeton 1 puis 2 se réussissent dans cet ordre. Le jeton 3 arrive à 1000 m.',
+    'Dès 700 m, le jeton Ω : cette mission doit être la toute dernière.',
+    'Les missions sans jeton se font quand on veut.',
   ]);
   d.start({ players: 3, options: { goal: 10 }, seed: 7 });
   rig(d.s, {
@@ -167,24 +154,20 @@ module.exports = (d) => {
     turn: 'p1',
     won: [4, 3, 3],
   });
-  d.shot('À 700 M, 4 MISSIONS. LES JETONS 1 ET 2 FIXENT L’ORDRE, Ω PASSE EN TOUT DERNIER.', { focus: '.ab-missions', mark: '.ab-token' });
-  d.shot('LA MISSION SANS JETON, LE SABLE 3, EST DÉJÀ FAITE : ELLE POUVAIT L’ÊTRE À TOUT MOMENT.', { focus: '.ab-missions', mark: '.ab-mission[data-mission="Y3"]' });
+  d.shot('À 700 m, 4 missions. Les jetons 1 et 2 fixent l’ordre, Ω passe en tout dernier.', { mark: '.mission .jeton-ordre' });
+  d.shot('La mission sans jeton, le sable 3, est déjà faite : elle pouvait l’être à tout moment.', { mark: mission('Y3') });
   d.act(1, { type: 'play', card: 'B4' });
   d.act(2, { type: 'play', card: 'R2' });
-  d.shot('LÉA ENTAME SON LAGON 4 (MISSION 2). TU N’AS PAS DE LAGON : TU TE DÉFAUSSES DE TON ALGUE 2.', {
-    focus: ['.ab-felt', '.ab-hand'], click: '.ab-hand [data-card="G2"]',
-  });
+  d.shot('Léa entame son lagon 4 (mission 2). Tu n’as pas de lagon : tu te défausses de ton algue 2.', { click: hand('G2') });
   d.act(0, { type: 'play', card: 'G2' });
-  d.shot('LÉA GAGNE BIEN SA MISSION 2… MAIS LA MISSION 1 N’EST PAS FAITE : PLONGÉE RATÉE !', {
-    focus: '.ab-missions', mark: ['.ab-mission[data-mission="B4"]', '.ab-mission[data-mission="R6"]'], fx: 'shake',
-  });
-  d.shot('IL FALLAIT D’ABORD QUE TU REMPORTES TON CORAIL 6, LA MISSION 1.', { focus: '.ab-end', mark: '.ab-end p' });
+  d.shot('Léa gagne bien sa mission 2… mais la mission 1 n’est pas faite : plongée ratée !', { mark: [mission('B4'), mission('R6')] });
+  d.shot('Il fallait d’abord que tu remportes ton corail 6, la mission 1.', { same: true, mark: '.fin-plongee p' });
 
   // -------------------------------------------------------------------------
-  d.chapter('LA FIN DE LA PARTIE', [
-    'PLONGÉE RÉUSSIE : ON DESCEND DE 100 M, AVEC PLUS DE MISSIONS.',
-    'MISSIONS : 1 À 100 M, 2 DE 200 À 300 M, 3 DE 400 À 600 M, 4 DE 700 À 900 M, 5 AU-DELÀ.',
-    'ATTEINDRE LA PROFONDEUR CHOISIE AU DÉPART (DE 500 À 2000 M) : TOUT L’ÉQUIPAGE GAGNE.',
+  d.chapter('La fin de la partie', [
+    'Plongée réussie : on descend de 100 m, avec plus de missions.',
+    'Missions : 1 à 100 m, 2 de 200 à 300 m, 3 de 400 à 600 m, 4 de 700 à 900 m, 5 au-delà.',
+    'Atteindre la profondeur choisie au départ (de 500 à 2000 m) : tout l’équipage gagne.',
   ]);
   d.start({ players: 3, options: { goal: 10 }, seed: 11 });
   rig(d.s, {
@@ -199,17 +182,17 @@ module.exports = (d) => {
     turn: 'p0',
     won: [5, 4, 3],
   });
-  d.shot('DERNIER PLI DE LA TENTATIVE 2 À 200 M. LÉA DOIT ENCORE GAGNER SON ALGUE 8.', { focus: ['.ab-missions', '.ab-felt'], mark: '.ab-mission[data-mission="G8"]' });
-  d.shot('TU JOUES TON ALGUE 2, TROP FAIBLE POUR LUI VOLER LE PLI.', { same: true, focus: ['.ab-felt', '.ab-hand'], click: '.ab-hand [data-card="G2"]' });
+  d.shot('Dernier pli de la tentative 2 à 200 m. Léa doit encore gagner son algue 8.', { mark: mission('G8') });
+  d.shot('Tu joues ton algue 2, trop faible pour lui voler le pli.', { same: true, click: hand('G2') });
   d.act(0, { type: 'play', card: 'G2' });
   d.act(1, { type: 'play', card: 'G8' });
   d.act(2, { type: 'play', card: 'G6' });
-  d.shot('L’ALGUE 8 DE LÉA L’EMPORTE : TOUTES LES MISSIONS SONT RÉUSSIES !', { focus: '.ab-end', mark: '.ab-end-title', fx: { rain: 'bubbles' } });
-  d.shot('CAP SUR 300 M : LE SOUS-MARIN DESCEND D’UN CRAN.', { same: true, focus: '.ab-end', click: '[data-next]' });
+  d.shot('L’algue 8 de Léa l’emporte : toutes les missions sont réussies !', { mark: '.fin-plongee' });
+  d.shot('Cap sur 300 m : le sous-marin descend d’un cran.', { same: true, click: '[data-next]' });
   d.act(0, { type: 'next' });
-  d.shot('PLUS ON DESCEND, PLUS IL Y A DE MISSIONS. L’EAU S’ASSOMBRIT…', { focus: '.ab-gauge', mark: '.ab-g-sub', toast: 'PLONGÉE VERS 300 M · TENTATIVE 1' });
+  d.shot('Plus on descend, plus il y a de missions. L’eau s’assombrit…', { mark: '[data-a="sous-marin"]' });
 
-  // la dernière plongée : 1000 M, il ne reste que la mission Ω
+  // la dernière plongée : 1000 m, il ne reste que la mission Ω
   rig(d.s, {
     depth: 10,
     dives: 14,
@@ -221,10 +204,10 @@ module.exports = (d) => {
     turn: 'p0',
     won: [4, 5, 3],
   });
-  d.shot('1000 M, DERNIER PLI DE LA DERNIÈRE PLONGÉE : IL NE RESTE QUE TA MISSION Ω.', { focus: '.ab-missions', mark: '.ab-mission[data-mission="G6"]' });
-  d.shot('TU ENTAMES TON ALGUE 6 : PERSONNE NE PEUT LA BATTRE.', { same: true, focus: ['.ab-felt', '.ab-hand'], click: '.ab-hand [data-card="G6"]' });
+  d.shot('1000 m, dernier pli de la dernière plongée : il ne reste que ta mission Ω.', { mark: mission('G6') });
+  d.shot('Tu entames ton algue 6 : personne ne peut la battre.', { same: true, click: hand('G6') });
   d.act(0, { type: 'play', card: 'G6' });
   d.act(1, { type: 'play', card: 'G2' });
   d.act(2, { type: 'play', card: 'G4' });
-  d.shot('MISSION Ω RÉUSSIE : LES ABYSSES SONT ATTEINTES. TOUT L’ÉQUIPAGE A GAGNÉ !', { focus: ['.ab-gauge', '.ab-missions'], mark: '.ab-g-sub', fx: 'confetti', ms: 5600 });
+  d.shot('Mission Ω réussie : les abysses sont atteintes. Tout l’équipage a gagné !', { mark: '[data-a="sous-marin"]', fx: 'confetti', ms: 5600 });
 };

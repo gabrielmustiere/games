@@ -1,6 +1,7 @@
 /* TAROT AFRICAIN — interface et accord avec la scène */
-import { el, button, swap, Hand } from '../../ui/components.js';
+import { el, button, swap } from '../../ui/components.js';
 import { inFront } from '../../engine/props/table.js';
+import { handDock } from '../common/handdock.js';
 import { present, score, cardName } from './present.js';
 import { TarotScene } from './scene.js';
 import { face, BACK } from './faces.js';
@@ -8,18 +9,8 @@ import { face, BACK } from './faces.js';
 export function create(c) {
   const scene = new TarotScene(c.place);
   let pending = false; // l'Excuse est choisie, on attend sa valeur
-  let last = null; let turnKey = null;
-  const head = el('div', { class: 'ardoise manche' });
-  const status = el('p', { class: 'statut', role: 'status', 'aria-live': 'polite' });
-  const controls = el('div', { class: 'commandes' });
-  const spoken = el('p', { class: 'pli-texte' }); // le pli en toutes lettres : petits écrans et lecteurs d'écran
-  const mine = el('div', { class: 'moi', 'aria-label': 'Ton jeu' });
-  const hand = new Hand({ onPlay: (n) => { if (n === 0) { pending = true; c.sfx.click(); paint(); controls.querySelector('button')?.focus(); } else { c.act({ type: 'play', card: n }); } } });
-  hand.root.classList.add('hand');
-  const dock = el('div', { class: 'dock' }, controls, spoken, status, el('div', { class: 'rang-main' }, mine, hand.root));
-  c.hud.append(head, dock);
-  const size = new ResizeObserver(() => { const small = c.hud.clientWidth < 700; const base = status.offsetHeight + hand.root.offsetHeight + (small ? mine.offsetHeight : 0); const h = c.hud.clientHeight; c.inset({ top: head.offsetTop + head.offsetHeight + 4, bottom: h < 480 ? base * 0.8 : small ? base + (h > 640 ? 70 : 0) : base * 0.86 }); });
-  for (const e of [c.hud, head, status, hand.root, mine]) size.observe(e);
+  const D = handDock(c, { onPlay: (n) => { if (n === 0) { pending = true; c.sfx.click(); paint(); controls.querySelector('button')?.focus(); } else { c.act({ type: 'play', card: n }); } } });
+  const { head, controls, spoken, mine, hand } = D;
 
   const lives = (n) => el('span', { class: 'vies', role: 'img', 'aria-label': `${n} vie${n > 1 ? 's' : ''}` }, n <= 6 ? Array.from({ length: n }, () => el('i', { class: 'perle' })) : [el('i', { class: 'perle' }), el('b', { text: `×${n}` })]);
   const tally = (p) => { const s = score(p); return s.bid == null ? el('span', { class: `plis ${s.tone}`, text: s.text }) : el('span', { class: `plis ${s.tone}`, 'aria-label': s.text }, 'Plis ', el('b', { text: String(s.won) }), ` / ${s.bid}`); };
@@ -28,8 +19,7 @@ export function create(c) {
     const v = c.view; if (v.turn !== c.me || v.phase !== 'play') pending = false;
     const m = present(v, { me: c.me, name: c.name, online: c.online, pending });
     head.replaceChildren(el('b', { class: 'titre', text: m.title }), el('span', { text: m.sub }), m.bids && el('span', { class: 'annonces', text: m.bids }));
-    if (status.textContent !== m.status) status.textContent = m.status;
-    status.classList.toggle('a-toi', m.myTurn);
+    D.setStatus(m.status, m.myTurn);
     const k = m.controls;
     swap(controls, !k ? [] : k.kind === 'bid' ? el('div', { class: 'panneau bid-pad' }, el('p', { text: k.forbidden == null ? 'Combien de plis ?' : `Combien de plis ? Tu parles en dernier : ${k.forbidden} est interdit.` }), el('div', { class: 'rang' }, k.choices.map(({ n, ok }) => button(String(n), () => c.act({ type: 'bid', bid: n }), { kind: 'laiton chiffre', 'data-bid': String(n), 'data-k': `bid${n}`, disabled: !ok, 'aria-label': ok ? `Annoncer ${n}` : `${n} : interdit` }))))
       : k.kind === 'results' ? results(k)
@@ -69,16 +59,13 @@ export function create(c) {
         }
       }
       for (const pid of bids) requestAnimationFrame(() => c.flash(pid)); // l'étiquette est remplie juste après
-      // à toi : un son, et le clavier arrive sur la bonne commande si rien d'autre n'a le focus
-      const key = `${v.round}:${v.phase}:${v.trick.length}:${v.turn}`;
-      if (m.myTurn && key !== turnKey) { if (!first) c.sfx.turn(); if (!c.demo && document.activeElement === document.body) (controls.querySelector('button:not(:disabled)') || hand.root.querySelector('button'))?.focus({ preventScroll: true }); }
-      turnKey = key; last = v; void last;
+      D.yourTurn(`${v.round}:${v.phase}:${v.trick.length}:${v.turn}`, m.myTurn, first);
     },
     tag(pid) {
       const v = c.view; const p = v.players.find((x) => x.id === pid);
       return [p.alive ? lives(Math.max(0, p.lives)) : null, tally(p), p.front != null && el('span', { class: 'front' }, 'Front : ', p.front === 0 ? 'Excuse' : el('b', { text: String(p.front) })), v.dealer === pid && v.phase !== 'over' && el('span', { class: 'donneur', text: 'Donneur' })];
     },
     recap: (v) => (v.results ? results({ rows: v.results, next: false }) : null),
-    dispose() { size.disconnect(); scene.dispose(); head.remove(); dock.remove(); },
+    dispose() { scene.dispose(); D.dispose(); },
   };
 }

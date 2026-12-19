@@ -3,6 +3,7 @@
      update(view, events, { first })  met la table et l'interface en accord avec l'état ; `first` : sans animation
      tag(pid)                         contenu de l'étiquette d'un joueur (éléments du DOM)
      recap(view)                      récapitulatif de fin de partie, facultatif
+     title(view)                      titre de fin de partie, facultatif (jeux d'équipe)
      dispose()
    c : { place, hud, me, view, seated, seats, name, look, online, act, sfx, toast, say, anchor, inset, demo } */
 import { Vector3 } from '../vendor/three.js';
@@ -76,7 +77,7 @@ export class Match {
     if (this.ended) return; this.ended = true;
     const winners = m.view.winners || []; const mine = winners.includes(this.me); const { c } = this;
     const names = winners.map((w) => (w === this.me ? 'Toi' : c.name(w)));
-    const title = mine ? (winners.length > 1 ? 'Victoire partagée !' : 'Victoire !') : winners.length === 1 ? `${names[0]} gagne` : winners.length ? 'Ils gagnent !' : 'Fin de partie';
+    const title = this.game.title?.(m.view) ?? (mine ? (winners.length > 1 ? 'Victoire partagée !' : 'Victoire !') : winners.length === 1 ? `${names[0]} gagne` : winners.length ? 'Ils gagnent !' : 'Fin de partie');
     const show = () => {
       if (!this.ended || this.gone) return;
       this.end = el('section', { class: 'panneau fin', tabindex: '-1', 'aria-label': 'Fin de partie' }, el('h1', { text: title }),

@@ -7,7 +7,7 @@
 const { defaultRng, shuffle, clampInt, assert, str } = require('./common');
 
 const COLORS = ['R', 'G', 'B', 'Y'];
-const COLOR_NAMES = { R: 'CORAIL', G: 'ALGUE', B: 'LAGON', Y: 'SABLE', S: 'SONAR' };
+const COLOR_NAMES = { R: 'Corail', G: 'Algue', B: 'Lagon', Y: 'Sable', S: 'Sonar' };
 const TOKENS = ['1', '2', '3']; // missions ordonnées ; 'O' = Ω, en tout dernier
 
 const meta = {
@@ -215,9 +215,9 @@ function resolveMissions(s, winner, events) {
 }
 
 function play(s, p, card, events) {
-  assert(s.phase === 'play', 'PAS LE MOMENT DE JOUER');
-  assert(s.turn === p.id, 'CE N’EST PAS TON TOUR');
-  assert(p.hand.includes(card), 'TU N’AS PAS CETTE CARTE');
+  assert(s.phase === 'play', 'Ce n’est pas le moment de jouer');
+  assert(s.turn === p.id, 'Ce n’est pas ton tour');
+  assert(p.hand.includes(card), 'Tu n’as pas cette carte');
   if (s.trickDone) {
     s.trick = [];
     s.trickDone = false;
@@ -225,7 +225,7 @@ function play(s, p, card, events) {
   }
   const lead = leadColor(s);
   if (lead && colorOf(card) !== lead) {
-    assert(!p.hand.some((c) => colorOf(c) === lead), `TU DOIS FOURNIR : ${COLOR_NAMES[lead]}`);
+    assert(!p.hand.some((c) => colorOf(c) === lead), `Tu dois fournir : ${COLOR_NAMES[lead].toLowerCase()}`);
   }
   p.hand = p.hand.filter((c) => c !== card);
   s.trick.push({ pid: p.id, card });
@@ -245,11 +245,11 @@ function play(s, p, card, events) {
 }
 
 function draft(s, p, card, events) {
-  assert(s.phase === 'draft', 'PAS LE MOMENT DE CHOISIR UNE MISSION');
-  assert(s.turn === p.id, 'CE N’EST PAS À TOI DE CHOISIR');
+  assert(s.phase === 'draft', 'Ce n’est pas le moment de choisir une mission');
+  assert(s.turn === p.id, 'Ce n’est pas à toi de choisir');
   const m = s.missions.find((x) => x.card === card);
-  assert(m, 'MISSION INCONNUE');
-  assert(!m.owner, 'MISSION DÉJÀ PRISE');
+  assert(m, 'Mission inconnue');
+  assert(!m.owner, 'Mission déjà prise');
   m.owner = p.id;
   events.push({ type: 'draft', pid: p.id, card });
   s.draftIdx++;
@@ -264,8 +264,8 @@ function draft(s, p, card, events) {
 
 function act(s, pid, a, rng = defaultRng, env = {}) {
   const me = byId(s, pid);
-  assert(me, 'TU NE JOUES PAS CETTE PARTIE');
-  assert(s.phase !== 'over', 'PARTIE TERMINÉE');
+  assert(me, 'Tu ne joues pas cette partie');
+  assert(s.phase !== 'over', 'La partie est terminée');
   const events = [];
 
   switch (a.type) {
@@ -278,15 +278,15 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
       return events;
 
     case 'comm': {
-      assert(s.phase === 'draft' || s.phase === 'play', 'PAS LE MOMENT');
-      assert(!me.commUsed, 'TU AS DÉJÀ COMMUNIQUÉ PENDANT CETTE PLONGÉE');
-      assert(!trickOpen(s), 'ATTENDS LA FIN DU PLI POUR COMMUNIQUER');
+      assert(s.phase === 'draft' || s.phase === 'play', 'Ce n’est pas le moment');
+      assert(!me.commUsed, 'Tu as déjà communiqué pendant cette plongée');
+      assert(!trickOpen(s), 'Attends la fin du pli pour communiquer');
       const card = str(a.card);
-      assert(me.hand.includes(card), 'TU N’AS PAS CETTE CARTE');
-      assert(colorOf(card) !== 'S', 'ON NE RÉVÈLE PAS UN SONAR');
+      assert(me.hand.includes(card), 'Tu n’as pas cette carte');
+      assert(colorOf(card) !== 'S', 'On ne révèle pas un sonar');
       const kind = commKind(me.hand, card);
-      assert(kind, 'CETTE CARTE N’EST NI TA PLUS HAUTE, NI TA PLUS BASSE, NI TA SEULE');
-      if (a.kind != null) assert(a.kind === kind, 'INDICATION FAUSSE : INTERDIT');
+      assert(kind, 'Cette carte n’est ni ta plus haute, ni ta plus basse, ni ta seule');
+      if (a.kind != null) assert(a.kind === kind, 'Indication fausse : interdit');
       me.commUsed = true;
       me.comm = { card, kind };
       events.push({ type: 'comm', pid, card, kind });
@@ -296,9 +296,9 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     case 'auto': {
       // faire jouer un équipier hors ligne : première mission libre, ou sa plus petite carte légale
       const target = byId(s, a.target);
-      assert(target, 'JOUEUR INCONNU');
-      assert(s.turn === target.id && (s.phase === 'draft' || s.phase === 'play'), 'CE N’EST PAS SON TOUR');
-      assert(env.online && !env.online(target.id), 'CE JOUEUR EST CONNECTÉ : LAISSE-LE JOUER');
+      assert(target, 'Joueur inconnu');
+      assert(s.turn === target.id && (s.phase === 'draft' || s.phase === 'play'), 'Ce n’est pas son tour');
+      assert(env.online && !env.online(target.id), 'Ce joueur est connecté : à lui de jouer');
       if (s.phase === 'draft') {
         draft(s, target, s.missions.find((m) => !m.owner).card, events);
       } else {
@@ -310,7 +310,7 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     }
 
     case 'next': {
-      assert(s.phase === 'end', 'LA PLONGÉE N’EST PAS FINIE');
+      assert(s.phase === 'end', 'La plongée n’est pas finie');
       if (s.result.ok) {
         s.depth++;
         s.attempt = 0;
@@ -321,7 +321,7 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     }
 
     default:
-      assert(false, 'ACTION INCONNUE');
+      assert(false, 'Action inconnue');
   }
   return events;
 }
