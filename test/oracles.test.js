@@ -57,14 +57,14 @@ test('oracles : changer de guilde, se proclamer oracle, conditions de départ', 
   oracles.act(s, 'a', { type: 'team', team: 'moon' });
   assert.equal(s.oracles.sun, 'c');
   assert.equal(s.oracles.moon, 'b');
-  refused(() => oracles.act(s, 'a', { type: 'go' }), /AU MOINS 2/);
+  refused(() => oracles.act(s, 'a', { type: 'go' }), /AU MOINS 2/i);
   oracles.act(s, 'd', { type: 'team', team: 'sun' });
   oracles.act(s, 'd', { type: 'oracle' });
   assert.equal(s.oracles.sun, 'd');
-  refused(() => oracles.act(s, 'd', { type: 'oracle' }), /DÉJÀ/);
+  refused(() => oracles.act(s, 'd', { type: 'oracle' }), /DÉJÀ/i);
   oracles.act(s, 'a', { type: 'go' });
   assert.equal(s.phase, 'clue');
-  refused(() => oracles.act(s, 'a', { type: 'team', team: 'sun' }), /DÉJÀ FORMÉES/);
+  refused(() => oracles.act(s, 'a', { type: 'team', team: 'sun' }), /DÉJÀ FORMÉES/i);
 });
 
 test('oracles : la clé n’est visible que des oracles (et de tous en fin de partie)', () => {
@@ -96,14 +96,14 @@ test('oracles : indice refusé s’il touche un mot de la grille', () => {
   s.words[1] = 'ŒUF';
   const o = oracleOf(s);
   const g = guesser(s);
-  refused(() => oracles.act(s, g, { type: 'clue', word: 'MER', count: 1 }), /ORACLE/);
-  refused(() => oracles.act(s, o, { type: 'clue', word: 'chateau', count: 1 }), /GRILLE/);
-  refused(() => oracles.act(s, o, { type: 'clue', word: 'CHÂTEAUX', count: 1 }), /PROCHE/);
-  refused(() => oracles.act(s, o, { type: 'clue', word: 'OEUFS', count: 1 }), /PROCHE/);
-  refused(() => oracles.act(s, o, { type: 'clue', word: 'DEUX MOTS', count: 1 }), /UN SEUL MOT/);
-  refused(() => oracles.act(s, o, { type: 'clue', word: '', count: 1 }), /INDICE/);
-  refused(() => oracles.act(s, o, { type: 'clue', word: 'MER', count: 12 }), /NOMBRE/);
-  refused(() => oracles.act(s, s.oracles[s.turn === 'sun' ? 'moon' : 'sun'], { type: 'clue', word: 'MER', count: 1 }), /TOUR/);
+  refused(() => oracles.act(s, g, { type: 'clue', word: 'MER', count: 1 }), /ORACLE/i);
+  refused(() => oracles.act(s, o, { type: 'clue', word: 'chateau', count: 1 }), /GRILLE/i);
+  refused(() => oracles.act(s, o, { type: 'clue', word: 'CHÂTEAUX', count: 1 }), /PROCHE/i);
+  refused(() => oracles.act(s, o, { type: 'clue', word: 'OEUFS', count: 1 }), /PROCHE/i);
+  refused(() => oracles.act(s, o, { type: 'clue', word: 'DEUX MOTS', count: 1 }), /UN SEUL MOT/i);
+  refused(() => oracles.act(s, o, { type: 'clue', word: '', count: 1 }), /INDICE/i);
+  refused(() => oracles.act(s, o, { type: 'clue', word: 'MER', count: 12 }), /NOMBRE/i);
+  refused(() => oracles.act(s, s.oracles[s.turn === 'sun' ? 'moon' : 'sun'], { type: 'clue', word: 'MER', count: 1 }), /TOUR/i);
   // un mot déjà révélé redevient utilisable
   s.revealed[0] = { pid: g, team: s.turn };
   oracles.act(s, o, { type: 'clue', word: 'château', count: 2 });
@@ -118,9 +118,9 @@ test('oracles : pointer puis révéler, seuls les mages de la guilde active', ()
   oracles.act(s, oracleOf(s), { type: 'clue', word: 'TRUC', count: 2 });
   const [i, j] = idx(s, team);
   const enemyGuesser = team === 'sun' ? 'd' : 'c';
-  refused(() => oracles.act(s, enemyGuesser, { type: 'point', i }), /TOUR/);
-  refused(() => oracles.act(s, oracleOf(s), { type: 'point', i }), /ORACLE/);
-  refused(() => oracles.act(s, guesser(s), { type: 'pass' }), /AU MOINS UN/);
+  refused(() => oracles.act(s, enemyGuesser, { type: 'point', i }), /TOUR/i);
+  refused(() => oracles.act(s, oracleOf(s), { type: 'point', i }), /ORACLE/i);
+  refused(() => oracles.act(s, guesser(s), { type: 'pass' }), /AU MOINS UN/i);
   oracles.act(s, guesser(s), { type: 'point', i });
   assert.deepEqual(oracles.view(s, enemyGuesser).pointed, { i, pid: guesser(s) });
   assert.equal(s.revealed[i], null);
@@ -129,7 +129,7 @@ test('oracles : pointer puis révéler, seuls les mages de la guilde active', ()
   assert.equal(s.pointed.i, j);
   oracles.act(s, guesser(s), { type: 'point', i: j });
   assert.ok(s.revealed[j]);
-  refused(() => oracles.act(s, guesser(s), { type: 'point', i: j }), /DÉJÀ/);
+  refused(() => oracles.act(s, guesser(s), { type: 'point', i: j }), /DÉJÀ/i);
   assert.equal(s.turn, team);
   assert.equal(s.log[0].found, 1);
   // on peut passer après un mot
@@ -189,7 +189,7 @@ test('oracles : le mot maudit fait perdre la guilde active', () => {
   assert.deepEqual(over.winners.sort(), s.players.filter((p) => p.team === foe).map((p) => p.id).sort());
   assert.ok(oracles.isOver(s));
   assert.ok(oracles.view(s, 'c').key, 'toute la clé est montrée en fin de partie');
-  refused(() => oracles.act(s, 'a', { type: 'pass' }), /TERMINÉE/);
+  refused(() => oracles.act(s, 'a', { type: 'pass' }), /TERMINÉE/i);
 });
 
 test('oracles : révéler la dernière rune adverse fait gagner l’adversaire', () => {
@@ -221,7 +221,7 @@ test('oracles : un oracle absent est remplacé par un mage connecté', () => {
   const team = s.turn;
   const o = s.oracles[team];
   const env = (offline) => ({ online: (id) => !offline.includes(id) });
-  refused(() => oracles.act(s, 'b', { type: 'replace', team }, undefined, env([])), /CONNECTÉ/);
+  refused(() => oracles.act(s, 'b', { type: 'replace', team }, undefined, env([])), /CONNECTÉ/i);
   const mates = s.players.filter((p) => p.team === team && p.id !== o).map((p) => p.id);
   oracles.act(s, 'b', { type: 'replace', team }, undefined, env([o, mates[0]]));
   assert.equal(s.oracles[team], mates[1]);
@@ -234,7 +234,7 @@ test('oracles : si tous les mages actifs sont absents, n’importe qui peut pass
   oracles.act(s, oracleOf(s), { type: 'clue', word: 'TRUC', count: 1 });
   const g = guesser(s);
   const foe = team === 'sun' ? 'd' : 'c';
-  refused(() => oracles.act(s, foe, { type: 'pass' }, undefined, { online: () => true }), /TOUR/);
+  refused(() => oracles.act(s, foe, { type: 'pass' }, undefined, { online: () => true }), /TOUR/i);
   oracles.act(s, foe, { type: 'pass' }, undefined, { online: (id) => id !== g });
   assert.notEqual(s.turn, team);
 });
@@ -252,7 +252,7 @@ test('oracles : remplacer l’oracle absent fait voir la clé, et on ne devine p
   assert.equal(s.oracles.sun, 'a');
   oracles.act(s, 'a', { type: 'clue', word: 'ZZTOP', count: 1 });
   // c a vu la clé : il ne peut plus pointer, et la vue le signale
-  refused(() => oracles.act(s, 'c', { type: 'point', i: idx(s, 'sun')[0] }), /VU LA CLÉ/);
+  refused(() => oracles.act(s, 'c', { type: 'point', i: idx(s, 'sun')[0] }), /VU LA CLÉ/i);
   assert.equal(oracles.view(s, 'c').players.find((p) => p.id === 'c').seer, true);
   // plus aucun mage capable de deviner chez SOLEIL : n'importe qui peut passer la main
   oracles.act(s, 'b', { type: 'pass' });

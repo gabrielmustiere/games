@@ -2,7 +2,7 @@
 
 À lire en premier pour reprendre le chantier sans contexte. Direction artistique et mode d'emploi du moteur : `ART_DIRECTION.md`.
 
-**Phase en cours : 3.** Les PR s'empilent : socle (n° 2) → coque (n° 3) → Tarot (n° 4) → Yams (n° 5) → Abysses (n° 6) → 8 américain (n° 7) → Minimax (n° 8) → Surchauffe (n° 9) → Dés menteurs (n° 10) → Néon (n° 11) → Palette (n° 12) → Complot (n° 13) → Mutinerie → … Tarot validé par Gabriel (« reprends »), les autres jeux s'enchaînent, une PR par jeu.
+**Phase en cours : 3.** Les PR s'empilent : socle (n° 2) → coque (n° 3) → Tarot (n° 4) → Yams (n° 5) → Abysses (n° 6) → 8 américain (n° 7) → Minimax (n° 8) → Surchauffe (n° 9) → Dés menteurs (n° 10) → Néon (n° 11) → Palette (n° 12) → Complot (n° 13) → Mutinerie (n° 14) → Oracles → … Tarot validé par Gabriel (« reprends »), les autres jeux s'enchaînent, une PR par jeu.
 
 Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps réel, ni au modèle de données. Chaque phase se termine par un arrêt et un « go » de Gabriel.
 
@@ -66,11 +66,16 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
   - le rôle s'affiche une fois, puis reste caché jusqu'à ce qu'on le demande ; un test vérifie qu'aucun rôle ne fuit ;
   - les cartes d'une expédition se mélangent puis se retournent sur la table ; l'interface attend ce moment pour donner le résultat ;
   - journal de bord avec tous les votes ; `games/common/portrait.js` partagé avec Complot.
+- **Phase 3, Oracles** :
+  - 25 tablettes sur la table, doublées d'une grille de boutons toujours lisible (cinq colonnes, même sur téléphone) ; jeton de guilde devant chacun, boule de cristal devant les oracles ;
+  - une couleur et un emblème par camp ; la clé ne s'affiche que si le serveur la donne, un test le vérifie ;
+  - l'indice est jugé pendant la saisie, comme le fera le serveur (comparé sur des milliers de mots) ; le champ n'est jamais vidé par un coup des autres ;
+  - `tools/play.mjs` : un coup sans effet dit maintenant pourquoi (statut, élément actif, messages).
 
 ## Reste à faire
 
 - **Phase 3** — une PR par écran ou par jeu, dans cet ordre :
-  1. Oracles, Fréquence.
+  1. Fréquence.
   2. Polish et suppression complète de l'ancien style.
 
 ## Décisions prises
@@ -89,7 +94,7 @@ Règle d'or : ne toucher ni à la logique de jeu, ni aux règles, ni au temps r�
 ## Points ouverts
 
 - **Textes en capitales** : restent à réécrire, jeu par jeu, les messages d'erreur de `games/*.js` et les légendes des démos.
-- **Règles en vidéo** : les démos des 2 jeux restants visent les sélecteurs de l'ancienne interface ; à réécrire avec chaque jeu. Le cadrage (`focus`, `zoom`) ne sert plus.
+- **Règles en vidéo** : la démo du jeu restant vise les sélecteurs de l'ancienne interface ; à réécrire avec chaque jeu. Le cadrage (`focus`, `zoom`) ne sert plus.
 - **Tarot, joueur absent** : comme avant la refonte, rien ne permet de jouer à sa place ; la partie attend ou s'abandonne. Le changer toucherait aux règles.
 - `test/symbols.test.js` vérifie Press Start 2P : à supprimer avec l'ancien style.
 
@@ -156,6 +161,10 @@ L'accueil actuel varie de 43 à 49 fps sur mobile bridé selon les passages. Le 
 | Mutinerie (phase 3) | JS gzip | CSS gzip | fps desktop | fps mobile ÷4 | Image, GPU compris |
 |---|---|---|---|---|---|
 | Partie à 5 | 230 Ko | 11 Ko | 60 | 60 | 2,4 ms desktop, 2,9 ms mobile |
+
+| Oracles (phase 3) | JS gzip | CSS gzip | fps desktop | fps mobile ÷4 | Image, GPU compris |
+|---|---|---|---|---|---|
+| Partie à 4 | 225 Ko | 11 Ko | 60 | 60 | 2,2 ms desktop, 2,4 ms mobile |
 
 ## Commandes
 

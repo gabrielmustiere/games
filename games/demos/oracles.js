@@ -1,5 +1,5 @@
-// Règles en vidéo d'ORACLES : une vraie partie à 4 (2 par guilde), grimoire truqué pour montrer chaque règle.
-// TOI et MAX : guilde du Soleil (MAX est l'oracle). LÉA et ZOÉ : guilde de la Lune (LÉA est l'oracle).
+// Règles en vidéo d'Oracles : une vraie partie à 4 (2 par guilde), grimoire truqué pour montrer chaque règle.
+// Toi et Max : guilde du Soleil (Max est l'oracle). Léa et Zoé : guilde de la Lune (Léa est l'oracle).
 
 // Le grimoire : 9 runes du Soleil (qui commence), 8 de la Lune, 7 neutres, 1 mot maudit
 const GRID = [
@@ -11,7 +11,7 @@ const GRID = [
 ];
 const at = (w) => GRID.findIndex(([x]) => x === w);
 
-// Partie truquée : guildes formées, MAX oracle du Soleil, le Soleil commence
+// Partie truquée : guildes formées, Max oracle du Soleil, le Soleil commence
 function setup(d) {
   d.start({ players: 4, seed: 3 });
   d.s.words = GRID.map(([w]) => w);
@@ -21,7 +21,7 @@ function setup(d) {
   d.act(0, { type: 'go' });
 }
 
-// Le début de la partie, jusqu'à l'indice « FEU » et la rune VOLCAN
+// Le début de la partie, jusqu'à l'indice « Feu » et la rune Volcan
 function untilFire(d) {
   d.act(2, { type: 'clue', word: 'OCÉAN', count: 2 });
   for (const w of ['VAGUE', 'PHARE', 'PIRATE']) { d.act(0, { type: 'point', i: at(w) }); d.act(0, { type: 'point', i: at(w) }); }
@@ -32,148 +32,129 @@ function untilFire(d) {
   d.act(0, { type: 'point', i: at('VOLCAN') });
 }
 
-const W = (w) => `.or-word[data-i="${at(w)}"]`;
-const SUN = ['#ffc35a', '#fff0b8', '#f08a4b'];
-const MOON = ['#7fdcf0', '#d4ecf8', '#4a86c4'];
+const W = (w) => `.mot[data-i="${at(w)}"]`;
+const guild = (g, more = '') => `.guilde.${g}${more}`;
+const left = (g) => `[data-reste="${g}"]`;
+const [GRID_BOX, CLUE, FIELD, SEND, PASS, POINTED] = ['.grille-mots', '.indice', '#indice', '[data-send]', '[data-pass]', '.mot.pointe'];
 
 module.exports = (d) => {
   // -------------------------------------------------------------------------
   setup(d);
-  d.chapter('LE BUT DU JEU', [
-    'DEUX GUILDES DE MAGES S’AFFRONTENT : LE SOLEIL ET LA LUNE.',
-    'LE GRIMOIRE COMPTE 25 MOTS. CHAQUE GUILDE DOIT Y RETROUVER SES RUNES CACHÉES.',
-    'LA PREMIÈRE GUILDE QUI A RÉVÉLÉ TOUTES SES RUNES GAGNE… SI ELLE ÉVITE LE MOT MAUDIT.',
+  d.chapter('Le but du jeu', [
+    'Deux guildes de mages s’affrontent : le Soleil et la Lune.',
+    'Le grimoire compte 25 mots. Chaque guilde doit y retrouver ses runes cachées.',
+    'La première guilde qui a révélé toutes ses runes gagne… si elle évite le mot maudit.',
   ]);
-  d.shot('ORACLES : DEUX GUILDES DE MAGES, UN GRIMOIRE DE 25 MOTS. DE 4 À 10 JOUEURS.', { ms: 3600 });
-  d.shot('TOI, TU ES MAGE DU SOLEIL AVEC MAX. LÉA ET ZOÉ FORMENT LA GUILDE DE LA LUNE.', { focus: '.or-guilds', mark: ['.or-guild.g-sun li[data-pid="p0"]', '.or-guild.g-sun li[data-pid="p2"]'] });
-  d.shot('CES 25 TABLETTES CACHENT 9 RUNES DU SOLEIL, 8 DE LA LUNE, 7 MOTS NEUTRES ET 1 MOT MAUDIT.', { focus: '.or-board', ms: 4600 });
-  d.shot('LE SOLEIL COMMENCE : IL A UNE RUNE DE PLUS À TROUVER. LE COMPTE DES RUNES EST ICI.', { focus: '.g-head', mark: '.or-score' });
+  d.shot('Oracles : deux guildes de mages, un grimoire de 25 mots. De 4 à 10 joueurs.', { ms: 3600 });
+  d.shot('Toi, tu es mage du Soleil avec Max. Léa et Zoé forment la guilde de la Lune.', { mark: ['.moi .rang-guilde', '.etiquette-joueur .rang-guilde'] });
+  d.shot('Ces 25 tablettes cachent 9 runes du Soleil, 8 de la Lune, 7 mots neutres et 1 mot maudit.', { mark: GRID_BOX, ms: 4600 });
+  d.shot('Le Soleil commence : il a une rune de plus à trouver. Le compte des runes est ici.', { mark: '.runes' });
 
   // -------------------------------------------------------------------------
-  d.chapter('LA MISE EN PLACE', [
-    'ON SE RÉPARTIT EN DEUX GUILDES D’AU MOINS 2 JOUEURS.',
-    'CHAQUE GUILDE A UN ORACLE : LUI SEUL VERRA LA CLÉ DU GRIMOIRE.',
-    'LES AUTRES SONT SES MAGES : ILS DEVINENT À PARTIR DE SES INDICES.',
+  d.chapter('La mise en place', [
+    'On se répartit en deux guildes d’au moins 2 joueurs.',
+    'Chaque guilde a un oracle : lui seul verra la clé du grimoire.',
+    'Les autres sont ses mages : ils devinent à partir de ses indices.',
   ]);
   d.start({ players: 4, seed: 3 });
-  d.shot('AVANT DE JOUER, ON FORME LES GUILDES : CHACUN PEUT REJOINDRE LE SOLEIL OU LA LUNE.', { focus: '.or-guilds', mark: '[data-team="moon"]' });
-  d.shot('AU DÉPART, LE PREMIER JOUEUR DE CHAQUE GUILDE EST SON ORACLE. ICI, C’EST TOI.', { focus: '.or-guild.g-sun', mark: '.or-guild.g-sun .is-oracle' });
-  d.shot('MAX VEUT ÊTRE L’ORACLE DU SOLEIL : IL CLIQUE SUR « DEVENIR ORACLE ».', { as: 2, focus: '.or-guild.g-sun', click: '[data-oracle]' });
+  d.shot('Avant de jouer, on forme les guildes : chacun peut rejoindre le Soleil ou la Lune.', { mark: '[data-team="moon"]' });
+  d.shot('Au départ, le premier joueur de chaque guilde est son oracle. Ici, c’est toi.', { mark: guild('sun', ' .oracle') });
+  d.shot('Max veut être l’oracle du Soleil : il clique sur « Devenir oracle ».', { as: 2, click: '[data-oracle]' });
   d.act(2, { type: 'oracle' });
-  d.shot('MAX EST L’ORACLE DU SOLEIL, LÉA CELUI DE LA LUNE. TOI ET ZOÉ ÊTES LES MAGES.', {
-    focus: '.or-guilds', mark: ['.or-guild.g-sun .is-oracle', '.or-guild.g-moon .is-oracle'],
-  });
-  d.shot('LES DEUX GUILDES SONT PRÊTES : C’EST PARTI !', { focus: ['.or-lobby', '.status'], click: '[data-go]' });
+  d.shot('Max est l’oracle du Soleil, Léa celui de la Lune. Toi et Zoé êtes les mages.', { mark: [guild('sun', ' .oracle'), guild('moon', ' .oracle')] });
+  d.shot('Les deux guildes sont prêtes : c’est parti !', { click: '[data-go]' });
 
   // -------------------------------------------------------------------------
   setup(d);
-  d.chapter('1 · L’ORACLE DONNE UN INDICE', [
-    'SEUL L’ORACLE VOIT LA CLÉ : À QUI APPARTIENT CHAQUE MOT.',
-    'IL DONNE UN INDICE : UN SEUL MOT, PLUS LE NOMBRE DE MOTS VISÉS (0 À 9 OU ∞).',
-    'INTERDIT : UN MOT DE LA GRILLE, UN MOT QUI EN CONTIENT UN, OU QUI Y EST CONTENU.',
-    'L’ORACLE NE DIT RIEN D’AUTRE : NI GESTE, NI MIMIQUE !',
+  d.chapter('1 · L’oracle donne un indice', [
+    'Seul l’oracle voit la clé : à qui appartient chaque mot.',
+    'Il donne un indice : un seul mot, plus le nombre de mots visés (0 à 9 ou ∞).',
+    'Interdit : un mot de la grille, un mot qui en contient un, ou qui y est contenu.',
+    'L’oracle ne dit rien d’autre : ni geste, ni mimique !',
   ]);
-  d.shot('VOICI L’ÉCRAN DE MAX, L’ORACLE DU SOLEIL : IL VOIT LA COULEUR ET LE SIGNE DE CHAQUE TABLETTE.', { as: 2, focus: '.or-board', ms: 4600 });
-  d.shot('SOLEIL, CROISSANT DE LUNE, PIERRE NEUTRE : SES RUNES À LUI PORTENT LE SOLEIL.', {
-    as: 2, focus: ['.or-board', '.or-legend'], mark: [W('VAGUE'), W('PHARE'), W('PIRATE'), W('CHÂTEAU')],
-  });
-  d.shot('ET LE CRÂNE : LE MOT MAUDIT. LA GUILDE QUI LE RÉVÈLE PERD AUSSITÔT.', { as: 2, focus: '.or-board', mark: '.or-word.k-curse' });
-  d.shot('MAX VEUT FAIRE DEVINER VAGUE ET PHARE. IL ESSAIE « PHARES »… REFUSÉ, TROP PROCHE DE PHARE !', {
-    as: 2, focus: '.or-form', type: ['#or-clue', 'PHARES'], ms: 5200,
-  });
-  d.shot('IL ÉCRIT PLUTÔT « OCÉAN » : CE MOT N’EST PAS DANS LA GRILLE.', { as: 2, same: true, focus: '.or-form', type: ['#or-clue', 'OCÉAN'] });
-  d.shot('IL VISE 2 MOTS : IL CHOISIT LE NOMBRE 2.', { as: 2, same: true, focus: '.or-form', click: '[data-count="2"]' });
-  d.shot('ET IL ENVOIE SON INDICE.', { as: 2, same: true, focus: '.or-form', click: '[data-send]', ms: 2600 });
+  d.shot('Voici l’écran de Max, l’oracle du Soleil : il voit la couleur et le signe de chaque tablette.', { as: 2, mark: GRID_BOX, ms: 4600 });
+  d.shot('Soleil, croissant de lune, pierre neutre : ses runes à lui portent le soleil.', { as: 2, mark: [W('VAGUE'), W('PHARE'), W('PIRATE'), W('CHÂTEAU')] });
+  d.shot('Et le crâne : le mot maudit. La guilde qui le révèle perd aussitôt.', { as: 2, mark: '.mot.cle.curse' });
+  d.shot('Max veut faire deviner Vague et Phare. Il essaie « Phares »… Refusé, trop proche de Phare !', { as: 2, type: [FIELD, 'Phares'], ms: 5200 });
+  d.shot('Il écrit plutôt « Océan » : ce mot n’est pas dans la grille.', { as: 2, same: true, type: [FIELD, 'Océan'] });
+  d.shot('Il vise 2 mots : il choisit le nombre 2.', { as: 2, same: true, click: '[data-count="2"]' });
+  d.shot('Et il envoie son indice.', { as: 2, same: true, click: SEND, ms: 2600 });
   d.act(2, { type: 'clue', word: 'OCÉAN', count: 2 });
-  d.shot('TOUT LE MONDE LIT L’INDICE SUR LE PHYLACTÈRE : « OCÉAN », 2 MOTS.', {
-    focus: ['.or-clue', '.status'], toast: 'SOLEIL : « OCÉAN » 2', fx: { burst: '.or-clue', colors: SUN, shape: 'star' },
-  });
+  d.shot('Tout le monde lit l’indice : « Océan », 2 mots.', { mark: CLUE, toast: 'Soleil : « Océan », 2' });
 
   // -------------------------------------------------------------------------
-  d.chapter('2 · POINTER, PUIS RÉVÉLER', [
-    'LES MAGES DE LA GUILDE EN TRAIN DE JOUER CHERCHENT LES MOTS DE L’INDICE.',
-    'UN CLIC POINTE UN MOT : TOUTE LA GUILDE LE VOIT. UN SECOND CLIC LE RÉVÈLE.',
-    'UNE RUNE DE TA GUILDE : BRAVO, TU PEUX CONTINUER À DEVINER.',
+  d.chapter('2 · Pointer, puis révéler', [
+    'Les mages de la guilde en train de jouer cherchent les mots de l’indice.',
+    'Un clic pointe un mot : toute la guilde le voit. Un second clic le révèle.',
+    'Une rune de ta guilde : bravo, tu peux continuer à deviner.',
   ]);
-  d.shot('À TOI ! « OCÉAN »… LA VAGUE, ÉVIDEMMENT. TU CLIQUES DESSUS POUR LA POINTER.', { focus: ['.or-clue', '.or-board'], click: W('VAGUE') });
+  d.shot('À toi ! « Océan »… La vague, évidemment. Tu cliques dessus pour la pointer.', { click: W('VAGUE') });
   d.act(0, { type: 'point', i: at('VAGUE') });
-  d.shot('TON AVATAR MARQUE LE MOT POINTÉ : TA GUILDE VOIT TON CHOIX AVANT QUE TU NE LE RÉVÈLES.', { focus: '.or-board', mark: '.or-word.pointed' });
-  d.shot('TU RECLIQUES SUR VAGUE POUR LA RÉVÉLER.', { same: true, focus: '.or-board', click: W('VAGUE'), ms: 2600 });
+  d.shot('Ton portrait marque le mot pointé : ta guilde voit ton choix avant que tu ne le révèles.', { mark: POINTED });
+  d.shot('Tu recliques sur Vague pour la révéler.', { same: true, click: W('VAGUE'), ms: 2600 });
   d.act(0, { type: 'point', i: at('VAGUE') });
-  d.shot('LA TABLETTE SE RETOURNE : UNE RUNE DU SOLEIL ! TA GUILDE PEUT CONTINUER.', {
-    focus: '.or-board', mark: W('VAGUE'), fx: { burst: W('VAGUE'), colors: SUN, shape: 'star' }, toast: 'VAGUE : RUNE DU SOLEIL !',
-  });
-  d.shot('LE SOLEIL N’A PLUS QUE 8 RUNES À TROUVER.', { focus: ['.g-head', '.or-guild.g-sun'], mark: ['.or-sc.g-sun', '.or-guild.g-sun .or-pips'] });
-  d.shot('UN PHARE, AU BORD DE L’OCÉAN : TU LE POINTES…', { focus: '.or-board', click: W('PHARE') });
+  d.shot('La tablette se retourne : une rune du Soleil ! Ta guilde peut continuer.', { mark: W('VAGUE'), toast: 'Vague : rune du Soleil' });
+  d.shot('Le Soleil n’a plus que 8 runes à trouver.', { mark: left('sun') });
+  d.shot('Un phare, au bord de l’océan : tu le pointes…', { click: W('PHARE') });
   d.act(0, { type: 'point', i: at('PHARE') });
-  d.shot('…ET TU LE RÉVÈLES.', { same: true, focus: '.or-board', click: W('PHARE'), ms: 2400 });
+  d.shot('… et tu le révèles.', { same: true, click: W('PHARE'), ms: 2400 });
   d.act(0, { type: 'point', i: at('PHARE') });
-  d.shot('DEUXIÈME RUNE DU SOLEIL : LES DEUX MOTS DE L’INDICE SONT TROUVÉS.', {
-    focus: '.or-board', mark: W('PHARE'), fx: { burst: W('PHARE'), colors: SUN, shape: 'star' },
-  });
+  d.shot('Deuxième rune du Soleil : les deux mots de l’indice sont trouvés.', { mark: W('PHARE') });
 
   // -------------------------------------------------------------------------
-  d.chapter('3 · ESSAIS, ERREURS ET PASSE', [
-    'LA GUILDE A DROIT À NOMBRE + 1 ESSAIS : POUR UN INDICE 2, 3 ESSAIS AU PLUS. AVEC 0 OU ∞ : ILLIMITÉ.',
-    'MOT NEUTRE : LE TOUR S’ARRÊTE.',
-    'RUNE ADVERSE : LE TOUR S’ARRÊTE, ET LA RUNE COMPTE POUR L’AUTRE GUILDE.',
-    'ON PEUT PASSER LA MAIN DÈS QU’UN MOT A ÉTÉ RÉVÉLÉ.',
+  d.chapter('3 · Essais, erreurs et passe', [
+    'La guilde a droit à nombre + 1 essais : pour un indice 2, 3 essais au plus. Avec 0 ou ∞ : illimité.',
+    'Mot neutre : le tour s’arrête.',
+    'Rune adverse : le tour s’arrête, et la rune compte pour l’autre guilde.',
+    'On peut passer la main dès qu’un mot a été révélé.',
   ]);
-  d.shot('INDICE 2, DONC 3 ESSAIS : IL T’EN RESTE UN. TU PEUX TENTER TA CHANCE… OU PASSER LA MAIN.', {
-    focus: ['.or-clue', '.status', '[data-pass]'], mark: ['.or-clue-meta', '[data-pass]'], ms: 5000,
-  });
-  d.shot('TU TENTES TA CHANCE AVEC PIRATE, TOUJOURS POUR L’OCÉAN…', { focus: '.or-board', click: W('PIRATE') });
+  d.shot('Indice 2, donc 3 essais : il t’en reste un. Tu peux tenter ta chance… ou passer la main.', { mark: ['.essais', PASS], ms: 5000 });
+  d.shot('Tu tentes ta chance avec Pirate, toujours pour l’océan…', { click: W('PIRATE') });
   d.act(0, { type: 'point', i: at('PIRATE') });
-  d.shot('…ET TU LE RÉVÈLES.', { same: true, focus: '.or-board', click: W('PIRATE'), ms: 2400 });
+  d.shot('… et tu le révèles.', { same: true, click: W('PIRATE'), ms: 2400 });
   d.act(0, { type: 'point', i: at('PIRATE') });
-  d.shot('RATÉ : UNE RUNE DE LA LUNE ! ELLE COMPTE POUR L’ADVERSAIRE, ET TON TOUR S’ARRÊTE.', {
-    focus: '.or-board', mark: W('PIRATE'), fx: 'shake', toast: 'PIRATE : RUNE DE LA LUNE !',
-  });
-  d.shot('LA LUNE A UNE RUNE DE MOINS À TROUVER, SANS RIEN AVOIR FAIT.', { focus: '.g-head', mark: '.or-sc.g-moon' });
+  d.shot('Raté : une rune de la Lune ! Elle compte pour l’adversaire, et ton tour s’arrête.', { mark: W('PIRATE'), toast: 'Pirate : rune de la Lune' });
+  d.shot('La Lune a une rune de moins à trouver, sans rien avoir fait.', { mark: left('moon') });
   d.act(1, { type: 'clue', word: 'CIEL', count: 3 });
-  d.shot('AU TOUR DE LA LUNE. LÉA, SON ORACLE, DONNE « CIEL » 3.', { focus: ['.or-clue', '.or-guild.g-moon'], fx: { burst: '.or-clue', colors: MOON, shape: 'star' } });
+  d.shot('Au tour de la Lune. Léa, son oracle, donne « Ciel », 3.', { mark: CLUE });
   d.act(3, { type: 'point', i: at('ÉTOILE') });
   d.act(3, { type: 'point', i: at('ÉTOILE') });
   d.act(3, { type: 'point', i: at('CHÂTEAU') });
-  d.shot('ZOÉ A TROUVÉ ÉTOILE. ELLE POINTE MAINTENANT CHÂTEAU : « UN CHÂTEAU DANS LE CIEL » ?', { focus: '.or-board', mark: ['.or-word.pointed', W('ÉTOILE')] });
+  d.shot('Zoé a trouvé Étoile. Elle pointe maintenant Château : « un château dans le ciel » ?', { mark: [POINTED, W('ÉTOILE')] });
   d.act(3, { type: 'point', i: at('CHÂTEAU') });
-  d.shot('MOT NEUTRE : UNE PIERRE FISSURÉE. RIEN DE GAGNÉ, ET LE TOUR DE LA LUNE S’ARRÊTE LÀ.', {
-    focus: '.or-board', mark: W('CHÂTEAU'), fx: { burst: W('CHÂTEAU'), colors: ['#7a6e9e', '#b4a8d0'], shape: 'smoke' },
-  });
+  d.shot('Mot neutre : rien de gagné, et le tour de la Lune s’arrête là.', { mark: W('CHÂTEAU') });
   d.act(2, { type: 'clue', word: 'FEU', count: 2 });
   d.act(0, { type: 'point', i: at('VOLCAN') });
   d.act(0, { type: 'point', i: at('VOLCAN') });
-  d.shot('MAX DONNE « FEU » 2. TU RÉVÈLES VOLCAN : RUNE DU SOLEIL.', { focus: ['.or-clue', '.or-board'], mark: W('VOLCAN') });
-  d.shot('UN DRAGON CRACHE DU FEU… MAIS TU AS UN DOUTE. TU PRÉFÈRES PASSER LA MAIN.', { focus: ['.or-board', '[data-pass]'], click: '[data-pass]', ms: 4400 });
+  d.shot('Max donne « Feu », 2. Tu révèles Volcan : rune du Soleil.', { mark: W('VOLCAN') });
+  d.shot('Un dragon crache du feu… mais tu as un doute. Tu préfères passer la main.', { click: PASS, ms: 4400 });
   d.act(0, { type: 'pass' });
-  d.shot('C’EST AU TOUR DE LA LUNE. ET TU AS BIEN FAIT…', { focus: ['.or-guilds', '.status'], mark: '.or-guild.g-moon', toast: 'AU TOUR DE LA LUNE' });
+  d.shot('C’est au tour de la Lune. Et tu as bien fait…', { mark: left('moon'), toast: 'Au tour de la Lune' });
 
   // -------------------------------------------------------------------------
-  d.chapter('LE MOT MAUDIT', [
-    'UNE SEULE TABLETTE CACHE LE MOT MAUDIT.',
-    'LA GUILDE QUI LE RÉVÈLE PERD LA PARTIE SUR-LE-CHAMP, QUEL QUE SOIT LE SCORE.',
+  d.chapter('Le mot maudit', [
+    'Une seule tablette cache le mot maudit.',
+    'La guilde qui le révèle perd la partie sur-le-champ, quel que soit le score.',
   ]);
-  d.shot('DANS LA CLÉ DE MAX, DRAGON PORTAIT LE CRÂNE : C’ÉTAIT LE MOT MAUDIT !', { as: 2, focus: '.or-board', mark: W('DRAGON') });
+  d.shot('Dans la clé de Max, Dragon portait le crâne : c’était le mot maudit !', { as: 2, mark: W('DRAGON') });
   setup(d);
   untilFire(d);
-  d.shot('IMAGINE QUE TU AIES INSISTÉ : TU POINTES DRAGON…', { focus: '.or-board', click: W('DRAGON') });
+  d.shot('Imagine que tu aies insisté : tu pointes Dragon…', { click: W('DRAGON') });
   d.act(0, { type: 'point', i: at('DRAGON') });
-  d.shot('…ET TU LE RÉVÈLES.', { same: true, focus: '.or-board', click: W('DRAGON'), ms: 2400 });
+  d.shot('… et tu le révèles.', { same: true, click: W('DRAGON'), ms: 2400 });
   d.act(0, { type: 'point', i: at('DRAGON') });
-  d.shot('LE MOT MAUDIT ! LE SOLEIL PERD AUSSITÔT LA PARTIE : VICTOIRE DE LA LUNE.', {
-    focus: '.or-board', mark: W('DRAGON'), fx: 'shake', toast: 'DRAGON : LE MOT MAUDIT !', ms: 4600,
-  });
+  d.shot('Le mot maudit ! Le Soleil perd aussitôt la partie : victoire de la Lune.', { mark: W('DRAGON'), toast: 'Dragon : mot maudit', ms: 4600 });
 
   // -------------------------------------------------------------------------
-  d.chapter('LA FIN DE LA PARTIE', [
-    'LA PREMIÈRE GUILDE DONT TOUTES LES RUNES SONT RÉVÉLÉES GAGNE.',
-    'ATTENTION : RÉVÉLER LA DERNIÈRE RUNE ADVERSE FAIT GAGNER L’AUTRE GUILDE.',
-    'TOUS LES MEMBRES DE LA GUILDE GAGNANTE L’EMPORTENT ENSEMBLE.',
+  d.chapter('La fin de la partie', [
+    'La première guilde dont toutes les runes sont révélées gagne.',
+    'Attention : révéler la dernière rune adverse fait gagner l’autre guilde.',
+    'Tous les membres de la guilde gagnante l’emportent ensemble.',
   ]);
   setup(d);
   untilFire(d);
   d.act(0, { type: 'pass' });
-  // plus tard : toutes les runes du Soleil sont trouvées sauf LANTERNE
+  // plus tard : toutes les runes du Soleil sont trouvées sauf Lanterne
   for (const [w, k] of GRID) {
     if (k === 'sun' && w !== 'LANTERNE') d.s.revealed[at(w)] = { pid: 'p0', team: 'sun' };
     if (['HIBOU', 'NUAGE', 'COMÈTE', 'GALAXIE'].includes(w)) d.s.revealed[at(w)] = { pid: 'p3', team: 'moon' };
@@ -182,11 +163,11 @@ module.exports = (d) => {
   d.s.turn = 'sun';
   d.s.phase = 'clue';
   d.act(2, { type: 'clue', word: 'LUMIÈRE', count: 1 });
-  d.shot('PLUS TARD… IL NE RESTE QU’UNE RUNE AU SOLEIL. MAX DONNE « LUMIÈRE » 1.', { focus: ['.g-head', '.or-clue'], mark: ['.or-sc.g-sun', '.or-clue'] });
-  d.shot('TU POINTES LANTERNE…', { focus: '.or-board', click: W('LANTERNE') });
+  d.shot('Plus tard… il ne reste qu’une rune au Soleil. Max donne « Lumière », 1.', { mark: [left('sun'), CLUE] });
+  d.shot('Tu pointes Lanterne…', { click: W('LANTERNE') });
   d.act(0, { type: 'point', i: at('LANTERNE') });
-  d.shot('…ET TU LA RÉVÈLES.', { same: true, focus: '.or-board', click: W('LANTERNE'), ms: 2400 });
+  d.shot('… et tu la révèles.', { same: true, click: W('LANTERNE'), ms: 2400 });
   d.act(0, { type: 'point', i: at('LANTERNE') });
-  d.shot('DERNIÈRE RUNE DU SOLEIL RÉVÉLÉE : TA GUILDE REMPORTE LA PARTIE !', { fx: 'confetti', ms: 5200 });
-  d.shot('À LA FIN, TOUTE LA CLÉ EST DÉVOILÉE : CHACUN VOIT CE QUE CACHAIENT LES TABLETTES.', { focus: '.or-board', ms: 4200 });
+  d.shot('Dernière rune du Soleil révélée : ta guilde remporte la partie !', { fx: 'confetti', ms: 5200 });
+  d.shot('À la fin, toute la clé est dévoilée : chacun voit ce que cachaient les tablettes.', { mark: '.finale', ms: 4200 });
 };
