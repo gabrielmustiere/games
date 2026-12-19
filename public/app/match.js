@@ -5,11 +5,11 @@
      recap(view)                      récapitulatif de fin de partie, facultatif
      title(view)                      titre de fin de partie, facultatif (jeux d'équipe)
      dispose()
-   c : { place, hud, me, view, seated, seats, name, look, online, act, sfx, toast, say, anchor, inset, demo } */
+   c : { place, hud, me, view, seated, seats, name, look, online, act, sfx, toast, say, anchor, inset, store, refresh (étiquettes), demo } */
 import { Vector3 } from '../vendor/three.js';
 import { el, button, pin } from '../ui/components.js';
 import { portrait } from '../engine/props/avatar.js';
-import { lookOf, me, sfx, toast } from './core.js';
+import { lookOf, me, sfx, store, toast } from './core.js';
 
 export class Match {
   /** on : { act(action), again(), lobby() } ; demo : lecteur de règles (identité imposée, aucun appel au serveur) */
@@ -27,6 +27,7 @@ export class Match {
       name: (pid) => this.player(pid)?.name || 'Quelqu’un', look: (pid) => lookOf(this.player(pid) || { id: pid }), online: (pid) => this.player(pid)?.online !== false,
       face: (pid) => el('img', { class: 'visage', src: portrait(this.c.look(pid)).toURL(), alt: '' }),
       act: (a) => on.act(a), say: (pid, text) => this.say(pid, text), flash: (pid) => this.flash(pid), anchor: (name, point, size) => this.anchor(name, point, size),
+      store, refresh: () => this.tags(),
       inset: (i) => { this.want = { ...this.want, ...i }; this.inset(); },
     };
     this.onResize = () => this.inset(); this.size = new ResizeObserver(this.onResize); this.size.observe(this.hud);
@@ -36,7 +37,7 @@ export class Match {
   get me() { return this.demo ? this.demo.me() : me.pid; }
   player(pid) { return this.state?.players.find((p) => p.id === pid); }
   /** Place prise par l'interface du jeu, plus celle qui entoure le cadre (lecteur de règles) */
-  inset() { const r = this.hud.getBoundingClientRect(); if (!r.width) return; this.hud.style.setProperty('--cote', `${this.want.right}px`); document.body.style.setProperty('--messages-haut', `${r.top + this.want.top}px`); this.place.setInsets({ left: r.left, right: innerWidth - r.right + this.want.right, top: r.top + this.want.top, bottom: innerHeight - r.bottom + this.want.bottom }); }
+  inset() { const r = this.hud.getBoundingClientRect(); if (!r.width) return; this.hud.style.setProperty('--cote', `${this.want.right}px`); this.hud.classList.toggle('colonne', this.want.right > 0); document.body.style.setProperty('--messages-haut', `${r.top + this.want.top}px`); this.place.setInsets({ left: r.left, right: innerWidth - r.right + this.want.right, top: r.top + this.want.top, bottom: innerHeight - r.bottom + this.want.bottom }); }
 
   update(state, events = [], { first = false } = {}) {
     this.state = state; const m = state.match;
@@ -44,12 +45,14 @@ export class Match {
     this.order = i < 0 ? m.seats : [...m.seats.slice(i), ...m.seats.slice(0, i)]; // le joueur local en bas
     this.place.setSeats(this.order.map((id) => ({ id, look: this.c.look(id), online: this.c.online(id) })));
     this.game.update(m.view, events, { first });
+    this.tags(); this.over(m, first);
+  }
+  tags() {
     // le joueur local n'a pas d'étiquette : ses chiffres sont près de sa main. Un spectateur voit tout le monde.
     this.place.setTags(this.layer, this.order.filter((id) => id !== this.me), {
       make: (pid) => el('div', { class: 'etiquette-joueur', 'data-pid': pid }),
       fill: (e, pid) => { e.classList.toggle('actif', this.place.turn === pid); e.classList.toggle('absent', !this.c.online(pid)); e.replaceChildren(el('b', { class: 'nom', text: this.c.name(pid) }), ...[!this.c.online(pid) && el('span', { class: 'etat', text: 'Hors ligne' }), ...(this.game.tag?.(pid) || [])].filter(Boolean)); },
     });
-    this.over(m, first);
   }
   /** Attire l'œil sur l'étiquette d'un joueur : son contenu vient de changer */
   flash(pid) { const e = this.place.tags.get(pid)?.el; if (!e) return; e.classList.remove('eclat'); void e.offsetWidth; e.classList.add('eclat'); }

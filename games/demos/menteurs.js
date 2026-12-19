@@ -1,4 +1,4 @@
-// Règles en vidéo des DÉS MENTEURS : une vraie partie, dés truqués pour montrer chaque règle.
+// Règles en vidéo des Dés menteurs : une vraie partie, dés truqués pour montrer chaque règle.
 
 // Pose des dés choisis sous les gobelets (hands[i] = dés du joueur i ; [] = éliminé)
 function rig(d, hands, turn = null) {
@@ -9,149 +9,147 @@ function rig(d, hands, turn = null) {
   if (turn != null) d.s.turn = `p${turn}`;
 }
 
-const GOLD = ['#f8c838', '#fff0a0', '#e08a20'];
+const seat = (i) => `.etiquette-joueur[data-pid="p${i}"]`;
+const cup = (i) => `[data-a="des-p${i}"]`;
+const face = (f) => `[data-face="${f}"]`;
+const SLATE = '[data-a="ardoise"]';
+const many = (n) => ['[data-curseur]', String(n)]; // règle le curseur de quantité
 
 module.exports = (d) => {
   // -------------------------------------------------------------------------
   d.start({ players: 4, options: { dice: 5, exact: 1, palifico: 1 } });
   rig(d, [[1, 4, 4, 5, 6], [2, 3, 3, 6, 6], [1, 3, 4, 5, 5], [2, 2, 4, 6, 6]], 0);
 
-  d.chapter('LE BUT DU JEU', [
-    'CHACUN SECOUE SES DÉS SOUS SON GOBELET : TU NE VOIS QUE LES TIENS.',
-    'ON PARIE SUR LES DÉS DE TOUTE LA TABLE. QUI SE TROMPE PERD UN DÉ.',
-    'SANS DÉ, TU ES ÉLIMINÉ. LE DERNIER À AVOIR DES DÉS GAGNE.',
+  d.chapter('Le but du jeu', [
+    'Chacun secoue ses dés sous son gobelet : tu ne vois que les tiens.',
+    'On parie sur les dés de toute la table. Qui se trompe perd un dé.',
+    'Sans dé, tu es éliminé. Le dernier à avoir des dés gagne.',
   ]);
-  d.shot('DÉS MENTEURS : LE DUDO DES ANDES, UN JEU DE BLUFF AUX DÉS, DE 2 À 8 JOUEURS.', { ms: 3600 });
-  d.shot('VOICI TES 5 DÉS EN OS. TOI SEUL LES VOIS.', { focus: '.dm-mycup', mark: '.dm-hand' });
-  d.shot('LES AUTRES CACHENT LES LEURS SOUS LEUR GOBELET DE CUIR : 20 DÉS EN JEU EN TOUT.', { focus: ['.dm-head', '.seats'], mark: '.dm-info' });
+  d.shot('Dés menteurs : un jeu de bluff venu des Andes, de 2 à 8 joueurs.', { ms: 3600 });
+  d.shot('Voici tes 5 dés. Toi seul les vois.', { mark: '.mes-des' });
+  d.shot('Les autres cachent les leurs sous leur gobelet : 20 dés en jeu en tout.', { mark: [cup(1), cup(2), cup(3)] });
 
   // -------------------------------------------------------------------------
-  d.chapter('1 · OUVRIR LA MANCHE', [
-    'UNE ENCHÈRE « 3 × 4 » VEUT DIRE : IL Y A AU MOINS TROIS 4 SUR TOUTE LA TABLE.',
-    'ON PARIE SUR TOUS LES DÉS EN JEU, PAS SEULEMENT SUR LES SIENS.',
-    'ON N’OUVRE PAS SUR LES PACOS (LES 1).',
+  d.chapter('1 · Ouvrir la manche', [
+    'Une enchère « 3 × 4 » veut dire : il y a au moins trois 4 sur toute la table.',
+    'On parie sur tous les dés en jeu, pas seulement sur les siens.',
+    'On n’ouvre pas sur les pacos (les 1).',
   ]);
-  d.shot('C’EST À TOI D’OUVRIR. TON ABAQUE D’ENCHÈRE T’ATTEND.', { focus: '.dm-abaco' });
-  d.shot('TU AS DEUX 4 ET UN PACO : TU CHOISIS LA VALEUR 4…', { same: true, focus: '.dm-abaco', click: '.dm-faces [data-i="4"]' });
-  d.shot('…ET TU FAIS GLISSER 3 PERLES : « AU MOINS TROIS 4 SUR TOUTE LA TABLE ».', { same: true, focus: '.dm-abaco', click: '[data-bead="3"]' });
-  d.shot('L’AIDE PROBA ESTIME TES CHANCES, D’APRÈS TES DÉS ET LES DÉS CACHÉS.', { same: true, focus: '.dm-abaco', mark: '.dm-ab-msg' });
-  d.shot('TU ANNONCES 3 × 4.', { same: true, focus: '.dm-abaco', click: '[data-bid]', ms: 2400 });
+  d.shot('C’est à toi d’ouvrir : choisis une valeur et une quantité.', { mark: '.abaque' });
+  d.shot('Tu as deux 4 et un paco : tu choisis la valeur 4…', { same: true, click: face(4) });
+  d.shot('… et tu règles la quantité sur 3 : « au moins trois 4 sur toute la table ».', { same: true, type: many(3) });
+  d.shot('L’aide estime tes chances, d’après tes dés et le nombre de dés cachés.', { same: true, mark: '.avis' });
+  d.shot('Tu annonces 3 × 4.', { same: true, click: '[data-bid]', ms: 2400 });
   d.act(0, { type: 'bid', qty: 3, face: 4 });
-  d.shot('TON ENCHÈRE S’INSCRIT À LA CRAIE SUR L’ARDOISE. À LÉA DE PARLER.', { focus: '.dm-felt', mark: '.dm-slate' });
+  d.shot('Ton enchère s’inscrit sur l’ardoise. À Léa de parler.', { mark: SLATE });
 
   // -------------------------------------------------------------------------
-  d.chapter('2 · SURENCHÉRIR', [
-    'À TON TOUR, TU DOIS MONTER : PLUS DE DÉS, OU AUTANT DE DÉS D’UNE VALEUR PLUS HAUTE.',
-    'APRÈS 3 × 4 : 3 × 6 OU 4 × 2 SONT PERMIS. 3 × 3 NE L’EST PAS.',
-    'SI TU N’Y CROIS PLUS, CRIE DUDO (VOIR PLUS LOIN).',
+  d.chapter('2 · Surenchérir', [
+    'À ton tour, tu dois monter : plus de dés, ou autant de dés d’une valeur plus haute.',
+    'Après 3 × 4 : 3 × 6 ou 4 × 2 sont permis. 3 × 3 ne l’est pas.',
+    'Si tu n’y crois plus, crie Dudo (voir plus loin).',
   ]);
   d.act(1, { type: 'bid', qty: 3, face: 6 });
-  d.shot('LÉA GARDE 3 DÉS MAIS MONTE LA VALEUR : 3 × 6.', { focus: ['.dm-felt', '.dm-history'], mark: '.dm-plaque.last' });
+  d.shot('Léa garde 3 dés mais monte la valeur : 3 × 6.', { mark: [SLATE, seat(1)] });
   d.act(2, { type: 'bid', qty: 4, face: 4 });
   d.act(3, { type: 'bid', qty: 4, face: 5 });
-  d.shot('MAX AJOUTE UN DÉ : 4 × 4. ZOÉ MONTE LA VALEUR : 4 × 5.', { focus: '.dm-history', mark: '.dm-plaque.last' });
-  d.shot('À TOI. ET SI TU PARLAIS DES 3 ?', { same: true, focus: '.dm-abaco', click: '.dm-faces [data-i="3"]' });
-  d.shot('4 × 3 ? REFUSÉ : IL FAUT PLUS DE DÉS, OU UNE VALEUR PLUS HAUTE.', { same: true, focus: '.dm-abaco', click: '[data-bead="4"]', mark: '.dm-ab-msg', ms: 4200 });
+  d.shot('Max ajoute un dé : 4 × 4. Zoé monte la valeur : 4 × 5.', { mark: [seat(2), seat(3)] });
+  d.shot('À toi. Et si tu parlais des 3 ?', { same: true, click: face(3) });
+  d.shot('4 × 3 ? Refusé : il faut plus de dés, ou une valeur plus haute.', { same: true, type: many(4), mark: '.avis', ms: 4200 });
 
   // -------------------------------------------------------------------------
-  d.chapter('LES PACOS, JOKERS', [
-    'LES 1, OU PACOS, SONT DES JOKERS : ILS COMPTENT POUR TOUTES LES VALEURS.',
-    'PASSER AUX PACOS : IL SUFFIT DE LA MOITIÉ DE LA QUANTITÉ, ARRONDIE AU-DESSUS.',
-    'EN SORTIR : IL FAUT LE DOUBLE + 1.',
+  d.chapter('Les pacos, jokers', [
+    'Les 1, ou pacos, sont des jokers : ils comptent pour toutes les valeurs.',
+    'Passer aux pacos : il suffit de la moitié de la quantité, arrondie au-dessus.',
+    'En sortir : il faut le double + 1.',
   ]);
-  d.shot('TON PACO, MARQUÉ D’UN SOLEIL, EST UN JOKER : IL COMPTE COMME UN 3, UN 5, UN 6…', { focus: '.dm-mycup', mark: '.dm-hand [data-v="1"]', ms: 4400 });
-  d.shot('TU PASSES AUX PACOS…', { same: true, focus: '.dm-abaco', click: '.dm-faces [data-i="1"]', ms: 2400 });
-  d.shot('…ET LA MOITIÉ DE 4 SUFFIT : 2 PACOS AU MOINS.', { same: true, focus: '.dm-abaco', click: '[data-bead="2"]', mark: '.dm-ab-msg' });
-  d.shot('TU ANNONCES 2 × PACO.', { same: true, focus: '.dm-abaco', click: '[data-bid]', ms: 2400 });
+  d.shot('Ton paco, aux points rouges, est un joker : il compte comme un 3, un 5, un 6…', { mark: '.mes-des [data-v="1"]', ms: 4400 });
+  d.shot('Tu passes aux pacos…', { same: true, click: face(1), ms: 2400 });
+  d.shot('… et la moitié de 4 suffit : 2 pacos au moins.', { same: true, type: many(2), mark: '.avis' });
+  d.shot('Tu annonces 2 × paco.', { same: true, click: '[data-bid]', ms: 2400 });
   d.act(0, { type: 'bid', qty: 2, face: 1 });
   d.act(1, { type: 'bid', qty: 5, face: 3 });
-  d.shot('POUR EN SORTIR, LÉA DOIT DOUBLER ET AJOUTER 1 : 2 × 2 + 1 = 5. ELLE DIT 5 × 3.', { focus: ['.dm-felt', '.dm-history'], mark: '.dm-plaque.last', ms: 4800 });
+  d.shot('Pour en sortir, Léa doit doubler et ajouter 1 : 2 × 2 + 1 = 5. Elle dit 5 × 3.', { mark: SLATE, ms: 4800 });
 
   // -------------------------------------------------------------------------
-  d.chapter('3 · DUDO ! MENTEUR !', [
-    'À TON TOUR, AU LIEU DE MONTER, TU PEUX CRIER DUDO : « TU MENS ! ».',
-    'TOUS LES GOBELETS SE LÈVENT ET ON COMPTE LES DÉS, PACOS COMPRIS.',
-    'S’IL Y EN A ASSEZ, LE CRIEUR PERD UN DÉ. SINON, C’EST L’ENCHÉRISSEUR.',
-    'LE PERDANT OUVRE LA MANCHE SUIVANTE.',
+  d.chapter('3 · Dudo ! Menteur !', [
+    'À ton tour, au lieu de monter, tu peux crier Dudo : « tu mens ! ».',
+    'Tous les gobelets se lèvent et on compte les dés, pacos compris.',
+    'S’il y en a assez, le crieur perd un dé. Sinon, c’est l’enchérisseur.',
+    'Le perdant ouvre la manche suivante.',
   ]);
   d.act(2, { type: 'bid', qty: 6, face: 3 });
   d.act(3, { type: 'bid', qty: 7, face: 3 });
-  d.shot('MAX DIT 6 × 3, PUIS ZOÉ 7 × 3. SEPT 3 SUR 20 DÉS ? TU N’Y CROIS PAS.', { focus: '.dm-felt', mark: '.dm-odds', ms: 4400 });
-  d.shot('¡DUDO! TU ACCUSES ZOÉ DE MENTIR.', { same: true, focus: '.dm-abaco', click: '[data-dudo]', ms: 2400 });
+  d.shot('Max dit 6 × 3, puis Zoé 7 × 3. Sept 3 sur 20 dés ? Tu n’y crois pas.', { mark: '.contre', ms: 4400 });
+  d.shot('Dudo ! Tu accuses Zoé de mentir.', { same: true, click: '[data-dudo]', ms: 2400 });
   d.act(0, { type: 'dudo' });
-  d.shot('TOUS LES GOBELETS SE LÈVENT : CHACUN MONTRE SES DÉS.', { focus: '.seats', ms: 3200 });
-  d.shot('ON COMPTE LES 3, PLUS LES PACOS : IL Y EN A 5, PAS 7.', { focus: '.dm-reveal', mark: ['.dm-count', '.dm-tally'] });
-  d.shot('ZOÉ A MENTI : ELLE PERD UN DÉ. SI ELLE AVAIT DIT VRAI, C’EST TOI QUI L’AURAIS PERDU.', {
-    focus: ['.dm-verdict', '.seat[data-pid="p3"]'], mark: '.seat[data-pid="p3"]', fx: { burst: '.seat[data-pid="p3"]', colors: ['#f2e8d0', '#c2aa80'] }, ms: 4800,
-  });
-  d.shot('ON PASSE À LA MANCHE SUIVANTE, QUE ZOÉ OUVRIRA.', { same: true, focus: ['.dm-verdict', '.dm-next'], click: '[data-next]', ms: 2600 });
+  d.shot('Tous les gobelets se lèvent : chacun montre ses dés.', { mark: '.main-levee', ms: 3200 });
+  d.shot('On compte les 3, plus les pacos : il y en a 5, pas 7.', { same: true, mark: '.compte' });
+  d.shot('Zoé a menti : elle perd un dé. Si elle avait dit vrai, c’est toi qui l’aurais perdu.', { same: true, mark: '.issue', ms: 4800 });
+  d.shot('On passe à la manche suivante, que Zoé ouvrira.', { same: true, click: '[data-next]', ms: 2600 });
   d.act(0, { type: 'next' });
 
   // -------------------------------------------------------------------------
-  d.chapter('¡PILE! C’EST EXACT', [
-    'PILE : TU PARIES QUE L’ENCHÈRE EST EXACTE, NI PLUS NI MOINS.',
-    'TU PEUX LE CRIER MÊME HORS DE TON TOUR, MAIS PAS SUR TA PROPRE ENCHÈRE.',
-    'JUSTE : TU REGAGNES UN DÉ (JAMAIS PLUS QU’AU DÉPART). FAUX : TU EN PERDS UN.',
-    'PAS DE PILE QUAND IL NE RESTE QUE DEUX JOUEURS.',
+  d.chapter('Pile ! C’est exact', [
+    'Pile : tu paries que l’enchère est exacte, ni plus ni moins.',
+    'Tu peux le crier même hors de ton tour, mais pas sur ta propre enchère.',
+    'Juste : tu regagnes un dé (jamais plus qu’au départ). Faux : tu en perds un.',
+    'Pas de Pile quand il ne reste que deux joueurs.',
   ]);
   rig(d, [[1, 3, 5, 5], [2, 4, 5, 6, 6], [1, 2, 3, 3, 6], [2, 4, 4, 6]]);
-  d.shot('NOUVELLE MANCHE : ON RESECOUE LES GOBELETS. TU AS PERDU UN DÉ PLUS TÔT : IL T’EN RESTE 4.', { focus: ['.seats', '.my-zone'], ms: 4400 });
+  d.shot('Nouvelle manche : on secoue les gobelets. Tu as perdu un dé plus tôt : il t’en reste 4.', { mark: '.mes-des', ms: 4400 });
   d.act(3, { type: 'bid', qty: 3, face: 5 });
   d.act(0, { type: 'bid', qty: 4, face: 5 });
   d.act(1, { type: 'bid', qty: 5, face: 5 });
-  d.shot('ZOÉ DIT 3 × 5, TOI 4 × 5, LÉA 5 × 5. AU TOUR DE MAX…', { focus: ['.dm-felt', '.dm-history'] });
-  d.shot('…MAIS TU AS DEUX 5 ET UN PACO : TU SENS LE COMPTE JUSTE.', { focus: '.dm-mycup', mark: '.dm-hand .hit' });
-  d.shot('LE BOUTON PILE EST LÀ, MÊME SI CE N’EST PAS TON TOUR.', { focus: '.dm-pile', mark: '.dm-pile .btn' });
-  d.shot('¡PILE! TU PARIES QU’IL Y A EXACTEMENT 5 CINQ.', { same: true, focus: '.dm-pile', click: '[data-pile]', ms: 2600 });
+  d.shot('Zoé dit 3 × 5, toi 4 × 5, Léa 5 × 5. Au tour de Max…', { mark: SLATE });
+  d.shot('… mais tu as deux 5 et un paco : tu sens le compte juste.', { mark: '.mes-des .touche' });
+  d.shot('Le bouton « Pile » est là, même si ce n’est pas ton tour.', { mark: '[data-pile]' });
+  d.shot('Pile ! Tu paries qu’il y a exactement 5 cinq.', { same: true, click: '[data-pile]', ms: 2600 });
   d.act(0, { type: 'pile' });
-  d.shot('IL Y EN A PILE 5 : TU REGAGNES TON DÉ ! TU REPASSES À 5.', {
-    focus: '.dm-reveal', mark: '.dm-verdict', fx: { burst: '.dm-verdict', colors: GOLD, shape: 'star' },
-  });
+  d.shot('Il y en a pile 5 : tu regagnes ton dé ! Tu repasses à 5.', { mark: '.issue' });
 
   // -------------------------------------------------------------------------
-  d.chapter('PALIFICO', [
-    'QUAND UN JOUEUR TOMBE À 1 DÉ POUR LA PREMIÈRE FOIS, IL OUVRE UNE MANCHE PALIFICO.',
-    'PENDANT CETTE MANCHE, LES PACOS NE SONT PLUS DES JOKERS.',
-    'LA VALEUR ANNONCÉE NE CHANGE PLUS : SEULE LA QUANTITÉ MONTE. ON PEUT OUVRIR SUR LES 1.',
+  d.chapter('Palifico', [
+    'Quand un joueur tombe à 1 dé pour la première fois, il ouvre une manche palifico.',
+    'Pendant cette manche, les pacos ne sont plus des jokers.',
+    'La valeur annoncée ne change plus : seule la quantité monte. On peut ouvrir sur les 1.',
   ]);
   d.start({ players: 4, options: { dice: 5, exact: 1, palifico: 1 }, seed: 3 });
   rig(d, [[3, 6], [2, 2, 5], [1, 4, 4, 6], [3, 5, 6]], 0);
   d.act(0, { type: 'bid', qty: 5, face: 6 });
   d.act(1, { type: 'dudo' });
-  d.shot('PLUS TARD… TU ANNONCES 5 × 6 ET LÉA CRIE DUDO : IL N’Y EN A QUE 4. TU TOMBES À 1 DÉ.', { focus: '.dm-reveal', mark: '.dm-verdict', ms: 4800 });
-  d.shot('C’EST TA PREMIÈRE FOIS À 1 DÉ : LA PROCHAINE MANCHE SERA PALIFICO.', { focus: '.dm-reveal', mark: '.dm-palnote' });
-  d.shot('ON PASSE À LA MANCHE SUIVANTE.', { same: true, focus: '.dm-next', click: '[data-next]', ms: 2200 });
+  d.shot('Plus tard… Tu annonces 5 × 6 et Léa crie Dudo : il n’y en a que 4. Tu tombes à 1 dé.', { mark: '.issue', ms: 4800 });
+  d.shot('C’est ta première fois à 1 dé : la prochaine manche sera palifico.', { same: true, mark: '.verdict .palifico' });
+  d.shot('On passe à la manche suivante.', { same: true, click: '[data-next]', ms: 2200 });
   d.act(0, { type: 'next' });
   rig(d, [[4], [1, 4, 6], [2, 4, 4, 5], [3, 3, 6]]);
-  d.shot('LE BANDEAU BRODÉ L’ANNONCE : MANCHE PALIFICO. C’EST TOI QUI OUVRES.', { focus: ['.dm-palifico', '.seats'], mark: '.dm-palifico' });
-  d.shot('CETTE FOIS, PAS DE JOKER. TU PEUX MÊME OUVRIR SUR LES 1.', { focus: '.dm-abaco', mark: '.dm-faces [data-i="1"]' });
-  d.shot('TU CHOISIS LA VALEUR DE TON DÉ, LE 4…', { same: true, focus: '.dm-abaco', click: '.dm-faces [data-i="4"]' });
-  d.shot('…À 2 × 4. CETTE VALEUR NE CHANGERA PLUS DE TOUTE LA MANCHE.', { same: true, focus: '.dm-abaco', click: '[data-bead="2"]' });
-  d.shot('TU ANNONCES 2 × 4.', { same: true, focus: '.dm-abaco', click: '[data-bid]', ms: 2200 });
+  d.shot('Le bandeau l’annonce : manche palifico. C’est toi qui ouvres.', { mark: '.manche' });
+  d.shot('Cette fois, pas de joker. Tu peux même ouvrir sur les 1.', { same: true, mark: face(1) });
+  d.shot('Tu choisis la valeur de ton dé, le 4…', { same: true, click: face(4) });
+  d.shot('… à 2 × 4. Cette valeur ne changera plus de toute la manche.', { same: true, type: many(2) });
+  d.shot('Tu annonces 2 × 4.', { same: true, click: '[data-bid]', ms: 2200 });
   d.act(0, { type: 'bid', qty: 2, face: 4 });
   d.act(1, { type: 'bid', qty: 3, face: 4 });
-  d.shot('LÉA NE PEUT QUE MONTER LA QUANTITÉ : 3 × 4. LES 4 RESTENT FIGÉS.', { focus: ['.dm-felt', '.dm-history'], mark: '.dm-plaque.last' });
+  d.shot('Léa ne peut que monter la quantité : 3 × 4. Les 4 restent figés.', { mark: SLATE });
 
   // -------------------------------------------------------------------------
-  d.chapter('LA FIN DE LA PARTIE', [
-    'À 0 DÉ, TU ES ÉLIMINÉ : TU REGARDES LA SUITE.',
-    'SI LE PERDANT EST ÉLIMINÉ, C’EST LE JOUEUR SUIVANT QUI OUVRE.',
-    'LE DERNIER JOUEUR À AVOIR ENCORE DES DÉS GAGNE.',
+  d.chapter('La fin de la partie', [
+    'À 0 dé, tu es éliminé : tu regardes la suite.',
+    'Si le perdant est éliminé, c’est le joueur suivant qui ouvre.',
+    'Le dernier joueur à avoir encore des dés gagne.',
   ]);
   d.start({ players: 4, options: { dice: 5, exact: 1, palifico: 1 }, seed: 7 });
   rig(d, [[5, 5], [3], [2], []], 2);
   for (const p of d.s.players) p.palificoDone = true;
   d.act(2, { type: 'bid', qty: 3, face: 5 });
-  d.shot('ZOÉ EST DÉJÀ ÉLIMINÉE. MAX, AVEC SON DERNIER DÉ, ANNONCE 3 × 5.', { focus: ['.dm-felt', '.seats'], ms: 3800 });
-  d.shot('TU AS DEUX 5. IL LUI FAUDRAIT UN 5 OU UN PACO… ¡DUDO!', { same: true, focus: '.dm-abaco', click: '[data-dudo]', ms: 3600 });
+  d.shot('Zoé est déjà éliminée. Max, avec son dernier dé, annonce 3 × 5.', { mark: SLATE, ms: 3800 });
+  d.shot('Tu as deux 5. Il lui faudrait un 5 ou un paco… Dudo !', { same: true, click: '[data-dudo]', ms: 3600 });
   d.act(0, { type: 'dudo' });
-  d.shot('IL N’Y EN A QUE 2 : MAX PERD SON DERNIER DÉ. IL EST ÉLIMINÉ !', {
-    focus: ['.dm-reveal', '.seats'], mark: '.seat[data-pid="p2"]', fx: { burst: '.seat[data-pid="p2"]', colors: ['#8a7a88', '#5a4a58', '#c4b0b8'], shape: 'smoke' },
-  });
+  d.shot('Il n’y en a que 2 : Max perd son dernier dé. Il est éliminé !', { mark: '.issue' });
   d.act(0, { type: 'next' });
   rig(d, [[1, 6], [4], [], []]);
   d.act(0, { type: 'bid', qty: 2, face: 6 });
-  d.shot('DUEL FINAL, SANS PILE. TU OUVRES À 2 × 6, AVEC TON 6 ET TON PACO.', { focus: ['.dm-felt', '.dm-mycup'], mark: '.dm-slate' });
+  d.shot('Duel final, sans Pile. Tu ouvres à 2 × 6, avec ton 6 et ton paco.', { mark: SLATE });
   d.act(1, { type: 'dudo' });
-  d.shot('LÉA CRIE DUDO… MAIS IL Y A BIEN 2 SIX. ELLE PERD SON DERNIER DÉ : TU AS GAGNÉ !', { focus: '.dm-reveal', fx: 'confetti', ms: 5600 });
+  d.shot('Léa crie Dudo… mais il y a bien 2 six. Elle perd son dernier dé : tu as gagné !', { fx: 'confetti', ms: 5600 });
 };

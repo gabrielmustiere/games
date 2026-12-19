@@ -62,6 +62,8 @@
 .gagnants .visage { width: calc(var(--px) * 24); height: calc(var(--px) * 24); outline: var(--px) solid var(--c-laiton); outline-offset: var(--px); margin: calc(var(--px) * 3); }
 .fin .resultats { border: 0; padding: 0; }
 
+/* une colonne à droite : le bandeau se range contre elle, loin des boutons de la barre */
+@container jeu (min-width: 900px) and (min-height: 480px) { .partie.colonne .manche { left: auto; right: calc(var(--cote) + var(--u)); transform: none; } }
 /* la barre prend toute la largeur : le bandeau passe dessous */
 @container jeu (max-width: 899px) and (min-height: 480px) { .manche { top: calc(58px + env(safe-area-inset-top)); } .lecteur .manche { top: 4px; } }
 @container jeu (max-width: 699px) {

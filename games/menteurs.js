@@ -37,28 +37,28 @@ const totalDice = (s) => alive(s).reduce((t, p) => t + p.count, 0);
 
 // L'enchère (qty, face) est-elle légale après prev ?
 function bidError(prev, qty, face, palifico, total) {
-  if (!Number.isInteger(qty) || !Number.isInteger(face) || face < 1 || face > 6) return 'ENCHÈRE INVALIDE';
-  if (qty < 1) return 'AU MOINS 1 DÉ';
-  if (qty > total) return `IL N’Y A QUE ${total} DÉS EN JEU`;
+  if (!Number.isInteger(qty) || !Number.isInteger(face) || face < 1 || face > 6) return 'Enchère invalide';
+  if (qty < 1) return 'Au moins 1 dé';
+  if (qty > total) return `Il n’y a que ${total} dés en jeu`;
   if (!prev) {
-    if (face === 1 && !palifico) return 'ON N’OUVRE PAS SUR LES PACOS';
+    if (face === 1 && !palifico) return 'On n’ouvre pas sur les pacos';
     return null;
   }
   if (palifico) {
-    if (face !== prev.face) return 'PALIFICO : LA VALEUR NE CHANGE PAS';
-    return qty > prev.qty ? null : 'PALIFICO : MONTE LA QUANTITÉ';
+    if (face !== prev.face) return 'Palifico : la valeur ne change pas';
+    return qty > prev.qty ? null : 'Palifico : monte la quantité';
   }
   if (prev.face !== 1 && face !== 1) {
     if (qty > prev.qty || (qty === prev.qty && face > prev.face)) return null;
-    return 'PLUS DE DÉS, OU UNE VALEUR PLUS HAUTE';
+    return 'Plus de dés, ou une valeur plus haute';
   }
   if (prev.face !== 1 && face === 1) {
     const min = Math.ceil(prev.qty / 2);
-    return qty >= min ? null : `AUX PACOS : AU MOINS ${min}`;
+    return qty >= min ? null : `Aux pacos : au moins ${min}`;
   }
-  if (face === 1) return qty > prev.qty ? null : 'PLUS DE PACOS';
+  if (face === 1) return qty > prev.qty ? null : 'Il faut plus de pacos';
   const min = prev.qty * 2 + 1;
-  return qty >= min ? null : `SORTIR DES PACOS : AU MOINS ${min}`;
+  return qty >= min ? null : `Sortir des pacos : au moins ${min}`;
 }
 
 // La plus petite surenchère légale (pour faire jouer un absent), ou null
@@ -196,25 +196,25 @@ const canPile = (s, pid) => {
 
 function act(s, pid, a, rng = defaultRng, env = {}) {
   const me = byId(s, pid);
-  assert(me, 'TU NE JOUES PAS CETTE PARTIE');
-  assert(s.phase !== 'over', 'PARTIE TERMINÉE');
+  assert(me, 'Tu ne joues pas cette partie');
+  assert(s.phase !== 'over', 'La partie est terminée');
   const events = [];
 
   if (a.type === 'next') {
-    assert(s.phase === 'reveal', 'LA MANCHE EST EN COURS');
+    assert(s.phase === 'reveal', 'La manche est en cours');
     startRound(s, s.next, rng);
     events.push({ type: 'round', round: s.round, opener: s.turn, palifico: s.palifico });
     return events;
   }
 
-  assert(s.phase === 'bid', 'PAS LE MOMENT');
+  assert(s.phase === 'bid', 'Ce n’est pas le moment');
 
   if (a.type === 'pile') {
-    assert(s.exact, 'LE PILE N’EST PAS ACTIVÉ');
-    assert(me.count > 0, 'TU ES ÉLIMINÉ');
-    assert(s.bid, 'AUCUNE ENCHÈRE À CONTESTER');
-    assert(s.bid.pid !== pid, 'TU NE PEUX PAS PILER TA PROPRE ENCHÈRE');
-    assert(alive(s).length > 2, 'PAS DE PILE EN DUEL');
+    assert(s.exact, 'Le Pile n’est pas activé');
+    assert(me.count > 0, 'Tu es éliminé');
+    assert(s.bid, 'Aucune enchère à contester');
+    assert(s.bid.pid !== pid, 'Tu ne peux pas crier Pile sur ta propre enchère');
+    assert(alive(s).length > 2, 'Pas de Pile en duel');
     events.push({ type: 'pile', pid });
     resolve(s, 'pile', pid, events);
     return events;
@@ -223,9 +223,9 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
   if (a.type === 'auto') {
     // faire jouer un absent : la plus petite surenchère légale, sinon DUDO
     const absent = s.turn;
-    assert(absent !== pid, 'C’EST TON TOUR : JOUE !');
-    assert(me.count > 0, 'TU ES ÉLIMINÉ');
-    assert(env.online && !env.online(absent), 'CE JOUEUR EST LÀ');
+    assert(absent !== pid, 'C’est ton tour : joue !');
+    assert(me.count > 0, 'Tu es éliminé');
+    assert(env.online && !env.online(absent), 'Ce joueur est là');
     const b = minimalBid(s);
     if (b) placeBid(s, absent, b.qty, b.face, events, true);
     else {
@@ -235,7 +235,7 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
     return events;
   }
 
-  assert(s.turn === pid, 'CE N’EST PAS TON TOUR');
+  assert(s.turn === pid, 'Ce n’est pas ton tour');
 
   if (a.type === 'bid') {
     placeBid(s, pid, num(a.qty), num(a.face), events);
@@ -243,13 +243,13 @@ function act(s, pid, a, rng = defaultRng, env = {}) {
   }
 
   if (a.type === 'dudo') {
-    assert(s.bid, 'IL FAUT D’ABORD UNE ENCHÈRE');
+    assert(s.bid, 'Il faut d’abord une enchère');
     events.push({ type: 'dudo', pid });
     resolve(s, 'dudo', pid, events);
     return events;
   }
 
-  assert(false, 'ACTION INCONNUE');
+  assert(false, 'Action inconnue');
 }
 
 function view(s, pid) {
