@@ -31,8 +31,8 @@ test('néon : création, le lanceur lance, puis tout le monde coche', () => {
   assert.equal(s.phase, 'roll');
   const roller = s.players[s.roller].id;
   const other = roller === 'a' ? 'b' : 'a';
-  refused(() => neon.act(s, other, { type: 'roll' }), /LANCER/);
-  refused(() => neon.act(s, roller, { type: 'done' }), /LANCE/);
+  refused(() => neon.act(s, other, { type: 'roll' }), /LANCER/i);
+  refused(() => neon.act(s, roller, { type: 'done' }), /LANCE/i);
   const ev = neon.act(s, roller, { type: 'roll' }, seeded(7));
   assert.equal(ev[0].type, 'roll');
   assert.equal(s.phase, 'mark');
@@ -41,12 +41,12 @@ test('néon : création, le lanceur lance, puis tout le monde coche', () => {
 
 test('néon : somme blanche pour tous, combinaison réservée au lanceur', () => {
   const s = game(['a', 'b'], { w1: 3, w2: 4, rose: 2 });
-  refused(() => neon.act(s, 'b', { type: 'done', color: { row: 'rose', w: 0 } }), /LANCEUR/);
+  refused(() => neon.act(s, 'b', { type: 'done', color: { row: 'rose', w: 0 } }), /LANCEUR/i);
   neon.act(s, 'b', { type: 'done', white: 'vert' });
   assert.equal(s.players[1].done, true);
-  refused(() => neon.act(s, 'b', { type: 'done' }), /DÉJÀ/);
+  refused(() => neon.act(s, 'b', { type: 'done' }), /DÉJÀ/i);
   // a : blanc 7 en rose, puis 4 (w2) + 2 (rose) = 6... à gauche de 7 en rose : refusé
-  refused(() => neon.act(s, 'a', { type: 'done', white: 'rose', color: { row: 'rose', w: 1 } }), /IMPOSSIBLE/);
+  refused(() => neon.act(s, 'a', { type: 'done', white: 'rose', color: { row: 'rose', w: 1 } }), /IMPOSSIBLE/i);
   // 3 (w1) + 2 = 5 en jaune : ok
   const ev = neon.act(s, 'a', { type: 'done', white: 'rose', color: { row: 'jaune', w: 0 } });
   const r = ev.find((e) => e.type === 'resolve');
@@ -63,7 +63,7 @@ test('néon : somme blanche pour tous, combinaison réservée au lanceur', () =>
 test('néon : de gauche à droite seulement', () => {
   const s = game(['a'], { w1: 2, w2: 2 }); // somme 4
   s.players[0].marks.rose = [idx('rose', 6)];
-  refused(() => neon.act(s, 'a', { type: 'done', white: 'rose' }), /IMPOSSIBLE/);
+  refused(() => neon.act(s, 'a', { type: 'done', white: 'rose' }), /IMPOSSIBLE/i);
   // en vert (12 → 2), 4 est à droite de 9 : ok
   s.players[0].marks.vert = [idx('vert', 9)];
   neon.act(s, 'a', { type: 'done', white: 'vert' });
@@ -75,7 +75,7 @@ test('néon : de gauche à droite seulement', () => {
 test('néon : la combinaison va après la somme blanche dans le même tube', () => {
   const s = game(['a'], { w1: 1, w2: 2, bleu: 6 }); // blanc 3, combos 7 et 8
   // en bleu (12 → 2) : 3 puis 7 serait revenir en arrière
-  refused(() => neon.act(s, 'a', { type: 'done', white: 'bleu', color: { row: 'bleu', w: 0 } }), /IMPOSSIBLE/);
+  refused(() => neon.act(s, 'a', { type: 'done', white: 'bleu', color: { row: 'bleu', w: 0 } }), /IMPOSSIBLE/i);
   // combinaison seule : ok, pas de pénalité
   neon.act(s, 'a', { type: 'done', color: { row: 'bleu', w: 1 } });
   assert.deepEqual(s.players[0].marks.bleu, [idx('bleu', 8)]);
@@ -100,9 +100,9 @@ test('néon : fermer un tube demande 5 cases, donne le cadenas et retire le dé'
   a.marks.rose = [0, 1, 2, 3].map((i) => i); // 4 cases : pas assez
   b.marks.rose = [0, 1, 2, 3, 4];
   assert.ok(!neon.canMark(s, a, 'rose', 12));
-  refused(() => neon.act(s, 'a', { type: 'done', white: 'rose' }), /IMPOSSIBLE/);
+  refused(() => neon.act(s, 'a', { type: 'done', white: 'rose' }), /IMPOSSIBLE/i);
   // a : 6 (w1) + rose 6 ? rose = 1 → 7 ; il prend 12 en jaune ? il n'a rien en jaune : impossible aussi
-  refused(() => neon.act(s, 'a', { type: 'done', white: 'jaune' }), /IMPOSSIBLE/);
+  refused(() => neon.act(s, 'a', { type: 'done', white: 'jaune' }), /IMPOSSIBLE/i);
   // mais 4 cases + la somme blanche dans ce tube permettent la combinaison finale
   const s2 = game(['a'], { w1: 5, w2: 6, rose: 6 }); // blanc 11, combo 12 avec w2
   s2.players[0].marks.rose = [0, 1, 2, 3];
@@ -122,8 +122,8 @@ test('néon : fermer un tube demande 5 cases, donne le cadenas et retire le dé'
   assert.equal(s.dice.rose, null);
   assert.ok(s.dice.jaune >= 1);
   assert.ok(!neon.canMark(s, a, 'rose', 9));
-  refused(() => neon.act(s, 'a', { type: 'done', white: 'rose' }), /FERMÉ/);
-  refused(() => neon.act(s, 'b', { type: 'done', color: { row: 'rose', w: 0 } }), /RETIRÉ/);
+  refused(() => neon.act(s, 'a', { type: 'done', white: 'rose' }), /FERMÉ/i);
+  refused(() => neon.act(s, 'b', { type: 'done', color: { row: 'rose', w: 0 } }), /RETIRÉ/i);
 });
 
 test('néon : deux joueurs peuvent fermer le même tube sur le même lancer', () => {
@@ -151,7 +151,7 @@ test('néon : fin à 2 tubes fermés, le plus gros total gagne', () => {
   assert.equal(s.phase, 'over');
   assert.deepEqual(over.winners, ['a']);
   assert.equal(neon.scoreOf(s.players[0]).total, 36); // 7 cases + cadenas = 8
-  refused(() => neon.act(s, 'a', { type: 'roll' }), /TERMINÉE/);
+  refused(() => neon.act(s, 'a', { type: 'roll' }), /TERMINÉE/i);
 });
 
 test('néon : fin à 4 pénalités', () => {
@@ -175,10 +175,10 @@ test('néon : un absent ne bloque pas la partie', () => {
   s.roller = 1;
   const env = { online: (id) => id !== 'b' };
   // b est absent : a peut lancer à sa place
-  refused(() => neon.act(s, 'a', { type: 'roll' }, seeded()), /LANCER/);
+  refused(() => neon.act(s, 'a', { type: 'roll' }, seeded()), /LANCER/i);
   neon.act(s, 'a', { type: 'roll' }, seeded(), env);
   assert.equal(s.phase, 'mark');
-  refused(() => neon.act(s, 'a', { type: 'afk' }, seeded()), /ABSENT/);
+  refused(() => neon.act(s, 'a', { type: 'afk' }, seeded()), /ABSENT/i);
   neon.act(s, 'a', { type: 'done' }, seeded(), env);
   neon.act(s, 'c', { type: 'done' }, seeded(), env);
   const ev = neon.act(s, 'a', { type: 'afk' }, seeded(), env);

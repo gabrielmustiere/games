@@ -64,7 +64,7 @@ try {
     const lit = await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => { demo.engine.draw(); const c = document.createElement('canvas'); c.width = 60; c.height = 40; const g = c.getContext('2d'); g.drawImage(demo.engine.canvas, 0, 0, 60, 40); const d = g.getImageData(0, 0, 60, 40).data; const s = new Set(); for (let i = 0; i < d.length; i += 4) s.add(`${d[i]},${d[i + 1]},${d[i + 2]}`); r(s.size); })));
     assert.ok(lit > 10, `${lit} couleurs`); assert.deepEqual(errors, []); await page.close();
   });
-  await step('palette : toute l’image est dans les 29 couleurs', async () => {
+  await step('palette : toute l’image est dans la palette', async () => {
     const page = await browser.newPage(); await page.goto(`${srv.base}/dev/sandbox.html?etat=fin`); await page.waitForFunction(() => window.ready);
     const out = await page.evaluate(async () => { const { RGB } = await import('/engine/palette.js'); const ok = new Set(RGB.map((c) => c.join())); demo.engine.draw(); const e = demo.engine; const c = document.createElement('canvas'); c.width = e.w; c.height = e.h; const g = c.getContext('2d'); g.drawImage(e.canvas, 0, 0); const d = g.getImageData(0, 0, e.w, e.h).data; const bad = new Set(); for (let i = 0; i < d.length; i += 4) { const k = `${d[i]},${d[i + 1]},${d[i + 2]}`; if (!ok.has(k)) bad.add(k); } return [...bad].slice(0, 5); });
     assert.deepEqual(out, []); await page.close();
